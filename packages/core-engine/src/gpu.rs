@@ -8,6 +8,7 @@ pub struct Engine {
 }
 #[derive(Clone, Copy)]
 pub struct Edits {
+    pub profile: Option<Profile>,
     pub mix: f32,
     pub tone: [f32; 4],
     pub optics: [f32; 4],
@@ -16,6 +17,7 @@ pub struct Edits {
 impl Default for Edits {
     fn default() -> Self {
         Self {
+            profile: None,
             mix: 1.,
             tone: [0., 1., 1., 1.],
             optics: [0.; 4],
@@ -76,7 +78,7 @@ impl Engine {
         {
             return Err("use smaller tiles or grid".into());
         }
-        let params = [
+        let mut params = vec![
             [w as f32, h as f32, cube.side as f32, e.mix],
             [cube.low[0], cube.low[1], cube.low[2], 0.],
             [cube.high[0], cube.high[1], cube.high[2], 0.],
@@ -85,6 +87,8 @@ impl Engine {
             e.film,
             region.map(|v| v as f32),
         ];
+        params.push([if e.profile.is_some() { 1. } else { 0. }, 0., 0., 0.]);
+        params.extend(e.profile.unwrap_or_default().pack());
         if !params.iter().flatten().all(|x| x.is_finite())
             || !(0.0..=1.0).contains(&e.mix)
             || e.tone[2] <= 0.
@@ -147,7 +151,8 @@ impl Engine {
         {
             return Err("invalid frame or tile".into());
         }
-        let pad = 1 + (e.optics[2] + e.optics[3]).clamp(0., 64.).ceil() as usize;
+        let pad = if e.profile.is_some() { 42 } else { 1 }
+            + (e.optics[2] + e.optics[3]).clamp(0., 64.).ceil() as usize;
         for y in (0..h).step_by(tile) {
             for x in (0..w).step_by(tile) {
                 let (left, top) = (x.saturating_sub(pad), y.saturating_sub(pad));
@@ -229,6 +234,7 @@ pub fn measure(engine: &Engine) -> Result<[f64; 7], String> {
         },
         [0, 0, 3840, 2160],
     )?;
+    drop(f);
     job.run();
     let mut ms = [0.; 7];
     for v in &mut ms {

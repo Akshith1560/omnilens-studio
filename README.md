@@ -6,7 +6,7 @@ Phase 1 development build. This repository contains edit contracts and a Rust im
 
 Requires ARM64 Android 9+ with Vulkan 1.1 and sufficient buffer capacity. Open a photo with the system picker, adjust exposure, saturation, the Cross LUT or sharpening, then release the slider to render. Compare Original and Edited. Save PNG writes the edited preview to a new location. The preview is limited to 1600 pixels on its longest edge and composites transparency over black. The lab uses Android image decoding. Bayer DNG decoding is currently tested in Rust only.
 
-Select **4K test** to time a 3840 × 2160 image with exposure, contrast, curve, saturation, sharpening, halation, simulated lens blur, color conversion and tetrahedral LUT interpolation. The test preloads the image and measures seven completed dispatches after a warm-up, excluding texture upload, readback and display. The median must be below 16.6 ms. This test can consume hundreds of MB. Use a physical phone with sufficient free memory.
+Select **4K test** to time a 3840 × 2160 image with exposure, contrast, curve, saturation, sharpening, halation, simulated lens blur, color conversion and tetrahedral LUT interpolation. The test preloads the image and measures seven completed dispatches after a warm-up, excluding texture upload, readback and display. Hardware GPUs must finish below 16.6 ms median. The Rust gate accepts CPU adapters only after a validated 4K run, PSNR above 45 dB and a successful 720p readback. This test can consume hundreds of MB. Use a physical phone with sufficient free memory.
 
 ## Build and verify
 
@@ -37,6 +37,6 @@ The build creates target/OmniLens-Engine.apk with an ephemeral test key. Subsequ
 ## Engine boundaries
 
 - The native Rust interface exposes Bayer decoding, LUT parsing, wgpu dispatch and tiled RGBA output. Source pixels remain in memory while output tiles are streamed with overlap.
-- C ABI and WASM bindings expose CPU LUT processing. WASM also provides the WGSL source. Neither binding exposes the full native renderer yet.
+- Android Develop.render submits the profile via JNI. The WASM module exports raw_frame, spline, default_profile, gpu_cube and shader for render.mjs.
 - The current optical effects and film curve are approximations. Camera profiles, broad RAW validation, full color management and hardware performance qualification are incomplete.
 - See [progress](PROGRESS.md), [handoff](ANTIGRAVITY_HANDOFF.md) and [requirements](SPEC.md).

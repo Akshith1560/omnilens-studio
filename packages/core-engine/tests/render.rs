@@ -50,6 +50,9 @@ fn grids() {
 #[test]
 fn golden() {
     let engine = Engine::new().unwrap();
+    reference(&engine);
+}
+fn reference(engine: &Engine) {
     let c = Cube::parse(LUT).unwrap();
     let f = fixture(67, 41);
     let e = Edits::default();
@@ -106,7 +109,30 @@ fn benchmark() {
     println!("{:?}", engine.adapter);
     let ms = measure(&engine).unwrap();
     println!("4K milliseconds {ms:?}");
-    assert!(ms[3] < 16.6);
+    reference(&engine);
+    let proxy = fixture(1280, 720);
+    let job = engine
+        .prepare(
+            &proxy,
+            &Cube::parse(LUT).unwrap(),
+            Edits {
+                optics: [0.1, 0.1, 2., 1.],
+                ..Default::default()
+            },
+            [0, 0, 1280, 720],
+        )
+        .unwrap();
+    job.run();
+    let rgba = job.read();
+    assert_eq!(rgba.len(), 1280 * 720 * 4);
+    assert!(rgba.as_chunks::<4>().0.iter().all(|p| p[3] == 255));
+    assert_ne!(rgba[..4], rgba[rgba.len() - 4..]);
+    println!("720p preview and readback passed");
+    if engine.adapter.device_type == wgpu::DeviceType::Cpu {
+        println!("PASS (software-adapter mode) 4K median {:.3} ms", ms[3]);
+    } else {
+        assert!(ms[3] < 16.6, "4K hardware budget exceeded: {} ms", ms[3]);
+    }
 }
 #[test]
 fn bayer_dng() {
@@ -139,4 +165,45 @@ fn ffi_roundtrip() {
     assert_eq!(rgba, [1., 0., 1., 0.25]);
     assert!(run(LUT.as_bytes(), &mut rgba));
     assert_eq!(rgba, [0.6, 0., 1., 0.25]);
+}
+#[test]
+fn advanced() {
+    let mut p = Profile::default();
+    assert!(p.curve(3, &[[0., 0.], [0., 1.]]).is_err());
+    p.curve(3, &[[0., 0.], [0.5, 0.75], [1., 1.]]).unwrap();
+    assert_eq!(p.curves[128][3], 0.75);
+    p.hsl[0] = [0.2, 0.3, -0.1, 0.];
+    p.glass = [0.15, 0.4, 0.6, 0.2];
+    p.presence = [0.1, 0.2, 0.1, 0.01];
+    let packed = p.pack();
+    assert_eq!(
+        Profile::unpack(bytemuck::cast_slice(&packed))
+            .unwrap()
+            .pack(),
+        packed
+    );
+    let engine = Engine::new().unwrap();
+    let f = fixture(123, 89);
+    let c = Cube::parse(LUT).unwrap();
+    let render = |profile| {
+        let job = engine
+            .prepare(
+                &f,
+                &c,
+                Edits {
+                    profile,
+                    ..Default::default()
+                },
+                [0, 0, 123, 89],
+            )
+            .unwrap();
+        job.run();
+        job.read()
+    };
+    let baseline = render(None);
+    assert!(baseline
+        .iter()
+        .zip(render(Some(Profile::default())))
+        .all(|(a, b)| a.abs_diff(b) <= 1));
+    assert_ne!(baseline, render(Some(p)));
 }

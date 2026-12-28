@@ -1,3 +1,5 @@
+mod profile;
+pub use profile::*;
 mod cube;
 pub use cube::Cube;
 #[cfg(not(target_arch = "wasm32"))]
@@ -117,3 +119,26 @@ pub fn decode(bytes: &[u8]) -> Result<Frame, String> {
 }
 #[cfg(target_os = "android")]
 mod android;
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn raw_frame(bytes: &[u8]) -> Result<Vec<f32>, String> {
+    let image = decode(bytes)?;
+    let mut output = Vec::with_capacity(2 + image.pixels.len() * 4);
+    output.extend([image.width as f32, image.height as f32]);
+    output.extend(image.pixels.into_iter().flatten());
+    Ok(output)
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn gpu_cube(text: &str) -> Result<Vec<f32>, String> {
+    let cube = Cube::parse(text)?;
+    let mut out = vec![cube.side as f32];
+    out.extend(cube.low);
+    out.extend(cube.high);
+    out.extend(cube.data.into_iter().flatten());
+    Ok(out)
+}
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn default_profile() -> Vec<f32> {
+    Profile::default().pack().into_iter().flatten().collect()
+}

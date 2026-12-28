@@ -76,3 +76,69 @@ unsafe extern "system" fn Java_studio_omnilens_engine_Lab_process(
     })
     .unwrap_or(-6.)
 }
+
+#[no_mangle]
+unsafe extern "system" fn Java_studio_omnilens_engine_Develop_render(
+    env: *mut JNIEnv,
+    _: jclass,
+    input: jobject,
+    out: jobject,
+    params: jobject,
+    w: i32,
+    h: i32,
+) -> i32 {
+    std::panic::catch_unwind(|| {
+        if !(1..=8192).contains(&w) || !(1..=8192).contains(&h) || w * h > 8388608 {
+            return -1;
+        }
+        let api = &**env;
+        let ptr = |obj: jobject, size: i32| {
+            if obj.is_null() || api.GetDirectBufferCapacity.unwrap()(env, obj) != i64::from(size) {
+                return std::ptr::null_mut();
+            }
+            api.GetDirectBufferAddress.unwrap()(env, obj).cast::<u8>()
+        };
+        let a = ptr(input, w * h * 16);
+        let b = ptr(out, w * h * 4);
+        let c = ptr(params, 1101 * 4);
+        if a.is_null()
+            || b.is_null()
+            || c.is_null()
+            || !a.cast::<f32>().is_aligned()
+            || !c.cast::<f32>().is_aligned()
+        {
+            return -2;
+        }
+        let p = std::slice::from_raw_parts(c.cast::<f32>(), 1101);
+        let Ok(profile) = Profile::unpack(&p[13..]) else {
+            return -3;
+        };
+        let e = Edits {
+            mix: p[0],
+            tone: p[1..5].try_into().unwrap(),
+            optics: p[5..9].try_into().unwrap(),
+            film: p[9..13].try_into().unwrap(),
+            profile: Some(profile),
+        };
+        let frame = Frame {
+            width: w as usize,
+            height: h as usize,
+            pixels: std::slice::from_raw_parts(a.cast::<[f32; 4]>(), (w * h) as usize).to_vec(),
+        };
+        let Ok(engine) = ENGINE.get_or_init(Engine::new) else {
+            return -4;
+        };
+        let Ok(job) = engine.prepare(
+            &frame,
+            &Cube::parse(include_str!("cross.cube")).unwrap(),
+            e,
+            [0, 0, w as usize, h as usize],
+        ) else {
+            return -5;
+        };
+        job.run();
+        std::ptr::copy_nonoverlapping(job.read().as_ptr(), b, (w * h * 4) as usize);
+        0
+    })
+    .unwrap_or(-6)
+}

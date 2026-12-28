@@ -1,0 +1,130 @@
+    Checking core-engine v0.1.0 (/workspace/omnilens-studio/packages/core-engine)
+    Finished `dev` profile [unoptimized] target(s) in 2.01s
+   Compiling core-engine v0.1.0 (/workspace/omnilens-studio/packages/core-engine)
+    Finished `dev` profile [unoptimized] target(s) in 2.12s
+   Compiling core-engine v0.1.0 (/workspace/omnilens-studio/packages/core-engine)
+    Finished `dev` profile [unoptimized] target(s) in 0.97s
+    Blocking waiting for file lock on build directory
+   Compiling core-engine v0.1.0 (/workspace/omnilens-studio/packages/core-engine)
+    Finished `test` profile [unoptimized] target(s) in 3.44s
+     Running unittests src/lib.rs (target/debug/build/core-engine/8ab83ea96cb30032/out/core_engine-8ab83ea96cb30032)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/render.rs (target/debug/build/core-engine/e61f06654dfe0fb5/out/render-e61f06654dfe0fb5)
+
+running 6 tests
+test bayer_dng ... ok
+test benchmark ... ignored, dedicated 4K performance gate
+test ffi_roundtrip ... ok
+test advanced ... ok
+PSNR 59.71585 dB
+test golden ... ok
+test grids ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.61s
+
+     Running unittests lib.rs (target/debug/build/recipe-schema/47fe6b9fd6e5bf94/out/recipe_schema-47fe6b9fd6e5bf94)
+
+running 1 test
+test grid_limits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests core_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests recipe_schema
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ turbo run lint
+
+   • turbo 2.11.17
+   • Packages in scope: @omnilens/recipe-schema
+   • Running lint in 1 package
+   • Remote caching disabled
+
+@omnilens/recipe-schema:lint: cache hit, replaying logs 4721cb5ca7155adc
+@omnilens/recipe-schema:lint: $ eslint . && prettier --check *.ts
+@omnilens/recipe-schema:lint: Checking formatting...
+@omnilens/recipe-schema:lint: All matched files use Prettier code style!
+
+ Tasks:    1 successful, 1 total
+Cached:    1 cached, 1 total
+  Time:    150ms >>> FULL TURBO
+
+$ turbo run typecheck
+
+   • turbo 2.11.17
+   • Packages in scope: @omnilens/recipe-schema
+   • Running typecheck in 1 package
+   • Remote caching disabled
+
+@omnilens/recipe-schema:typecheck: cache hit, replaying logs 8713f6acf74eeddc
+@omnilens/recipe-schema:typecheck: $ tsc --noEmit
+
+ Tasks:    1 successful, 1 total
+Cached:    1 cached, 1 total
+  Time:    40ms >>> FULL TURBO
+
+$ turbo run test
+
+   • turbo 2.11.17
+   • Packages in scope: @omnilens/recipe-schema
+   • Running test in 1 package
+   • Remote caching disabled
+
+@omnilens/recipe-schema:test: cache hit, replaying logs 936c79836f75ea7d
+@omnilens/recipe-schema:test: $ node --test *.test.ts
+@omnilens/recipe-schema:test: ✔ cube (7.131483ms)
+@omnilens/recipe-schema:test: ✔ lighting (6.260981ms)
+@omnilens/recipe-schema:test: ✔ framing (4.933086ms)
+@omnilens/recipe-schema:test: ✔ brush (2.936679ms)
+@omnilens/recipe-schema:test: ✔ gradient (3.120473ms)
+@omnilens/recipe-schema:test: ✔ radial (2.313744ms)
+@omnilens/recipe-schema:test: ✔ bitmap (2.290208ms)
+@omnilens/recipe-schema:test: ✔ preset (9.255822ms)
+@omnilens/recipe-schema:test: ✔ layer (13.461286ms)
+@omnilens/recipe-schema:test: ✔ recursive recipe (4.79078ms)
+@omnilens/recipe-schema:test: ✔ voice edits (2.490103ms)
+@omnilens/recipe-schema:test: ✔ undo (0.379941ms)
+@omnilens/recipe-schema:test: ✔ redo (0.276087ms)
+@omnilens/recipe-schema:test: ✔ capture (0.182552ms)
+@omnilens/recipe-schema:test: ✔ voice guide (1.05217ms)
+@omnilens/recipe-schema:test: ✔ OTA envelope (5.016473ms)
+@omnilens/recipe-schema:test: ℹ tests 16
+@omnilens/recipe-schema:test: ℹ suites 0
+@omnilens/recipe-schema:test: ℹ pass 16
+@omnilens/recipe-schema:test: ℹ fail 0
+@omnilens/recipe-schema:test: ℹ cancelled 0
+@omnilens/recipe-schema:test: ℹ skipped 0
+@omnilens/recipe-schema:test: ℹ todo 0
+@omnilens/recipe-schema:test: ℹ duration_ms 805.085728
+
+ Tasks:    1 successful, 1 total
+Cached:    1 cached, 1 total
+  Time:    35ms >>> FULL TURBO
+
+    Blocking waiting for file lock on build directory
+   Compiling core-engine v0.1.0 (/workspace/omnilens-studio/packages/core-engine)
+    Finished `dev` profile [unoptimized] target(s) in 3.45s
+    Finished `test` profile [unoptimized] target(s) in 0.21s
+     Running tests/render.rs (target/debug/build/core-engine/e61f06654dfe0fb5/out/render-e61f06654dfe0fb5)
+
+running 1 test
+AdapterInfo { name: "llvmpipe (LLVM 19.1.7, 256 bits)", vendor: 65541, device: 0, device_type: Cpu, driver: "llvmpipe", driver_info: "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)", backend: Vulkan }
+4K milliseconds [1871.399284, 2155.080371, 2170.0473479999996, 2182.1005250000003, 2270.514674, 2275.771882, 2489.203997]
+PSNR 59.71585 dB
+720p preview and readback passed
+PASS (software-adapter mode) 4K median 2182.101 ms
+test benchmark ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 20.63s
