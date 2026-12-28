@@ -1,0 +1,26 @@
+{
+  "name": "@omnilens/studio-web",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint app",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test studio.test.mjs"
+  },
+  "dependencies": {
+    "next": "^16.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@omnilens/ai-runtime": "workspace:*",
+    "@omnilens/framed-engine": "workspace:*",
+    "@omnilens/design-engine": "workspace:*",
+    "@omnilens/futuristic-lab": "workspace:*",
+    "onnxruntime-web": "1.22.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright": "1.56.1"
+  }
+}

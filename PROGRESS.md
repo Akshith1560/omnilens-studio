@@ -43,3 +43,9 @@ Design package ESLint, Prettier and strict tsc passed. Node tests 2 passed, 0 fa
 ## Phase 5 ✅ — lighting, motion and intent gates
 
 Strict tsc, ESLint, formatting and Rust Clippy passed. Four TypeScript tests passed (GGX normals, projection, intent AST and MP4). FFprobe decoded all 12 generated H.264 frames at 64 × 48. GPU layer suite 4 passed including WGSL lighting symmetry and degenerate normal tests, one separate memory regression previously run. Depth is supplied by the Phase 3 model. Local whisper-cli is an optional external dependency. Only transcript compilation was verified, not recorded audio recognition or device AR tracking.
+
+## Phase 6 ✅ — production browser gate
+
+Next.js production webpack build, TypeScript and app lint passed. Playwright Chromium 1 test passed, 0 failed, 0 skipped in 33.14 s with SwiftShader WebGPU. The initial run exposed a missing JSEP runtime module. The fixed setup copies the matching WASM and JS files. The test imports the 64 × 64 DNG fixture, checks exposure pixels, runs depth and cutout using actual local model bytes served by Playwright, draws text behind the cutout and validates a PNG download with zero page or console errors.
+
+The gate covers the primary flow. Live webcam, persistence, batch downloads, remote Pinterest access, microphone and network model fetching were not validated. See apps/studio-web/README.md for limits.

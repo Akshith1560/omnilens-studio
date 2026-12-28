@@ -1,3 +1,7 @@
 node_modules/
 .turbo/
 target/
+.next/
+*.tsbuildinfo
+apps/studio-web/public/engine/
+apps/studio-web/next-env.d.ts
