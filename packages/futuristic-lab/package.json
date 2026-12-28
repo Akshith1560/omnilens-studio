@@ -1,0 +1,14 @@
+{
+  "name": "@omnilens/futuristic-lab",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "lint": "eslint . && prettier --check *.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test *.test.ts"
+  },
+  "dependencies": {
+    "@omnilens/recipe-schema": "workspace:*", "@omnilens/ai-runtime":"workspace:*"
+  }
+}

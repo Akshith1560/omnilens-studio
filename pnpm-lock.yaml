@@ -52,6 +52,15 @@ importers:
         specifier: workspace:*
         version: link:../ai-runtime
 
+  packages/futuristic-lab:
+    dependencies:
+      '@omnilens/ai-runtime':
+        specifier: workspace:*
+        version: link:../ai-runtime
+      '@omnilens/recipe-schema':
+        specifier: workspace:*
+        version: link:../recipe-schema
+
   packages/recipe-schema:
     dependencies:
       zod:

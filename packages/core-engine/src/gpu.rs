@@ -357,3 +357,75 @@ impl Engine {
         )
     }
 }
+impl Engine {
+    pub fn light(
+        &self,
+        size: [u32; 2],
+        rgba: &[u8],
+        surface: &[[f32; 4]],
+        light: [f32; 4],
+        roughness: f32,
+    ) -> Result<Vec<u8>, String> {
+        let [w, h] = size;
+        let n = w as usize * h as usize;
+        if n == 0
+            || n > 8388608
+            || surface.len() != n
+            || rgba.len() != n * 4
+            || !light.iter().all(|v| v.is_finite())
+            || light[3] < 0.
+            || !roughness.is_finite()
+        {
+            return Err("Invalid lighting data".into());
+        }
+        let device = &self.device;
+        let module = device.create_shader_module(ShaderModuleDescriptor {
+            label: None,
+            source: ShaderSource::Wgsl(include_str!("light.wgsl").into()),
+        });
+        let pipeline = device.create_compute_pipeline(&ComputePipelineDescriptor {
+            module: &module,
+            label: None,
+            layout: None,
+            entry_point: Some("main"),
+            cache: None,
+            compilation_options: Default::default(),
+        });
+        let mut params = [0u32; 8];
+        params[..4].copy_from_slice(&light.map(f32::to_bits));
+        params[4..].copy_from_slice(&[w, h, roughness.to_bits(), 0]);
+        let upload = |contents: &[u8], usage| {
+            device.create_buffer_init(&util::BufferInitDescriptor {
+                label: None,
+                contents,
+                usage,
+            })
+        };
+        let input = upload(rgba, BufferUsages::STORAGE);
+        let normal = upload(bytemuck::cast_slice(surface), BufferUsages::STORAGE);
+        let out = upload(rgba, BufferUsages::STORAGE | BufferUsages::COPY_SRC);
+        let config = upload(bytemuck::cast_slice(&params), BufferUsages::UNIFORM);
+        let entries = [&input, &normal, &out, &config]
+            .into_iter()
+            .enumerate()
+            .map(|(i, b)| BindGroupEntry {
+                binding: i as u32,
+                resource: b.as_entire_binding(),
+            })
+            .collect::<Vec<_>>();
+        let group = device.create_bind_group(&BindGroupDescriptor {
+            label: None,
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &entries,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        {
+            let mut pass = encoder.begin_compute_pass(&Default::default());
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &group, &[]);
+            pass.dispatch_workgroups(w.div_ceil(8), h.div_ceil(8), 1);
+        }
+        self.queue.submit([encoder.finish()]);
+        Ok(read_buffer(self, &out))
+    }
+}

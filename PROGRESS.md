@@ -39,3 +39,7 @@ The four pinned image models ran locally on synthetic inputs. LaMa filled a blac
 ## Phase 4 ✅ — design export gate
 
 Design package ESLint, Prettier and strict tsc passed. Node tests 2 passed, 0 failed, 0 skipped. Playwright Chromium rendered vector and text layers with a foreground overlay. Three slices reconstructed a 301 × 80 canvas byte-for-byte. PNG, JPEG and WebP decoded to the expected size and sample color. The PDF reopened with page widths 100, 100 and 101. No watermark operations. Network font loading and persistent brand storage are implemented but not integration-tested.
+
+## Phase 5 ✅ — lighting, motion and intent gates
+
+Strict tsc, ESLint, formatting and Rust Clippy passed. Four TypeScript tests passed (GGX normals, projection, intent AST and MP4). FFprobe decoded all 12 generated H.264 frames at 64 × 48. GPU layer suite 4 passed including WGSL lighting symmetry and degenerate normal tests, one separate memory regression previously run. Depth is supplied by the Phase 3 model. Local whisper-cli is an optional external dependency. Only transcript compilation was verified, not recorded audio recognition or device AR tracking.

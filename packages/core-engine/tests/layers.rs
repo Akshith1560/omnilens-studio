@@ -124,3 +124,27 @@ fn translation_and_transparent_over() {
         vec![0, 0, 0, 0, 255, 0, 0, 64]
     );
 }
+#[test]
+fn light_stability() {
+    let e = Engine::new().unwrap();
+    let run = |x| {
+        e.light(
+            [3, 1],
+            &[100; 12],
+            &[[0., 0., 1., 0.]; 3],
+            [x, 0.5, 1., 1.],
+            0.4,
+        )
+        .unwrap()
+    };
+    let left = run(0.);
+    let right = run(1.);
+    assert_eq!(left[0], right[8]);
+    assert!(left[0] > left[8]);
+    assert_eq!(left[3], 100);
+    assert_eq!(
+        e.light([1, 1], &[100; 4], &[[0.; 4]], [0.5, 0.5, 0., 0.], 0.)
+            .unwrap(),
+        [60, 60, 60, 100]
+    );
+}
