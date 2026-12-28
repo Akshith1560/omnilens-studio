@@ -1,0 +1,82 @@
+$ turbo run lint
+
+   • turbo 2.11.17
+   • Packages in scope: @omnilens/recipe-schema
+   • Running lint in 1 package
+   • Remote caching disabled
+
+@omnilens/recipe-schema:lint: cache miss, executing 33f30a1ad15c4f06
+@omnilens/recipe-schema:lint: $ eslint . && prettier --check *.ts
+@omnilens/recipe-schema:lint: Checking formatting...
+@omnilens/recipe-schema:lint: All matched files use Prettier code style!
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    11.891s 
+
+$ turbo run typecheck
+
+   • turbo 2.11.17
+   • Packages in scope: @omnilens/recipe-schema
+   • Running typecheck in 1 package
+   • Remote caching disabled
+
+@omnilens/recipe-schema:typecheck: cache miss, executing ad963354df41e138
+@omnilens/recipe-schema:typecheck: $ tsc --noEmit
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    12.391s 
+
+$ turbo run test
+
+   • turbo 2.11.17
+   • Packages in scope: @omnilens/recipe-schema
+   • Running test in 1 package
+   • Remote caching disabled
+
+@omnilens/recipe-schema:test: cache miss, executing 5fe600a854f884ae
+@omnilens/recipe-schema:test: $ node --test *.test.ts
+@omnilens/recipe-schema:test: ✔ cube (7.204498ms)
+@omnilens/recipe-schema:test: ✔ lighting (2.034098ms)
+@omnilens/recipe-schema:test: ✔ framing (4.179334ms)
+@omnilens/recipe-schema:test: ✔ brush (3.732475ms)
+@omnilens/recipe-schema:test: ✔ gradient (2.021124ms)
+@omnilens/recipe-schema:test: ✔ radial (0.847877ms)
+@omnilens/recipe-schema:test: ✔ bitmap (1.219744ms)
+@omnilens/recipe-schema:test: ✔ preset (4.158816ms)
+@omnilens/recipe-schema:test: ✔ layer (5.246623ms)
+@omnilens/recipe-schema:test: ✔ recursive recipe (4.500425ms)
+@omnilens/recipe-schema:test: ✔ voice edits (1.198464ms)
+@omnilens/recipe-schema:test: ✔ undo (0.426258ms)
+@omnilens/recipe-schema:test: ✔ redo (0.230502ms)
+@omnilens/recipe-schema:test: ✔ capture (0.102512ms)
+@omnilens/recipe-schema:test: ✔ voice guide (0.601196ms)
+@omnilens/recipe-schema:test: ✔ OTA envelope (8.555458ms)
+@omnilens/recipe-schema:test: ℹ tests 16
+@omnilens/recipe-schema:test: ℹ suites 0
+@omnilens/recipe-schema:test: ℹ pass 16
+@omnilens/recipe-schema:test: ℹ fail 0
+@omnilens/recipe-schema:test: ℹ cancelled 0
+@omnilens/recipe-schema:test: ℹ skipped 0
+@omnilens/recipe-schema:test: ℹ todo 0
+@omnilens/recipe-schema:test: ℹ duration_ms 416.988668
+
+ Tasks:    1 successful, 1 total
+Cached:    0 cached, 1 total
+  Time:    2.081s 
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests lib.rs (target/debug/build/recipe-schema/df386c477b2271cb/out/recipe_schema-df386c477b2271cb)
+
+running 1 test
+test grid_limits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests recipe_schema
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

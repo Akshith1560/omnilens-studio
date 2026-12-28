@@ -1,0 +1,14 @@
+{
+  "name": "@omnilens/recipe-schema",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "lint": "eslint . && prettier --check *.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test *.test.ts"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  }
+}
