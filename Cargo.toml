@@ -1,3 +1,6 @@
 [workspace]
-members=["packages/recipe-schema"]
+members=["packages/recipe-schema","packages/core-engine"]
 resolver="2"
+
+[profile.dev]
+debug=0

@@ -1,22 +1,16 @@
 # OmniLens Studio · Antigravity handoff
 
-Open this directory as the project root. Read SPEC.md (original request) and PROGRESS.md first. Preserve the ordered phase gates and commit each verified phase. Prioritize an installable APK and hourly refresh of every content category within that sequence. Never claim unmeasured performance.
+Work on [GitHub main](https://github.com/Akshith1560/omnilens-studio). The same checkout is at /workspace/omnilens-studio in Cloud. Check for changes before pulling or pushing. The hourly ChatGPT task works in Cloud and cannot see local-only Antigravity changes.
 
-Use Node 24, pnpm 11.25.0 and stable Rust with rustfmt and clippy. Run:
+Read SPEC.md and PROGRESS.md, then use README.md for reproducible commands. Preserve the phase order. Phase 0 passed. Phase 1 remains open. Do not claim the consumer APK or OTA service is ready.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm lint && pnpm typecheck && pnpm test && cargo test
-cargo fmt --check && cargo clippy --all-targets -- -D warnings
-```
+## Resume Phase 1
 
+1. Use a Vulkan GPU and run the explicit benchmark command in README.md. The Cloud machine has no /dev/dri and Mesa software Vulkan missed the target. The normal cargo test run skips the dedicated performance test. Record adapter, all seven timings, median, OS and build in PROGRESS.md.
+2. Install the engine test APK on an ARM64 Android 9+ Vulkan phone. Verify launch, chart, document picker, image orientation, slider output, reset, before/after, PNG reopening and 4K test. The benchmark uses the same Rust function on Android and desktop. Test GPU loss, low memory and lifecycle changes. Packaging checks alone do not establish runtime behavior.
+3. Finish the engine before advancing. The integer Bayer path has a synthetic neutral DNG fixture only. Add real camera fixtures, profile and white point checks, full curves and HSL, calibrated optics, broader golden images and a complete native/WebAssembly render interface. The current preview uses approximate optical and film effects. Profile and reduce buffer allocations.
+4. Follow SPEC.md lines 183–205 for remaining gates. The device test harness lives under packages/core-engine/android. Production React Native work remains in Phase 7. Signed delivery of all asset types, version checks, offline fallback, competitor monitoring and tested feature PRs belong to Phase 8. No signing keys are committed.
 
-This Cloud machine lacks /dev/dri. Use a hardware GPU for the 4K benchmark. Android SDK, JDK and iOS device testing remain to be configured. No signing keys are included. Manifest validation only checks structure. Implement Ed25519 verification, replay protection, offline fallback and tamper tests before enabling OTA. Include all asset categories listed in SPEC.md lines 155–165. Route code changes through tested PRs.
+To resume in this same Cloud session if temporary tools still exist, source /tmp/ev for Android paths and export CARGO_HOME=/tmp/cargo RUSTUP_HOME=/tmp/rust PATH=/tmp/cargo/bin:$PATH. Mesa software tests used VK_DRIVER_FILES=/tmp/mesa/usr/share/vulkan/icd.d/lvp_icd.json and LD_LIBRARY_PATH=/tmp/mesa/usr/lib/x86_64-linux-gnu. Omit these Mesa overrides on hardware.
 
-## Resume point
-
-GitHub main is https://github.com/Akshith1560/omnilens-studio. Clone the current remote to continue.
-
-Phase 0 covers the workspace and schema contracts only. Start Phase 1 after confirming the gate in PROGRESS.md. Add packages/core-engine to the Cargo workspace, implement the linear imaging pipeline and verify CPU reference fixtures against GPU output. See SPEC.md lines 179–182 for the complete gate. No APK, mobile app, production asset packs or release pipeline exist yet. Empty directories reserve paths only.
-
-An hourly ChatGPT task is scheduled against the Cloud workspace. It cannot see edits made only in a separate local Antigravity checkout. Reconcile changes before pushing from either copy.
+Cloud artifact: `/workspace/OmniLens-Engine.apk`. SHA-256: `980acca5daf356a42b8f64b0308d0a0d88d991fbfc8e42a0d403711949ba5d6e`. Rebuild from source using README.md.

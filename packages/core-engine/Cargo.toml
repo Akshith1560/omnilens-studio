@@ -1,0 +1,16 @@
+[package]
+name="core-engine"
+version="0.1.0"
+edition="2021"
+[lib]
+crate-type=["cdylib","rlib"]
+[dependencies]
+rawloader="0.37"
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bytemuck="1"
+wgpu={version="24",default-features=false,features=["wgsl"]}
+pollster="0.4"
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen="0.2"
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys="0.3"

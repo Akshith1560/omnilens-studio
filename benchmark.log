@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized] target(s) in 0.10s
+     Running tests/render.rs (target/debug/build/core-engine/e61f06654dfe0fb5/out/render-e61f06654dfe0fb5)
+
+running 1 test
+AdapterInfo { name: "llvmpipe (LLVM 19.1.7, 256 bits)", vendor: 65541, device: 0, device_type: Cpu, driver: "llvmpipe", driver_info: "Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)", backend: Vulkan }
+4K milliseconds [871.319216, 974.550846, 1000.614509, 1023.6506809999998, 1125.732846, 1467.6904710000001, 2534.419812]
+
+thread 'benchmark' (6656) panicked at packages/core-engine/tests/render.rs:109:5:
+assertion failed: ms[3] < 16.6
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test benchmark ... FAILED
+
+failures:
+
+failures:
+    benchmark
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 12.76s
+
+error: test failed, to rerun pass `-p core-engine --test render`
