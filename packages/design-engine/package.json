@@ -1,0 +1,1 @@
+{"name":"@omnilens/design-engine","type":"module","private":true,"exports":"./index.ts","scripts":{"lint":"eslint . && prettier --check *.ts","typecheck":"tsc --noEmit","test":"node --test *.test.ts"},"dependencies":{"pdf-lib":"1.17.1"},"devDependencies":{"playwright":"1.56.1","esbuild":"0.25.12"}}
