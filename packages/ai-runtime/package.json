@@ -1,0 +1,14 @@
+{
+  "name": "@omnilens/ai-runtime",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "lint": "eslint . && prettier --check *.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test *.test.ts"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.22.0"
+  }
+}

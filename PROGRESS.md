@@ -25,3 +25,7 @@ Integration coverage includes nested recipe serialization and validation. No dev
 [Exact output](phase1-amended.log). Vulkan llvmpipe DeviceType::Cpu, median 2182.101 ms at 3840 × 2160, PSNR 59.71585 dB, zero reported shader validation errors, 1280 × 720 readback passed. Hardware GPU timing is unverified and remains strictly <16.6 ms on non-CPU adapters. CPU timing varies substantially with load.
 
 Rust tests 6 passed plus dedicated benchmark 1 passed. TypeScript 16 passed (Turbo cached). Formatting, Clippy, lint, typecheck, Linux, WASM and Android ARM64 builds passed. Both JNI symbols exported. Browser and phone runtime checks remain pending. See [controls](packages/core-engine/PROFILE.md) for approximations.
+
+## Phase 2 ✅ — framing fixture gate
+
+[Workspace run](phase2.log). Lint and strict typecheck 3/3 packages passed. Tests 23 passed (16 schema, 4 framing, 3 AI), no skips. Rust 6 passed, dedicated timing gate recorded separately in Phase 1. Synthetic aligned pair 100%, misaligned 20%, correct shift-left cue. Canny, LAB LUT transfer, URL filtering and hold-to-trigger tests passed. ONNX Runtime WASM executed both pinned models on blank crops with low confidence and finite outputs. Real-person accuracy, Pinterest network availability and live device frame rates remain unverified.
