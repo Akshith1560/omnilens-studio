@@ -29,3 +29,9 @@ Rust tests 6 passed plus dedicated benchmark 1 passed. TypeScript 16 passed (Tur
 ## Phase 2 ✅ — framing fixture gate
 
 [Workspace run](phase2.log). Lint and strict typecheck 3/3 packages passed. Tests 23 passed (16 schema, 4 framing, 3 AI), no skips. Rust 6 passed, dedicated timing gate recorded separately in Phase 1. Synthetic aligned pair 100%, misaligned 20%, correct shift-left cue. Canny, LAB LUT transfer, URL filtering and hold-to-trigger tests passed. ONNX Runtime WASM executed both pinned models on blank crops with low confidence and finite outputs. Real-person accuracy, Pinterest network availability and live device frame rates remain unverified.
+
+## Phase 3 ✅ — compositor and inference gates
+
+[Logs](phase3.log). All 16 blend modes, masks, transform, transparency and frequency separation passed. Repeated 4000 × 3000 Vulkan compositing ran eight times with zero additional tracked live buffers, textures, groups, commands, pipelines or shader modules after each frame. RSS grew 108 KiB between iterations four and eight. This is a bounded regression check, not proof against every memory leak.
+
+The four pinned image models ran locally on synthetic inputs. LaMa filled a black center with RGBA [139,159,190,255] and kept the unmasked pixel unchanged. Real-ESRGAN produced 512 × 512 from 128 × 128. Depth and cutout returned nonconstant planes. No external generation service was called. The workspace run without MODELS skips six weight-dependent tests. Separate local runs are recorded here and in phase2.log. Provider validation and local mask tests passed. Lint, strict typecheck, cargo fmt, Clippy, WASM and native builds passed. The current mask selector uses connected components and the inference runtime uses WASM CPU. SAM2 and NPU acceleration remain outstanding.

@@ -1,6 +1,7 @@
 use super::*;
 use wgpu::{util::DeviceExt, *};
 pub struct Engine {
+    instance: Instance,
     device: Device,
     queue: Queue,
     pipeline: ComputePipeline,
@@ -56,6 +57,7 @@ impl Engine {
             compilation_options: Default::default(),
         });
         Ok(Self {
+            instance,
             device,
             queue,
             pipeline,
@@ -190,25 +192,27 @@ impl Job<'_> {
         e.device.poll(Maintain::Wait);
     }
     pub fn read(&self) -> Vec<u8> {
-        let d = &self.engine.device;
-        let size = self.out.size();
-        let buf = d.create_buffer(&BufferDescriptor {
-            label: None,
-            size,
-            usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-        let mut encoder = d.create_command_encoder(&Default::default());
-        encoder.copy_buffer_to_buffer(&self.out, 0, &buf, 0, size);
-        self.engine.queue.submit([encoder.finish()]);
-        let slice = buf.slice(..);
-        slice.map_async(MapMode::Read, |result| result.expect("GPU readback"));
-        d.poll(Maintain::Wait);
-        let bytes = slice.get_mapped_range().to_vec();
-        bytes
+        read_buffer(self.engine, &self.out)
     }
 }
-
+fn read_buffer(engine: &Engine, out: &Buffer) -> Vec<u8> {
+    let d = &engine.device;
+    let size = out.size();
+    let buf = d.create_buffer(&BufferDescriptor {
+        label: None,
+        size,
+        usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let mut encoder = d.create_command_encoder(&Default::default());
+    encoder.copy_buffer_to_buffer(out, 0, &buf, 0, size);
+    engine.queue.submit([encoder.finish()]);
+    let slice = buf.slice(..);
+    slice.map_async(MapMode::Read, |result| result.expect("GPU readback"));
+    d.poll(Maintain::Wait);
+    let bytes = slice.get_mapped_range().to_vec();
+    bytes
+}
 pub fn measure(engine: &Engine) -> Result<[f64; 7], String> {
     let f = Frame {
         width: 3840,
@@ -244,4 +248,112 @@ pub fn measure(engine: &Engine) -> Result<[f64; 7], String> {
     }
     ms.sort_by(f64::total_cmp);
     Ok(ms)
+}
+
+#[derive(Clone, Copy)]
+pub struct Layer<'a> {
+    pub rgba: &'a [u8],
+    pub mask: &'a [f32],
+    pub mode: u32,
+    pub opacity: f32,
+    pub inverse: [f32; 8],
+}
+impl Engine {
+    pub fn composite(
+        &self,
+        w: u32,
+        h: u32,
+        base: &[u8],
+        layers: &[Layer<'_>],
+    ) -> Result<Vec<u8>, String> {
+        let n = (w as usize) * (h as usize);
+        if n == 0 || n > 33554432 || base.len() != 4 * n {
+            return Err("invalid canvas".into());
+        }
+        let d = &self.device;
+        let module = d.create_shader_module(ShaderModuleDescriptor {
+            label: None,
+            source: ShaderSource::Wgsl(include_str!("layers.wgsl").into()),
+        });
+        let pipeline = d.create_compute_pipeline(&ComputePipelineDescriptor {
+            module: &module,
+            label: None,
+            layout: None,
+            entry_point: Some("main"),
+            cache: None,
+            compilation_options: Default::default(),
+        });
+        let upload = |contents: &[u8], usage| {
+            d.create_buffer_init(&util::BufferInitDescriptor {
+                label: None,
+                contents,
+                usage,
+            })
+        };
+        let mut prev = upload(base, BufferUsages::STORAGE | BufferUsages::COPY_SRC);
+        for l in layers {
+            if l.rgba.len() != 4 * n
+                || l.mask.len() != n
+                || l.mode >= 16
+                || !(0.0..=1.).contains(&l.opacity)
+                || !l.inverse.iter().all(|x| x.is_finite())
+            {
+                return Err("invalid layer".into());
+            }
+            let mut data = [0u32; 12];
+            data[..4].copy_from_slice(&[w, h, l.mode, l.opacity.to_bits()]);
+            data[4..].copy_from_slice(&l.inverse.map(f32::to_bits));
+            let config = upload(bytemuck::cast_slice(&data), BufferUsages::UNIFORM);
+            let top = upload(l.rgba, BufferUsages::STORAGE);
+            let mask = upload(bytemuck::cast_slice(l.mask), BufferUsages::STORAGE);
+            let out = d.create_buffer(&BufferDescriptor {
+                label: None,
+                size: (n * 4) as u64,
+                usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            });
+            let entries = [&prev, &top, &mask, &out, &config]
+                .into_iter()
+                .enumerate()
+                .map(|(i, b)| BindGroupEntry {
+                    binding: i as u32,
+                    resource: b.as_entire_binding(),
+                })
+                .collect::<Vec<_>>();
+            let group = d.create_bind_group(&BindGroupDescriptor {
+                label: None,
+                layout: &pipeline.get_bind_group_layout(0),
+                entries: &entries,
+            });
+            let mut encoder = d.create_command_encoder(&Default::default());
+            {
+                let mut pass = encoder.begin_compute_pass(&Default::default());
+                pass.set_pipeline(&pipeline);
+                pass.set_bind_group(0, &group, &[]);
+                pass.dispatch_workgroups(w.div_ceil(8), h.div_ceil(8), 1);
+            }
+            self.queue.submit([encoder.finish()]);
+            d.poll(Maintain::Wait);
+            prev = out;
+        }
+        Ok(read_buffer(self, &prev))
+    }
+}
+
+impl Engine {
+    pub fn live_resources(&self) -> Option<[usize; 6]> {
+        self.device.poll(Maintain::Wait);
+        let h = self.instance.generate_report()?.hub;
+        Some(
+            [
+                h.buffers,
+                h.textures,
+                h.bind_groups,
+                h.command_buffers,
+                h.compute_pipelines,
+                h.shader_modules,
+            ]
+            .map(|r| r.num_kept_from_user),
+        )
+    }
 }

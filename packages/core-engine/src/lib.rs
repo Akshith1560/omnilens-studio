@@ -142,3 +142,19 @@ pub fn gpu_cube(text: &str) -> Result<Vec<f32>, String> {
 pub fn default_profile() -> Vec<f32> {
     Profile::default().pack().into_iter().flatten().collect()
 }
+pub mod portrait;
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn layer_shader() -> String {
+    include_str!("layers.wgsl").into()
+}
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn frequency_plane(
+    src: &[f32],
+    width: usize,
+    mask: &[f32],
+    tone: f32,
+    texture: f32,
+) -> Result<Vec<f32>, String> {
+    portrait::retouch(src, width, mask, tone, texture)
+}
