@@ -1,0 +1,82 @@
+package studio.omnilens.engine;
+
+import android.app.Activity;
+import android.graphics.*;
+import android.hardware.*;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.util.Locale;
+
+final class Guide implements SensorEventListener {
+    private final SensorManager sensors;
+    private final TextView hud;
+    private final ImageView overlay;
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final SurfaceView view;
+    private boolean active,waiting;
+    private long last;
+    private String score="";
+    private int[] target;
+    private final Bitmap sample=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
+    Guide(Activity activity,FrameLayout stage,SurfaceView view){
+        this.view=view;
+        sensors=activity.getSystemService(SensorManager.class);
+        overlay=new ImageView(activity);overlay.setScaleType(ImageView.ScaleType.CENTER_CROP);overlay.setAlpha(0.32f);stage.addView(overlay);
+        hud=new TextView(activity);hud.setTextColor(Color.WHITE);hud.setBackgroundColor(0xbb101216);
+        hud.setPadding(18,12,18,12);hud.setTextSize(13);
+        stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
+    }
+    void fit(int w,int h){overlay.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));}
+    void start(){
+        active=true;
+        Sensor s=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
+        main.removeCallbacks(check);main.post(check);
+    }
+    void stop(){active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
+    public void onAccuracyChanged(Sensor sensor,int accuracy){}
+    public void onSensorChanged(SensorEvent e){
+        long now=SystemClock.elapsedRealtime();if(now-last<100)return;last=now;
+        float[] matrix=new float[9],angles=new float[3],camera=new float[9];
+        SensorManager.getRotationMatrixFromVector(matrix,e.values);
+        SensorManager.remapCoordinateSystem(matrix,SensorManager.AXIS_X,SensorManager.AXIS_Z,camera);
+        SensorManager.getOrientation(camera,angles);
+        hud.setText(String.format(Locale.US,"Yaw %.0f°   Pitch %.0f°   Roll %.0f°%s",Math.toDegrees(angles[0]),Math.toDegrees(angles[1]),Math.toDegrees(angles[2]),score));
+    }
+    void set(Bitmap reference){
+        score="";target=null;overlay.setImageBitmap(reference);
+        if(reference==null)return;
+        Bitmap crop=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
+        float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
+        Matrix m=new Matrix();m.setScale(scale,scale);m.postTranslate((96-reference.getWidth()*scale)/2,(128-reference.getHeight()*scale)/2);
+        new Canvas(crop).drawBitmap(reference,m,new Paint(Paint.FILTER_BITMAP_FLAG));
+        target=edges(crop);
+    }
+    private static int[] edges(Bitmap image){
+        int[] pixels=new int[96*128];image.getPixels(pixels,0,96,0,0,96,128);
+        for(int i=0;i<pixels.length;i++){int c=pixels[i];pixels[i]=(Color.red(c)+2*Color.green(c)+Color.blue(c))/4;}
+        int[] outline=new int[pixels.length];
+        for(int y=1;y<127;y++)for(int x=1;x<95;x++){
+            int i=y*96+x;outline[i]=(Math.abs(pixels[i+1]-pixels[i-1])+Math.abs(pixels[i+96]-pixels[i-96])>55)?1:0;
+        }
+        return outline;
+    }
+    private final Runnable check=new Runnable(){
+        public void run(){
+            if(!active)return;
+            if(target!=null&&!waiting&&view.getHolder().getSurface().isValid()){
+                waiting=true;
+                try{PixelCopy.request(view,sample,result->{
+                    waiting=false;
+                    if(result!=PixelCopy.SUCCESS||target==null||!active)return;
+                    int[] current=edges(sample);int either=0,both=0;
+                    for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
+                    score=either==0?"":"   Edges "+Math.round(100f*both/either)+"%";
+                    if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
+                },main);}catch(IllegalArgumentException e){waiting=false;}
+            }
+            main.postDelayed(this,200);
+        }
+    };
+}

@@ -49,3 +49,9 @@ Strict tsc, ESLint, formatting and Rust Clippy passed. Four TypeScript tests pas
 Next.js production webpack build, TypeScript and app lint passed. Playwright Chromium 1 test passed, 0 failed, 0 skipped in 33.14 s with SwiftShader WebGPU. The initial run exposed a missing JSEP runtime module. The fixed setup copies the matching WASM and JS files. The test imports the 64 × 64 DNG fixture, checks exposure pixels, runs depth and cutout using actual local model bytes served by Playwright, draws text behind the cutout and validates a PNG download with zero page or console errors.
 
 The gate covers the primary flow. Live webcam, persistence, batch downloads, remote Pinterest access, microphone and network model fetching were not validated. See apps/studio-web/README.md for limits.
+
+## Phase 7 in progress — Android 0.3
+
+Integrated upstream main through 331ffb8. The mobile client now uses LiteRT 1.4.1 and uncompressed native libraries. ARM64 debug build passed with five Android deprecation warnings. Android v3 signing, matching previous test certificate, ZIP integrity, 16 KB zipalign and both native ELF load alignments passed. Five zoom boundaries and 4,000 crop ratios passed. No device launch, photo quality or 4K phone timing verified.
+
+Expo iOS typecheck passed. Jest 3 passed, 0 failed. Metro exported 601 modules to Hermes. Linux lacks Xcode, an attached Android device and Maestro. Native iOS and Maestro gates remain open. No signed OTA pipeline exists, so no packs were refreshed or published.

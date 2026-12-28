@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+apk="${1:-../../../target/OmniLens-Studio.apk}"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java
+java -ea -cp "$tmp" studio.omnilens.engine.ZoomTest
+"$TOOLS/apksigner" verify --verbose "$apk"
+"$TOOLS/zipalign" -c -P 16 4 "$apk"
+unzip -tq "$apk"
+unzip -q "$apk" 'lib/*/*.so' -d "$tmp"
+for lib in "$tmp"/lib/*/*.so; do
+  readelf -lW "$lib" | awk '$1=="LOAD" {count++; if ($NF!="0x4000" && $NF!="0x10000") bad=1} END {exit (!count || bad)}'
+  echo "Aligned: ${lib##*/}"
+done
+sha256sum "$apk"

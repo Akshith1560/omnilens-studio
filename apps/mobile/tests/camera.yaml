@@ -1,0 +1,19 @@
+appId: studio.omnilens.engine
+---
+- launchApp:
+    permissions:
+      camera: allow
+- assertVisible: Camera
+- tapOn: Camera
+- assertVisible: Capture
+- tapOn: "2.0×"
+- assertVisible: ".*2[.,]00×.*"
+- tapOn: "1.0×"
+- assertVisible: ".*1[.,]00×.*"
+- tapOn: Capture
+- extendedWaitUntil:
+    visible: ".*Edited.*"
+    timeout: 20000
+- tapOn: Original
+- tapOn: Edited
+- assertVisible: "Save PNG"

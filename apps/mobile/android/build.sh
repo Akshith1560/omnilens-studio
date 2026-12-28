@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${NDK:?set NDK}" "${TOOLS:?set TOOLS}" "${PLATFORM:?path to android.jar}" "${ECJ:?path to ECJ jar}"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
+export CARGO_TARGET_DIR="$(realpath ../../../target)"
+cargo build --profile "${PROFILE:-release}" --locked --target aarch64-linux-android -p core-engine --lib
+ml="${MODEL_CACHE:-$CARGO_TARGET_DIR/models}"
+bash models.sh "$ml"
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+export KS_PASS="${KS_PASS:-android}"
+mkdir -p "$stage/assets"
+cp "$ml/selfie.tflite" "$stage/assets/"
+cp /usr/share/common-licenses/Apache-2.0 "$stage/assets/Apache-2.0.txt"
+printf 'MediaPipe Selfie Segmenter and LiteRT 1.4.1, Google and contributors. Apache License 2.0.
+' > "$stage/assets/NOTICE.txt"
+jars=("$ml/lite/classes.jar" "$ml/lite-api/classes.jar")
+mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
+cp "$CARGO_TARGET_DIR/aarch64-linux-android/${PROFILE:-release}/libcore_engine.so" "$stage/lib/arm64-v8a/"
+cp "$ml/lite/jni/arm64-v8a/libtensorflowlite_jni.so" "$stage/lib/arm64-v8a/"
+java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
+"$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
+cd "$stage"
+"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . "${jars[@]}" classes/studio/omnilens/engine/*.class
+zip -q base.apk classes.dex
+zip -0 -q base.apk lib/arm64-v8a/*.so
+"$TOOLS/zipalign" -f -P 16 4 base.apk aligned.apk
+key="${TEST_KEY:-$stage/test.p12}"
+if [[ ! -e "$key" ]]; then
+keytool -genkeypair -keystore "$key" -storepass:env KS_PASS -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=OmniLens Local Test'
+fi
+"$TOOLS/apksigner" sign --ks "$key" --ks-pass env:KS_PASS --out "$CARGO_TARGET_DIR/OmniLens-Studio.apk" aligned.apk
+"$TOOLS/apksigner" verify --verbose "$CARGO_TARGET_DIR/OmniLens-Studio.apk"

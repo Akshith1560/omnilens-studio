@@ -1,0 +1,7 @@
+# Phase 7 device checks
+
+The standalone Android studio lives in android/. The older packages/core-engine/android remains a separate engine harness. Use the Linux tools and absolute paths described in the root README. Run bash apps/mobile/android/build.sh from the repository root, then bash apps/mobile/tests/verify-android.sh. The default Rust profile is release. PROFILE=debug selects a development build. Both use a test certificate. To install updates over earlier builds, supply the same TEST_KEY path and KS_PASS outside Git. LiteRT and the segmentation model are pinned by SHA-256.
+
+On Android 10+ original camera JPEGs go to Pictures/OmniLens. Edited PNGs use previews up to 1600 pixels. Android 9 saves originals to app-specific Pictures. Test Camera with permission granted and denied. Check the 1× default, hardware-limited 2× maximum, JPEG dimensions and EXIF orientation. Compare fine detail against the stock camera on the same scene. The cap cannot guarantee lossless zoom. Verify macro availability, angle readout, guide alignment, portrait cutout and backgrounding. Run maestro test apps/mobile/tests/camera.yaml with an attached test device. The test saves a photograph.
+
+The separate Expo iOS client uses the unzoomed camera. In ios-client run npm ci, npm run typecheck and npm test. Native simulator compilation requires macOS and Xcode. The two clients do not yet share all features.

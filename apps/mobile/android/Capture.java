@@ -1,0 +1,276 @@
+package studio.omnilens.engine;
+
+import android.app.Activity;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.graphics.*;
+import android.hardware.camera2.*;
+import android.hardware.camera2.params.StreamConfigurationMap;
+import android.media.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.MediaStore;
+import android.util.*;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.nio.ByteBuffer;
+import java.util.*;
+import java.util.concurrent.*;
+
+public final class Capture extends Activity implements SurfaceHolder.Callback {
+    private CameraDevice device;
+    private Guide guide;
+    private boolean macro,saving;
+    private int sensorISO;
+    private long shutter;
+    private void settings(){
+        if(caps==null||taking)return;
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference"};
+        new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
+            if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==6){guide.set(null);return;}
+            if(item==1){
+                int[] af=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
+                Range<Integer>[] rates=caps.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
+                boolean near=false,fps=false;
+                if(af!=null)for(int mode:af)if(mode==CaptureRequest.CONTROL_AF_MODE_MACRO)near=true;
+                if(rates!=null)for(Range<Integer> r:rates)if(r.getLower()==24&&r.getUpper()==24)fps=true;
+                if(!near||!fps){info.setText("Macro + fixed 24 fps unavailable on this camera");return;}
+            }
+            int iso=0;long time=0;
+            if(item>=2){
+                int[] capabilities=caps.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES);
+                boolean manual=false;
+                for(int c:capabilities)if(c==CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR)manual=true;
+                Range<Integer> sensitivity=caps.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE);
+                Range<Long> times=caps.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE);
+                iso=new int[]{100,400,800}[item-2];time=1000000000L/new int[]{125,250,500}[item-2];
+                if(!manual||sensitivity==null||times==null||!sensitivity.contains(iso)||!times.contains(time)){info.setText("Manual setting unavailable");return;}
+            }
+            macro=item==1;sensorISO=iso;shutter=time;locked=false;repeat();
+        }).show();
+    }
+    protected void onActivityResult(int req,int result,Intent data){
+        super.onActivityResult(req,result,data);
+        if(req!=44||result!=RESULT_OK||data==null||data.getData()==null)return;
+        io.execute(()->{
+            try{
+                Bitmap reference=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,i,s)->{
+                    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);d.setTargetSampleSize(Math.max(1,Math.max(i.getSize().getWidth(),i.getSize().getHeight())/1024));
+                });
+                ui.post(()->guide.set(reference));
+            }catch(Exception ex){ui.post(()->info.setText("Reference unavailable"));}
+        });
+    }
+    private CameraCaptureSession session;
+    private ImageReader reader;
+    private SurfaceView finder;
+    private View lines;
+    private FrameLayout stage;
+    private TextView info;
+    private CameraCharacteristics caps;
+    private Size preview;
+    private String id;
+    private int generation, compensation;
+    private boolean active, opening, taking, torch, locked;
+    private float zoom=1f, max=1f;
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private final ExecutorService io=Executors.newSingleThreadExecutor();
+
+    private Button control(LinearLayout row,String text, View.OnClickListener action) {
+        Button b=new Button(this);b.setText(text);b.setAllCaps(false);
+        b.setTextSize(14);b.setPadding(0,0,0,0);b.setOnClickListener(action);
+        row.addView(b,new LinearLayout.LayoutParams(0,-2,1));return b;
+    }
+    private LinearLayout row(LinearLayout parent){
+        LinearLayout row=new LinearLayout(this);parent.addView(row,-1,-2);return row;
+    }
+    public void onCreate(Bundle state){
+        super.onCreate(state);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.BLACK);
+        root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(12,i.getSystemWindowInsetTop(),12,i.getSystemWindowInsetBottom());return i;});
+        info=new TextView(this);info.setGravity(Gravity.CENTER);info.setText("Opening rear camera…");
+        info.setPadding(0,24,0,24);root.addView(info,-1,-2);
+        stage=new FrameLayout(this);root.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        finder=new SurfaceView(this);stage.addView(finder);
+        lines=new View(this){
+            final Paint pen=new Paint();
+            protected void onDraw(Canvas c){
+                pen.setColor(0x99ffffff);pen.setStrokeWidth(2);
+                float w=getWidth(),h=getHeight();
+                for(int i=1;i<=2;i++){c.drawLine(w*i/3,0,w*i/3,h,pen);c.drawLine(0,h*i/3,w,h*i/3,pen);}
+            }
+        };
+        guide=new Guide(this,stage,finder);stage.addView(lines);finder.getHolder().addCallback(this);
+        stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fit());
+        LinearLayout tools=row(root);
+        control(tools,"Grid",v->lines.setVisibility(lines.isShown()?View.INVISIBLE:View.VISIBLE));
+        control(tools,"Light",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.FLASH_INFO_AVAILABLE))){torch=!torch;repeat();}else info.setText("Light unavailable");});
+        control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
+        LinearLayout zooms=row(root);
+        for(float z:new float[]{1f,1.5f,2f}) control(zooms,z+"×",v->{zoom=Zoom.limit(z,max);repeat();});
+        SeekBar exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
+        exposure.setMax(100);exposure.setProgress(50);root.addView(exposure,-1,-2);
+        exposure.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar s){}
+            public void onStopTrackingTouch(SeekBar s){}
+            public void onProgressChanged(SeekBar s,int p,boolean user){
+                if(caps==null||!user)return;
+                Range<Integer> range=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE);
+                if(range!=null){compensation=Math.round((p-50)/50f*(p<50?-range.getLower():range.getUpper()));repeat();}
+            }
+        });
+        LinearLayout actions=row(root);
+        control(actions,"Pro",v->settings());
+        control(actions,"Studio",v->{if(!taking)finish();});
+        control(actions,"Capture",v->shoot()).setBackgroundColor(0xffff672e);
+        setContentView(root);
+        if(!allowed())requestPermissions(new String[]{android.Manifest.permission.CAMERA},1);
+    }
+    private boolean allowed(){return checkSelfPermission(android.Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED;}
+    public void onRequestPermissionsResult(int code,String[] names,int[] grants){
+        if(allowed())open();else fail("Camera permission required for capture");
+    }
+    protected void onResume(){super.onResume();active=true;guide.start();open();}
+    protected void onPause(){active=false;guide.stop();close();if(!saving)taking=false;super.onPause();}
+    protected void onDestroy(){io.shutdown();super.onDestroy();}
+    public void surfaceCreated(SurfaceHolder h){open();}
+    public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){open();}
+    public void surfaceDestroyed(SurfaceHolder h){close();}
+    private void close(){
+        generation++;opening=false;
+        if(session!=null)session.close();session=null;
+        if(device!=null)device.close();device=null;
+        if(reader!=null)reader.close();reader=null;
+    }
+    private void fail(String message){close();Toast.makeText(this,message,Toast.LENGTH_LONG).show();finish();}
+    private void fit(){
+        if(preview==null||stage.getWidth()==0||stage.getHeight()==0)return;
+        float scale=Math.min(stage.getWidth()/(float)preview.getHeight(),stage.getHeight()/(float)preview.getWidth());
+        guide.fit(Math.round(preview.getHeight()*scale),Math.round(preview.getWidth()*scale));
+        for(View v:new View[]{finder,lines}) v.setLayoutParams(new FrameLayout.LayoutParams(
+            Math.round(preview.getHeight()*scale),Math.round(preview.getWidth()*scale),Gravity.CENTER));
+    }
+    private void open(){
+        if(!active||opening||device!=null||!allowed()||!finder.getHolder().getSurface().isValid())return;
+        opening=true;int token=++generation;
+        try{
+            CameraManager manager=getSystemService(CameraManager.class);
+            for(String candidate:manager.getCameraIdList()){
+                CameraCharacteristics c=manager.getCameraCharacteristics(candidate);
+                if(c.get(CameraCharacteristics.LENS_FACING)==CameraCharacteristics.LENS_FACING_BACK){id=candidate;caps=c;break;}
+            }
+            if(id==null){fail("Rear camera unavailable");return;}
+            Float hw=caps.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM);
+            max=Zoom.limit(2,hw==null?1:hw);
+            if(Build.VERSION.SDK_INT>=30){
+                Range<Float> range=caps.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
+                if(range!=null)max=Zoom.limit(max,range.getUpper());
+            }
+            StreamConfigurationMap map=caps.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+            Size jpeg=Collections.max(Arrays.asList(map.getOutputSizes(ImageFormat.JPEG)),Comparator.comparingLong(s->(long)s.getWidth()*s.getHeight()));
+            double ratio=jpeg.getWidth()/(double)jpeg.getHeight();
+            preview=Collections.min(Arrays.asList(map.getOutputSizes(SurfaceHolder.class)),Comparator.comparingDouble(s->
+                (s.getWidth()>1920||s.getHeight()>1080?100:0)+Math.abs(s.getWidth()/(double)s.getHeight()-ratio)*10+Math.abs(s.getWidth()-1280)/3000.));
+            finder.getHolder().setFixedSize(preview.getWidth(),preview.getHeight());fit();
+            reader=ImageReader.newInstance(jpeg.getWidth(),jpeg.getHeight(),ImageFormat.JPEG,2);
+            reader.setOnImageAvailableListener(r->{if(token==generation)receive(r);},ui);
+            manager.openCamera(id,new CameraDevice.StateCallback(){
+                public void onOpened(CameraDevice cam){
+                    if(token!=generation){cam.close();return;}
+                    device=cam;
+                    try{
+                        cam.createCaptureSession(Arrays.asList(finder.getHolder().getSurface(),reader.getSurface()),new CameraCaptureSession.StateCallback(){
+                            public void onConfigured(CameraCaptureSession s){if(token!=generation){s.close();return;}session=s;repeat();}
+                            public void onConfigureFailed(CameraCaptureSession s){if(token==generation)fail("Unsupported camera stream combination");}
+                        },ui);
+                    }catch(Exception ex){fail("Preview unavailable");}
+                }
+                public void onDisconnected(CameraDevice cam){cam.close();if(token==generation)fail("Camera disconnected");}
+                public void onError(CameraDevice cam,int err){cam.close();if(token==generation)fail("Camera error "+err);}
+            },ui);
+        }catch(Exception e){fail("Camera unavailable");}
+    }
+    private CaptureRequest request(boolean still)throws Exception{
+        CaptureRequest.Builder b=device.createCaptureRequest(still?CameraDevice.TEMPLATE_STILL_CAPTURE:CameraDevice.TEMPLATE_PREVIEW);
+        b.addTarget(still?reader.getSurface():finder.getHolder().getSurface());
+        zoom=Zoom.limit(zoom,max);
+        if(Build.VERSION.SDK_INT>=30&&caps.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE)!=null){
+            b.set(CaptureRequest.CONTROL_ZOOM_RATIO,zoom);
+        }else{
+            Rect rect=new Rect(caps.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE));
+            rect.inset(Zoom.inset(rect.width(),zoom),Zoom.inset(rect.height(),zoom));
+            b.set(CaptureRequest.SCALER_CROP_REGION,rect);
+        }
+        b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION,compensation);
+        if(macro){
+            b.set(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_MACRO);
+            b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE,new Range<Integer>(24,24));
+        }
+        if(sensorISO!=0){
+            b.set(CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_OFF);
+            b.set(CaptureRequest.SENSOR_SENSITIVITY,sensorISO);
+            b.set(CaptureRequest.SENSOR_EXPOSURE_TIME,shutter);
+        }
+        if(locked&&sensorISO==0)b.set(CaptureRequest.CONTROL_AE_LOCK,true);
+        if(torch)b.set(CaptureRequest.FLASH_MODE,CaptureRequest.FLASH_MODE_TORCH);
+        if(still){
+            b.set(CaptureRequest.JPEG_ORIENTATION,caps.get(CameraCharacteristics.SENSOR_ORIENTATION));
+            b.set(CaptureRequest.JPEG_QUALITY,(byte)100);
+        }
+        return b.build();
+    }
+    private void repeat(){
+        if(session==null||taking)return;
+        try{
+            session.setRepeatingRequest(request(false),null,ui);
+            Rational step=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
+            info.setText((macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
+        }catch(Exception e){fail("Preview settings unavailable");}
+    }
+    private void shoot(){
+        if(session==null||taking)return;
+        if(Build.VERSION.SDK_INT>=29&&getSystemService(PowerManager.class).getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_SEVERE){
+            info.setText("Phone is hot • let it cool before shooting");return;
+        }
+        taking=true;info.setText("Capturing…");
+        int token=generation;
+        try{session.capture(request(true),new CameraCaptureSession.CaptureCallback(){
+            public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){if(token==generation){taking=false;info.setText("Capture failed • retry");}}
+        },ui);}catch(Exception e){taking=false;info.setText("Capture failed • retry");}
+    }
+    private void receive(ImageReader reader){
+        final byte[] bytes;
+        try(Image image=reader.acquireNextImage()){
+            if(image==null)return;
+            ByteBuffer buf=image.getPlanes()[0].getBuffer();bytes=new byte[buf.remaining()];buf.get(bytes);
+        }
+        saving=true;info.setText("Saving original…");
+        io.execute(()->{
+            Uri uri=null;
+            try{
+                String name="OmniLens_"+System.currentTimeMillis()+".jpg";
+                ContentResolver resolver=getContentResolver();
+                if(Build.VERSION.SDK_INT>=29){
+                    ContentValues cv=new ContentValues();cv.put(MediaStore.Images.Media.DISPLAY_NAME,name);
+                    cv.put("mime_type","image/jpeg");cv.put("relative_path","Pictures/OmniLens");cv.put("is_pending",1);
+                    uri=resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,cv);
+                    if(uri==null)throw new IOException();
+                    try(OutputStream out=resolver.openOutputStream(uri)){out.write(bytes);}
+                    cv.clear();cv.put("is_pending",0);if(resolver.update(uri,cv,null,null)!=1)throw new IOException();
+                }else{
+                    File file=new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES),name);
+                    try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);}
+                    uri=Uri.fromFile(file);
+                }
+                String location=uri.toString();
+                ui.post(()->{setResult(RESULT_OK,new Intent().putExtra("original",location));finish();});
+            }catch(Exception ex){
+                if(uri!=null&&"content".equals(uri.getScheme()))try{getContentResolver().delete(uri,null,null);}catch(Exception ignored){}
+                ui.post(()->{saving=false;taking=false;info.setText("Save failed • check storage");});
+            }
+        });
+    }
+}
