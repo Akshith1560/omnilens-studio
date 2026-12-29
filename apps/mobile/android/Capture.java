@@ -25,6 +25,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private int sensorISO;
     private long shutter;
     private void settings(){
+        guide.cancel();
         if(caps==null||taking)return;
         String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
@@ -109,6 +110,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         control(tools,"Grid",v->lines.setVisibility(lines.isShown()?View.INVISIBLE:View.VISIBLE));
         control(tools,"Light",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.FLASH_INFO_AVAILABLE))){torch=!torch;repeat();}else info.setText("Light unavailable");});
         control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
+        guide.bind(control(tools,"Auto shot",null),this::shoot);
         LinearLayout zooms=row(root);
         for(float z:new float[]{1f,1.5f,2f}) control(zooms,z+"×",v->{zoom=Zoom.limit(z,max);repeat();});
         SeekBar exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
@@ -223,6 +225,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         return b.build();
     }
     private void repeat(){
+        guide.cancel();
         if(session==null||taking)return;
         try{
             session.setRepeatingRequest(request(false),null,ui);
@@ -231,6 +234,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         }catch(Exception e){fail("Preview settings unavailable");}
     }
     private void shoot(){
+        guide.cancel();
         if(session==null||taking)return;
         if(Build.VERSION.SDK_INT>=29&&getSystemService(PowerManager.class).getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_SEVERE){
             info.setText("Phone is hot • let it cool before shooting");return;

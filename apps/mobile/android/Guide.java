@@ -15,6 +15,27 @@ final class Guide implements SensorEventListener {
     private final Handler main=new Handler(Looper.getMainLooper());
     private final SurfaceView view;
     private boolean active,waiting;
+    private final AutoShutter trigger=new AutoShutter();
+    private int epoch;
+    private Button toggle;
+    private Runnable capture;
+    void bind(Button button,Runnable action){
+        toggle=button;capture=action;
+        toggle.setOnClickListener(v->{
+            if(target==null){
+                Toast.makeText(v.getContext(),"Pro → Choose reference first",Toast.LENGTH_SHORT).show();
+                return;
+            }
+            epoch++;
+            trigger.arm(!trigger.armed());
+            toggle.setText(trigger.armed()?"Cancel auto":"Auto shot");
+        });
+    }
+    void cancel(){
+        epoch++;
+        trigger.arm(false);
+        if(toggle!=null)toggle.setText("Auto shot");
+    }
     private long last;
     private String score="";
     private int[] target;
@@ -34,7 +55,7 @@ final class Guide implements SensorEventListener {
         if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
         main.removeCallbacks(check);main.post(check);
     }
-    void stop(){active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
+    void stop(){cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
     public void onAccuracyChanged(Sensor sensor,int accuracy){}
     public void onSensorChanged(SensorEvent e){
         long now=SystemClock.elapsedRealtime();if(now-last<100)return;last=now;
@@ -45,7 +66,7 @@ final class Guide implements SensorEventListener {
         hud.setText(String.format(Locale.US,"Yaw %.0f°   Pitch %.0f°   Roll %.0f°%s",Math.toDegrees(angles[0]),Math.toDegrees(angles[1]),Math.toDegrees(angles[2]),score));
     }
     void set(Bitmap reference){
-        score="";target=null;overlay.setImageBitmap(reference);
+        cancel();score="";target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
         Bitmap crop=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
         float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
@@ -66,15 +87,21 @@ final class Guide implements SensorEventListener {
         public void run(){
             if(!active)return;
             if(target!=null&&!waiting&&view.getHolder().getSurface().isValid()){
-                waiting=true;
+                final int token=epoch;waiting=true;
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;
-                    if(result!=PixelCopy.SUCCESS||target==null||!active)return;
+                    if(token!=epoch||target==null||!active)return;
+                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){trigger.reset();return;}
                     int[] current=edges(sample);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
                     score=either==0?"":"   Edges "+Math.round(100f*both/either)+"%";
                     if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
-                },main);}catch(IllegalArgumentException e){waiting=false;}
+                    if(trigger.update(SystemClock.elapsedRealtime(),both,either)){
+                        cancel();
+                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                        capture.run();
+                    }
+                },main);}catch(IllegalArgumentException e){waiting=false;trigger.reset();}
             }
             main.postDelayed(this,200);
         }

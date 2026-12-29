@@ -4,8 +4,9 @@ cd "$(dirname "$0")"
 apk="${1:-../../../target/OmniLens-Studio.apk}"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java
+java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java
 java -ea -cp "$tmp" studio.omnilens.engine.ZoomTest
+java -ea -cp "$tmp" studio.omnilens.engine.AutoShutterTest
 "$TOOLS/apksigner" verify --verbose "$apk"
 "$TOOLS/zipalign" -c -P 16 4 "$apk"
 unzip -tq "$apk"

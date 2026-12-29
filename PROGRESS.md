@@ -55,3 +55,7 @@ The gate covers the primary flow. Live webcam, persistence, batch downloads, rem
 Integrated upstream main through 331ffb8. The mobile client now uses LiteRT 1.4.1 and uncompressed native libraries. ARM64 debug build passed with five Android deprecation warnings. Android v3 signing, matching previous test certificate, ZIP integrity, 16 KB zipalign and both native ELF load alignments passed. Five zoom boundaries and 4,000 crop ratios passed. No device launch, photo quality or 4K phone timing verified.
 
 Expo iOS typecheck passed. Jest 3 passed, 0 failed. Metro exported 601 modules to Hermes. Linux lacks Xcode, an attached Android device and Maestro. Native iOS and Maestro gates remain open. No signed OTA pipeline exists, so no packs were refreshed or published.
+
+## Phase 7 in progress — Android 0.4
+
+Opt-in, one-shot capture uses at least 95% edge intersection over union for 600 ms, at least 64 union pixels and sample gaps no longer than 350 ms. Settings changes, reference changes and pause cancel arming. JVM threshold, timing, sparse-edge, gap, reset and cancellation tests passed along with 4,005 zoom checks. ARM64 debug APK compiled with five warnings. V3 signature, same certificate as 0.3, ZIP integrity, 16 KB archive and both ELF alignment checks passed. Live camera behavior, Maestro and native iOS builds remain unverified. No OTA packs were refreshed or published.
