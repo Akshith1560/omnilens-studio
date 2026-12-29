@@ -4,12 +4,13 @@ cd "$(dirname "$0")"
 apk="${1:-../../../target/OmniLens-Studio.apk}"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java ../android/JpegRotation.java JpegRotationTest.java ../android/FramingCoach.java FramingCoachTest.java ../android/PreviewPixels.java PreviewPixelsTest.java ../android/Filters.java ../android/PinImage.java OverlayTest.java ../android/OverlayGeometry.java ../android/SmartOutline.java SmartOutlineTest.java ../android/FrameWindow.java FrameWindowTest.java ../android/PreviewMeter.java PreviewMeterTest.java
+java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java ../android/JpegRotation.java JpegRotationTest.java ../android/FramingCoach.java FramingCoachTest.java ../android/PreviewPixels.java PreviewPixelsTest.java ../android/Filters.java ../android/PinImage.java OverlayTest.java ../android/OverlayGeometry.java ../android/SmartOutline.java SmartOutlineTest.java ../android/FrameWindow.java FrameWindowTest.java ../android/PreviewMeter.java PreviewMeterTest.java ../android/FocusAssist.java FocusAssistTest.java
 java -ea -cp "$tmp" studio.omnilens.engine.ZoomTest
 java -ea -cp "$tmp" studio.omnilens.engine.PreviewPixelsTest
 java -ea -cp "$tmp" studio.omnilens.engine.OverlayTest
 java -ea -cp "$tmp" studio.omnilens.engine.FrameWindowTest
 java -ea -cp "$tmp" studio.omnilens.engine.PreviewMeterTest
+java -ea -cp "$tmp" studio.omnilens.engine.FocusAssistTest
 java -ea -cp "$tmp" studio.omnilens.engine.SmartOutlineTest
 java -ea -cp "$tmp" studio.omnilens.engine.JpegRotationTest
 java -ea -cp "$tmp" studio.omnilens.engine.FramingCoachTest

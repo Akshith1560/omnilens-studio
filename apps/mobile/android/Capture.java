@@ -26,12 +26,40 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private boolean macro,saving;
     private int sensorISO;
     private long shutter;
+    private SeekBar focus;
+    private float lensLimit;
+    private boolean manualFocus;
+    private void focusMode(boolean enabled){
+        manualFocus=enabled;
+        focus.setVisibility(enabled?View.VISIBLE:View.GONE);
+    }
+    private void toggleFocus(){
+        if(manualFocus){focusMode(false);repeat();return;}
+        Float limit=caps.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
+        int[] modes=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
+        boolean off=false;
+        if(modes!=null)for(int mode:modes)if(mode==CaptureRequest.CONTROL_AF_MODE_OFF)off=true;
+        if(!off||limit==null||!Float.isFinite(limit)||limit<=0||
+           !caps.getAvailableCaptureRequestKeys().contains(CaptureRequest.LENS_FOCUS_DISTANCE)){
+            info.setText("Manual focus unavailable on this camera");return;
+        }
+        macro=false;lensLimit=limit;focusMode(true);repeat();
+        Toast.makeText(this,"Focus slider • left for far, right for near",Toast.LENGTH_LONG).show();
+    }
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==10){toggleFocus();return;}
+            if(item==11){
+                new android.app.AlertDialog.Builder(this).setTitle("Focus peaking • preview edges")
+                    .setSingleChoiceItems(new String[]{"Off","Red","Cyan","Yellow"},guide.peaking,(d,i)->{
+                        guide.setPeaking(i);d.dismiss();
+                    }).show();
+                return;
+            }
             if(item==9){guide.toggleMeter();return;}
             if(item==8){guide.toggleVoice();return;}
             if(item==7){save(null);return;}
@@ -54,6 +82,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 iso=new int[]{100,400,800}[item-2];time=1000000000L/new int[]{125,250,500}[item-2];
                 if(!manual||sensitivity==null||times==null||!sensitivity.contains(iso)||!times.contains(time)){info.setText("Manual setting unavailable");return;}
             }
+            if(item<2)focusMode(false);
             macro=item==1;sensorISO=iso;shutter=time;locked=false;repeat();
         }).show();
     }
@@ -191,6 +220,16 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         LinearLayout zooms=row(root);
         control(zooms,"Overlay",v->overlayMenu());
         for(float z:new float[]{1f,1.5f,2f}) control(zooms,z+"×",v->{zoom=Zoom.limit(z,max);repeat();});
+        focus=new SeekBar(this);focus.setMax(100);focus.setProgress(50);
+        focus.setContentDescription("Manual focus from far to near");
+        root.addView(focus,-1,-2);focusMode(false);
+        focus.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar bar){}
+            public void onStopTrackingTouch(SeekBar bar){}
+            public void onProgressChanged(SeekBar bar,int value,boolean user){
+                if(user&&manualFocus)repeat();
+            }
+        });
         SeekBar exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
         exposure.setMax(100);exposure.setProgress(50);root.addView(exposure,-1,-2);
         exposure.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
@@ -289,7 +328,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             b.set(CaptureRequest.SCALER_CROP_REGION,rect);
         }
         b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION,compensation);
-        if(macro){
+        if(manualFocus){
+            b.set(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_OFF);
+            b.set(CaptureRequest.LENS_FOCUS_DISTANCE,FocusAssist.distance(lensLimit,focus.getProgress()));
+        }else if(macro){
             b.set(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_MACRO);
             b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE,new Range<Integer>(24,24));
         }
@@ -312,8 +354,13 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         try{
             session.setRepeatingRequest(request(false),null,ui);
             Rational step=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
-            info.setText((macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
-        }catch(Exception e){fail("Preview settings unavailable");}
+            info.setText((manualFocus?"MF "+focus.getProgress()+"%  ":"")+(macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
+        }catch(Exception e){
+            if(manualFocus){
+                focusMode(false);repeat();
+                Toast.makeText(this,"Manual focus rejected • autofocus restored",Toast.LENGTH_SHORT).show();
+            }else fail("Preview settings unavailable");
+        }
     }
     private void shoot(){
         guide.cancel();

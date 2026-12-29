@@ -39,3 +39,7 @@ Open Camera → Overlay → Ratio with or without a reference. Choose 9:16, 4:5,
 ### Android 0.16 preview exposure meter
 
 In Camera → Pro choose Show preview RGB meter. Orange stripes flag pixels with any channel at 250 or higher. Cyan dots flag pixels with all channels at 5 or lower. High and Low show percentages inside the frame guide. The 64-bin RGB histogram uses square-root scaling. Estimates use the 96 × 128 camera preview sample at up to five updates per second. Camera processing can change these values relative to RAW. The overlay is excluded from the JPEG.
+
+### Android 0.17 manual focus and peaking
+
+Choose Camera → Pro → Manual focus on supported cameras. The upper slider runs from far (0%) to the closest reported lens setting (100%). Pro → Restore autofocus returns to automatic lens control. Manual focus exits macro mode. Pro → Focus peaking highlights strong edges in red, cyan or yellow with or without the RGB meter. Exposure warnings take priority. The 96 × 128 preview sample updates up to five times per second and cannot confirm fine detail or lens accuracy.

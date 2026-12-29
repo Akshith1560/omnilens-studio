@@ -107,3 +107,7 @@ Five aspect guides plus Full preview. Grid, coaching and auto shot use the selec
 ## Phase 7 ongoing — Android 0.16 local test
 
 Added opt-in preview RGB histogram, highlight stripes and shadow dots. ARM64 debug build passed with nine deprecation warnings. JVM tests passed 256 gray levels, channel bins, clipping thresholds, mask exclusion, reset, 24 layouts, 5,760 rotation checks, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin parsing, outline, coaching, auto shot, recovery and reconciliation. V3 signer matches 0.15. ZIP integrity and 16 KB alignment passed. RAW calibration, device and prior crash checks, live Pinterest, Maestro and Xcode pending. No release or OTA.
+
+## Phase 7 ongoing — Android 0.17 local test
+
+Added Camera2 manual focus on supported lenses and preview focus peaking. ARM64 debug build passed with nine deprecation warnings. JVM tests passed 404 slider positions, invalid limits, three colors, edges, gradients, exposure priority, frame masks, 256 meter levels, 24 layouts, 5,760 rotation checks, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin parsing, outline, coaching, auto shot, recovery and reconciliation. APK V3 signer matches 0.16. ZIP and 16 KB alignment passed. Hardware lens response, prior crashes, live Pinterest, RAW calibration, Maestro and Xcode unverified. No publication or OTA refresh.

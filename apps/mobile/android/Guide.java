@@ -73,6 +73,8 @@ final class Guide implements SensorEventListener {
     private int[] target;
     private final Bitmap sample=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
     boolean meterEnabled;
+    int peaking;
+    void setPeaking(int index){peaking=index;meter.clear();}
     private final MeterView meter;
     void toggleMeter(){
         meterEnabled=!meterEnabled;
@@ -211,13 +213,13 @@ final class Guide implements SensorEventListener {
     private final Runnable check=new Runnable(){
         public void run(){
             if(!active)return;
-            if((meterEnabled||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
+            if((meterEnabled||peaking!=0||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
                 final int token=epoch;waiting=true;
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;
                     if(token!=epoch||!active)return;
                     if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){meter.clear();trigger.reset();coach.reset();return;}
-                    if(meterEnabled)meter.update(sample,window);
+                    if(meterEnabled||peaking!=0)meter.update(sample,window,meterEnabled,FocusAssist.COLORS[peaking]);
                     if(target==null)return;
                     int[] current=edges(sample);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
