@@ -117,7 +117,7 @@ public final class Lab extends Activity {
         button(controls,"Reset",false,v->{
             match=0;filter=0;portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
         });
-        button(controls,"4K test",false,v->runNative(true));
+        button(controls,"Diagnostics",false,v->diagnostics());
         LinearLayout effects=row();
         button(effects,"Filters",false,v->filters());
         button(effects,"AI portrait",false,v->new android.app.AlertDialog.Builder(this).setTitle("On-device portrait").setItems(new String[]{"Off","Cut out person","Blur background","Color pop"},(dialog,index)->{portrait=index;showEdit();render();}).show());
@@ -139,6 +139,22 @@ public final class Lab extends Activity {
         for(SeekBar bar:sliders)bar.setEnabled(!value);
     }
     private NativeJob pending;
+    private void diagnostics(){
+        new android.app.AlertDialog.Builder(this).setTitle("Studio diagnostics")
+            .setItems(new String[]{"Run 4K test","Recent app exits"},(dialog,index)->{
+                if(index==0){runNative(true);return;}
+                lock(true,"Checking Android exit history…");
+                worker.execute(()->{
+                    String report=ExitReport.read(this);
+                    runOnUiThread(()->{
+                        if(isDestroyed()||isFinishing())return;
+                        lock(false,"Exit history stays on this device");
+                        new android.app.AlertDialog.Builder(this).setTitle("Recent app exits")
+                            .setMessage(report).setPositiveButton("Done",null).show();
+                    });
+                });
+            }).show();
+    }
     private void runNative(boolean benchmark){
         if(DeviceHeat.hot(this)){
             if(benchmark)status.setText("Phone hot • retry 4K after cooling");

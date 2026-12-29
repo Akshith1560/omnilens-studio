@@ -81,3 +81,9 @@ Once AI Portrait succeeds, Export offers source-size PNG, JPEG and WebP for elig
 ### Android 0.25 thermal controls
 
 Reference analysis requests samples every 66 ms under normal conditions, 100 ms at light thermal status and 250 ms at moderate status. Android 9 uses a 200 ms fallback. Actual performance depends on hardware. Severe heat pauses camera analysis and disarms auto shot. Analysis resumes after cooling, but auto shot needs explicit rearming. Wait for cooling before starting a 4K benchmark, Studio portrait inference or source-size export.
+
+### Android 0.26 diagnostics
+
+Open Studio → Diagnostics → Recent app exits on Android 11 or newer. Android may report up to five matching failures from the latest 32 process exits, including previous builds. The report shows timestamps, the affected process and Android's reason. No photo data or crash traces are uploaded. A worker event alone cannot identify which operation failed. Run 4K test is now in the same menu.
+
+The APK build strips the packaged Rust library only. The unstripped Cargo output remains available for debugging. The build compares dynamic exports and verifies both JNI entry points before packaging.

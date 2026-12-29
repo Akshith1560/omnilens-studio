@@ -143,3 +143,7 @@ Added source-size portrait cutout, blur and color pop using the preview mask and
 ## Phase 7 ongoing — Android 0.25 local test
 
 Added thermal-aware camera sampling and reused live edge buffers. Severe heat disarms auto shot, pauses analysis and blocks starting Studio portrait inference, 4K tests and source-size exports. ARM64 debug build passed with ten deprecation warnings. JVM timing tests passed unknown status, seven thermal levels, future severe levels and single-shot pacing at each active delay. All verify-android.sh regressions, ZIP integrity, 16 KB alignment and V3 signing passed. Signer matches 0.24. No measured device FPS or thermal transition data. Prior crashes, live Pinterest, Maestro and native Xcode checks remain open. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.26 local test
+
+Local Android 11+ process exit history and smaller Rust packaging. ARM64 debug build passed with ten deprecation warnings. APK size fell from 27,218,684 to 14,799,612 bytes. All three defined dynamic exports matched 0.25, including both JNI methods. All verify-android.sh regression tests passed, V3 signer matched 0.25, ZIP and 16 KB alignment passed. Diagnostics Maestro flow added but unrun. Device exit reporting, previous crashes, live imports, native iOS and Maestro remain unverified. No release or OTA refresh.

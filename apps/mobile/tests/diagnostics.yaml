@@ -1,0 +1,11 @@
+appId: studio.omnilens.engine
+---
+- launchApp
+- tapOn: Diagnostics
+- assertVisible: Run 4K test
+- tapOn: Recent app exits
+- extendedWaitUntil:
+    visible: "(?i)Done"
+    timeout: 10000
+- tapOn: "(?i)Done"
+- assertVisible: Diagnostics

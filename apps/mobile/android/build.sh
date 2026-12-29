@@ -18,7 +18,17 @@ printf 'MediaPipe Selfie Segmenter and LiteRT 1.4.1, Google and contributors. Ap
 ' > "$stage/assets/NOTICE.txt"
 jars=("$ml/lite/classes.jar" "$ml/lite-api/classes.jar")
 mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
-cp "$CARGO_TARGET_DIR/aarch64-linux-android/${PROFILE:-release}/libcore_engine.so" "$stage/lib/arm64-v8a/"
+# Retain the symbolized Cargo artifact for crash analysis. Strip only the APK copy.
+bin="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+original="$CARGO_TARGET_DIR/aarch64-linux-android/${PROFILE:-release}/libcore_engine.so"
+packed="$stage/lib/arm64-v8a/libcore_engine.so"
+"$bin/llvm-strip" --strip-unneeded -o "$packed" "$original"
+"$bin/llvm-nm" --dynamic --defined-only "$original" > "$stage/original.exports"
+"$bin/llvm-nm" --dynamic --defined-only "$packed" > "$stage/packed.exports"
+diff -u "$stage/original.exports" "$stage/packed.exports"
+for method in Develop_render Lab_process; do
+    grep -q " Java_studio_omnilens_engine_${method}$" "$stage/packed.exports"
+done
 cp "$ml/lite/jni/arm64-v8a/libtensorflowlite_jni.so" "$stage/lib/arm64-v8a/"
 java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
 "$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
