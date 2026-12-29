@@ -5,3 +5,11 @@ The standalone Android studio lives in android/. The older packages/core-engine/
 On Android 10+ original camera JPEGs go to Pictures/OmniLens. Edited PNGs use previews up to 1600 pixels. Android 9 saves originals to app-specific Pictures. Test Camera with permission granted and denied. Check the 1× default, hardware-limited 2× maximum, JPEG dimensions and EXIF orientation. Compare fine detail against the stock camera on the same scene. The cap cannot guarantee lossless zoom. Verify macro availability, angle readout, guide alignment, portrait cutout and backgrounding. Run maestro test apps/mobile/tests/camera.yaml with an attached test device. The test saves a photograph.
 
 The separate Expo iOS client uses the unzoomed camera. In ios-client run npm ci, npm run typecheck and npm test. Native simulator compilation requires macOS and Xcode. The two clients do not yet share all features.
+
+### Android 0.10 test build
+
+Choose **Filters** in Studio, select a look, set strength and tap **Apply**. **None** removes only the filter. **Reset** also clears portrait effects and slider edits. Filters affect the edited preview and PNG export. A camera JPEG stays unfiltered.
+
+Choose **Camera → Overlay → Gallery** for any saved photo, or **Paste Pinterest link** for a public HTTPS pin.it, pinterest.com or i.pinimg.com URL. The importer contacts Pinterest only on request, follows up to seven requests, checks each host, and limits page and image downloads to 2 MiB and 8 MiB. Private pins, sites requiring JavaScript, some regional domains or blocked previews may require a saved reference. No Pinterest login is needed in the app.
+
+Select **Photo overlay**, **Outline** or **AI person only**. Reopen Overlay to change opacity or clear the guide. AI masks run locally on the reference image. The framing score and auto shot compare full reference edges in every mode. The guide is never included in camera JPEGs. Zoom stays capped at 2×.

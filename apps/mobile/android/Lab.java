@@ -88,10 +88,11 @@ public final class Lab extends Activity {
             status.setText(source==result?"Edited preview unchanged • adjust a slider":original?"Original preview • Save PNG still saves edits":"Edited preview • original file unchanged");
         });
         button(controls,"Reset",false,v->{
-            portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
+            filter=0;portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
         });
-        button(controls,"4K test",false,v->new Job(true).start());
+        button(controls,"4K test",false,v->runNative(true));
         LinearLayout effects=row();
+        button(effects,"Filters",false,v->filters());
         button(effects,"AI portrait",false,v->new android.app.AlertDialog.Builder(this).setTitle("On-device portrait").setItems(new String[]{"Off","Cut out person","Blur background","Color pop"},(dialog,index)->{portrait=index;showEdit();render();}).show());
         button(effects,"Camera",true,v->startActivityForResult(new Intent(this,Capture.class),3));
         LinearLayout actions=row();
@@ -110,41 +111,11 @@ public final class Lab extends Activity {
         busy=value;status.setText(msg);
         for(SeekBar bar:sliders)bar.setEnabled(!value);
     }
-    private Job pending;
-    private final class Job implements android.content.ServiceConnection {
-        final boolean benchmark;
-        final android.os.Handler handler=new android.os.Handler(getMainLooper());
-        final Runnable timeout=()->finish(new Bundle());
-        boolean bound;
-        Job(boolean test){benchmark=test;}
-        void start(){
-            pending=this;
-            lock(true,benchmark?"Testing 4K GPU performance…":"Looking for a person…");
-            try{bound=bindService(new Intent(Lab.this,NativeWorker.class),this,BIND_AUTO_CREATE);}
-            catch(RuntimeException ignored){}
-            if(bound)handler.postDelayed(timeout,60000);else timeout.run();
-        }
-        public void onServiceConnected(android.content.ComponentName name,android.os.IBinder binder){
-            if(pending!=this)return;
-            android.os.Message msg=android.os.Message.obtain();
-            msg.replyTo=new android.os.Messenger(new android.os.Handler(getMainLooper(),reply->{
-                finish(reply.getData());return true;
-            }));
-            try{
-                if(!benchmark)msg.getData().putParcelable("image",Bitmap.createScaledBitmap(source,256,256,true));
-                new android.os.Messenger(binder).send(msg);
-            }catch(android.os.RemoteException|RuntimeException|OutOfMemoryError error){timeout.run();}
-        }
-        public void onServiceDisconnected(android.content.ComponentName name){timeout.run();}
-        public void onBindingDied(android.content.ComponentName name){timeout.run();}
-        void close(){
-            handler.removeCallbacks(timeout);
-            if(bound)unbindService(this);
+    private NativeJob pending;
+    private void runNative(boolean benchmark){
+        lock(true,benchmark?"Testing 4K GPU performance…":"Looking for a person…");
+        pending=new NativeJob(this,benchmark?null:source,data->{
             pending=null;
-        }
-        void finish(Bundle data){
-            if(pending!=this)return;
-            close();
             if(benchmark){
                 double ms=data.getDouble("ms",-1);
                 lock(false,ms>0?String.format("4K median %.2f ms • %s",ms,ms<16.6?"Pass":"Over budget"):"4K test unavailable • editing still works");
@@ -153,27 +124,48 @@ public final class Lab extends Activity {
                 if(mask==null){portrait=0;lock(false,"Portrait unavailable • try a clear person photo");}
                 else{busy=false;render();}
             }
-        }
+        });
+        pending.start();
+    }
+    private int filter,strength=100;
+    private void filters(){
+        new android.app.AlertDialog.Builder(this).setTitle("Photo filters").setSingleChoiceItems(Filters.names,filter,(dialog,index)->{
+            dialog.dismiss();
+            if(index==0){filter=0;render();return;}
+            SeekBar bar=new SeekBar(this);
+            bar.setMax(100);bar.setProgress(index==filter?strength:100);
+            android.app.AlertDialog amount=new android.app.AlertDialog.Builder(this)
+                .setTitle(Filters.names[index]+" • "+bar.getProgress()+"%").setView(bar)
+                .setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,i)->{
+                    filter=index;strength=bar.getProgress();render();
+                }).show();
+            bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+                public void onStartTrackingTouch(SeekBar b){}
+                public void onStopTrackingTouch(SeekBar b){}
+                public void onProgressChanged(SeekBar b,int n,boolean user){amount.setTitle(Filters.names[index]+" • "+n+"%");}
+            });
+        }).show();
     }
     private void render(){
         if(busy)return;
-        if(portrait!=0&&mask==null){new Job(false).start();return;}
+        if(portrait!=0&&mask==null){runNative(false);return;}
         showEdit();lock(true,"Rendering preview…");
         float ev=(sliders[0].getProgress()-50)*0.06f,sat=sliders[1].getProgress()/50f,grade=sliders[2].getProgress()/100f,detail=sliders[3].getProgress()/100f;
         worker.execute(()->{
             try{
                 int w=source.getWidth(),h=source.getHeight();
                 Bitmap output=source;
-                if(ev!=0||sat!=1||grade!=0||detail!=0){
+                if(filter!=0||ev!=0||sat!=1||grade!=0||detail!=0){
                     int[] pixels=new int[w*h];
                     source.getPixels(pixels,0,w,0,0,w,h);
                     PreviewPixels.edit(pixels,w,ev,sat,grade,detail);
+                    Filters.apply(pixels,filter,strength);
                     output=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
                 }
                 Bitmap edited=portrait==0?output:Portrait.apply(output,mask,portrait);
                 runOnUiThread(()->{
                     result=edited;preview.setImageBitmap(result);
-                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Edited preview • Save PNG exports "+w+" × "+h);
+                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Edited • "+Filters.names[filter]+" • "+w+" × "+h);
                 });
             }catch(RuntimeException|OutOfMemoryError error){
                 runOnUiThread(()->{portrait=0;preview.setImageBitmap(result);lock(false,"Edit failed • previous preview retained");});

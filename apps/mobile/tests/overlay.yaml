@@ -1,0 +1,21 @@
+appId: studio.omnilens.engine
+---
+- launchApp:
+    permissions:
+      camera: allow
+- tapOn: Filters
+- tapOn: Noir
+- tapOn: "Apply"
+- extendedWaitUntil:
+    visible: ".*Edited.*Noir.*"
+    timeout: 10000
+- tapOn: Show original
+- tapOn: Show edits
+- tapOn: Reset
+- tapOn: Camera
+- tapOn: Overlay
+- assertVisible: Gallery
+- tapOn: Paste Pinterest link
+- assertVisible: Public Pinterest link
+- tapOn: Cancel
+- assertVisible: Capture

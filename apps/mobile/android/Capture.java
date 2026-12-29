@@ -34,7 +34,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
             if(item==8){guide.toggleVoice();return;}
             if(item==7){save(null);return;}
-            if(item==6){guide.set(null);return;}
+            if(item==6){importGeneration++;guide.set(null);return;}
             if(item==1){
                 int[] af=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
                 Range<Integer>[] rates=caps.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
@@ -59,14 +59,62 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     protected void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);
         if(req!=44||result!=RESULT_OK||data==null||data.getData()==null)return;
-        io.execute(()->{
+        loadGuide(data.getData(),null);
+    }
+    private int importGeneration;
+    private final ExecutorService imports=Executors.newSingleThreadExecutor();
+    private void loadGuide(Uri local,String link){
+        int request=++importGeneration;
+        guide.cancel();
+        Toast.makeText(this,"Loading reference…",Toast.LENGTH_SHORT).show();
+        imports.execute(()->{
             try{
-                Bitmap reference=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,i,s)->{
-                    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);d.setTargetSampleSize(Math.max(1,Math.max(i.getSize().getWidth(),i.getSize().getHeight())/1024));
+                ImageDecoder.Source src=local!=null?ImageDecoder.createSource(getContentResolver(),local):
+                    ImageDecoder.createSource(ByteBuffer.wrap(PinImage.fetch(link)));
+                Bitmap image=ImageDecoder.decodeBitmap(src,(d,i,s)->{
+                    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                    int w=i.getSize().getWidth(),h=i.getSize().getHeight();
+                    double scale=Math.min(1,1024.0/Math.max(w,h));
+                    d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                 });
-                ui.post(()->guide.set(reference));
-            }catch(Exception ex){ui.post(()->info.setText("Reference unavailable"));}
+                ui.post(()->{
+                    if(isDestroyed()||isFinishing()||importGeneration!=request)return;
+                    guide.set(image);
+                    if(active)overlayMenu();
+                });
+            }catch(Exception|OutOfMemoryError error){
+                ui.post(()->{if(importGeneration==request)Toast.makeText(this,"Can't load this reference. Try a saved image from Gallery.",Toast.LENGTH_LONG).show();});
+            }
         });
+    }
+    private void overlayMenu(){
+        guide.cancel();
+        String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Clear overlay"}:
+            new String[]{"Gallery","Paste Pinterest link"};
+        android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle("Camera overlay");
+        if(guide.loaded()){
+            SeekBar opacity=new SeekBar(this);
+            opacity.setMax(100);opacity.setProgress(guide.opacity());opacity.setContentDescription("Overlay opacity");
+            opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+                public void onStartTrackingTouch(SeekBar b){}
+                public void onStopTrackingTouch(SeekBar b){}
+                public void onProgressChanged(SeekBar b,int n,boolean user){guide.opacity(n);}
+            });
+            LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
+            TextView label=new TextView(this);label.setText("    Overlay opacity");box.addView(label);box.addView(opacity);
+            dialog.setView(box);
+        }
+        dialog.setItems(items,(d,index)->{
+            if(index==0)startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);
+            else if(index==1){
+                EditText link=new EditText(this);link.setSingleLine();link.setHint("https://pin.it/…");
+                new android.app.AlertDialog.Builder(this).setTitle("Public Pinterest link")
+                    .setMessage("Paste a Pin or i.pinimg.com image URL. Only the reference is downloaded. For private pins, use Gallery.")
+                    .setView(link).setNegativeButton("Cancel",null)
+                    .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
+            }else if(index==5){importGeneration++;guide.set(null);}
+            else guide.style(this,index-2);
+        }).setNegativeButton("Done",null).show();
     }
     private CameraCaptureSession session;
     private ImageReader reader;
@@ -121,6 +169,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
         guide.bind(control(tools,"Auto shot",null),this::shoot);
         LinearLayout zooms=row(root);
+        control(zooms,"Overlay",v->overlayMenu());
         for(float z:new float[]{1f,1.5f,2f}) control(zooms,z+"×",v->{zoom=Zoom.limit(z,max);repeat();});
         SeekBar exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
         exposure.setMax(100);exposure.setProgress(50);root.addView(exposure,-1,-2);
@@ -150,7 +199,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(orientation.canDetectOrientation())orientation.enable();
         guide.start();open();}
     protected void onPause(){active=false;orientation.disable();guide.stop();close();if(!saving)taking=false;super.onPause();}
-    protected void onDestroy(){io.shutdown();super.onDestroy();}
+    protected void onDestroy(){importGeneration++;guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}
     public void surfaceCreated(SurfaceHolder h){open();}
     public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){open();}
     public void surfaceDestroyed(SurfaceHolder h){close();}

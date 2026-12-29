@@ -97,8 +97,35 @@ final class Guide implements SensorEventListener {
         SensorManager.getOrientation(camera,angles);
         hud.setText(String.format(Locale.US,"Yaw %.0f°   Pitch %.0f°   Roll %.0f°%s",Math.toDegrees(angles[0]),Math.toDegrees(angles[1]),Math.toDegrees(angles[2]),score));
     }
+    private Bitmap photo;
+    private NativeJob job;
+    void closeJob(){if(job!=null){job.close();job=null;}}
+    void opacity(int value){overlay.setAlpha(value/100f);}
+    int opacity(){return Math.round(overlay.getAlpha()*100);}
+    boolean loaded(){return photo!=null;}
+    void style(Activity owner,int index){
+        if(photo==null)return;
+        closeJob();
+        overlay.setImageBitmap(photo);
+        if(index==0)return;
+        if(index==1){
+            int[] lines=target.clone();
+            for(int i=0;i<lines.length;i++)lines[i]=lines[i]==0?0:0xff65ffec;
+            overlay.setImageBitmap(Bitmap.createBitmap(lines,96,128,Bitmap.Config.ARGB_8888));
+            return;
+        }
+        Toast.makeText(owner,"Finding the person on device…",Toast.LENGTH_SHORT).show();
+        job=new NativeJob(owner,photo,data->{
+            job=null;
+            Bitmap mask=data.getParcelable("mask");
+            if(mask==null){Toast.makeText(owner,"No person mask available • showing photo",Toast.LENGTH_LONG).show();return;}
+            overlay.setImageBitmap(Portrait.apply(photo,mask,1));
+        });
+        job.start();
+    }
     void set(Bitmap reference){
-        silence();cancel();score="";target=null;overlay.setImageBitmap(reference);
+        closeJob();photo=reference;
+        silence();cancel();score="";hud.setText("");target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
         Bitmap crop=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
         float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
