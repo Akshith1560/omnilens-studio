@@ -5,6 +5,26 @@ import java.nio.file.*;
 import java.util.*;
 
 final class CaptureQueue {
+    // A matching name alone cannot prove that an earlier save completed.
+    static boolean identical(File source,InputStream candidate)throws IOException{
+        if(candidate==null)throw new IOException("Cannot verify existing photo");
+        try(InputStream in=new BufferedInputStream(candidate);
+            InputStream expected=new BufferedInputStream(new FileInputStream(source))){
+            byte[] block=new byte[32768], other=new byte[32768];
+            int count;
+            while((count=expected.read(block))!=-1){
+                int offset=0;
+                while(offset<count){
+                    int n=in.read(other,offset,count-offset);
+                    if(n<=0)return false;
+                    offset+=n;
+                }
+                for(int i=0;i<count;i++)if(block[i]!=other[i])return false;
+            }
+            return in.read()==-1;
+        }
+    }
+
     interface Sink { String publish(File source) throws IOException; }
 
     // Serialize recovery and new writes across activity recreations.

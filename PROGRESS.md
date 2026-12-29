@@ -63,3 +63,7 @@ Opt-in, one-shot capture uses at least 95% edge intersection over union for 600 
 ## Phase 7 in progress — Android 0.5
 
 Added a private JPEG queue with file sync, atomic rename and explicit retry. JVM verification halted a writer after staging and recovered the exact bytes in a new process. Partial-file cleanup, simulated disk failure, retry, normal save and empty queue passed. The 4,005 zoom checks and auto-shutter tests passed. ARM64 debug build passed with five warnings, APK v3 signature, ZIP integrity and 16 KB alignment checks passed. Android lifecycle and MediaStore behavior remain unverified on-device. Xcode and Maestro checks remain open. No OTA refresh or publication.
+
+## Phase 7 in progress — Android 0.6
+
+Android 10+ retries now look up the app-owned primary Pictures/OmniLens JPEG, reuse pending entries and compare published files byte-for-byte before clearing staged data. ARM64 debug build succeeded with six warnings. The signature matches 0.5. ZIP integrity, 16 KB alignment, 4,005 zoom checks, auto-shutter and process-halt recovery tests passed. JVM comparisons passed for unavailable, truncated, extended, altered and fragmented input. Live MediaStore, Maestro and native iOS verification remain pending. No publication or OTA refresh.

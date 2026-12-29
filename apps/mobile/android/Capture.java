@@ -286,10 +286,29 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         ContentValues cv=new ContentValues();
         cv.put(MediaStore.Images.Media.DISPLAY_NAME,source.getName());
         cv.put("mime_type","image/jpeg");cv.put("relative_path","Pictures/OmniLens");cv.put("is_pending",1);
-        Uri uri=resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,cv);
+        Uri collection=MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        Uri uri=null;
+        // Include unfinished rows owned by this app. Keep retries on the same ID.
+        try(android.database.Cursor rows=resolver.query(MediaStore.setIncludePending(collection),
+                new String[]{"_id","is_pending","relative_path"},
+                "_display_name=? AND owner_package_name=?",
+                new String[]{source.getName(),getPackageName()},null)){
+            if(rows==null)throw new IOException("Cannot check previous save");
+            while(rows.moveToNext()){
+                String path=rows.getString(2);
+                if(!"Pictures/OmniLens/".equals(path)&&!"Pictures/OmniLens".equals(path))continue;
+                Uri existing=ContentUris.withAppendedId(collection,rows.getLong(0));
+                if(rows.getInt(1)==0){
+                    if(CaptureQueue.identical(source,resolver.openInputStream(existing)))return existing.toString();
+                    throw new IOException("Existing photo differs from staged capture");
+                }
+                uri=existing;
+            }
+        }
+        if(uri==null)uri=resolver.insert(collection,cv);
         if(uri==null)throw new IOException("MediaStore unavailable");
         try{
-            try(OutputStream out=resolver.openOutputStream(uri)){
+            try(OutputStream out=resolver.openOutputStream(uri,"wt")){
                 if(out==null)throw new IOException("Cannot open photo");
                 java.nio.file.Files.copy(source.toPath(),out);
             }
@@ -297,7 +316,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             if(resolver.update(uri,cv,null,null)!=1)throw new IOException("Publish failed");
             return uri.toString();
         }catch(IOException|RuntimeException ex){
-            try{resolver.delete(uri,null,null);}catch(Exception ignored){}
+            // Retain the row for reconciliation if publication succeeded before an error.
             throw ex;
         }
     }

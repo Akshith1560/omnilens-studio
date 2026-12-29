@@ -26,6 +26,28 @@ public class CaptureQueueTest {
         assert CaptureQueue.save(dir,null,restore)==null;
         assert "saved".equals(CaptureQueue.save(dir,original,restore));
         assert dir.list().length==0;
+        byte[] photo=new byte[65539];
+        new Random(123).nextBytes(photo);
+        try{
+            CaptureQueue.save(dir,photo,file->{throw new IOException("Publication interrupted");});
+            throw new AssertionError();
+        }catch(IOException expected){assert expected.getMessage().equals("Publication interrupted");}
+        try{
+            CaptureQueue.save(dir,null,file->{CaptureQueue.identical(file,null);return "invalid";});
+            throw new AssertionError();
+        }catch(IOException expected){assert dir.list().length==1;}
+        assert "existing".equals(CaptureQueue.save(dir,null,file->{
+            assert !CaptureQueue.identical(file,new ByteArrayInputStream(Arrays.copyOf(photo,photo.length-1)));
+            assert !CaptureQueue.identical(file,new ByteArrayInputStream(Arrays.copyOf(photo,photo.length+1)));
+            byte[] altered=photo.clone();altered[32768]^=1;
+            assert !CaptureQueue.identical(file,new ByteArrayInputStream(altered));
+            assert CaptureQueue.identical(file,new ByteArrayInputStream(photo){
+                public int read(byte[] b,int off,int len){return super.read(b,off,Math.min(71,len));}
+            });
+            return "existing";
+        }));
+        assert dir.list().length==0;
+        System.out.println("Reconciliation passed: unavailable, truncated, extended, altered and fragmented input");
         System.out.println("Capture recovery passed: process halt, partial file, storage failure, byte equality and cleanup");
     }
 }
