@@ -71,3 +71,7 @@ Android 10+ retries now look up the app-owned primary Pictures/OmniLens JPEG, re
 ## Phase 7 in progress — Android 0.7
 
 Rear JPEG requests now account for device angle and sensor mounting, with a 5° margin to prevent flipping near diagonals. ARM64 debug build passed with six warnings. JVM tests passed for 1,440 angle pairs, wraparound, diagonal transitions, unknown readings and resume reset. All 4,005 zoom checks, auto-shutter, recovery and reconciliation tests passed. APK v3 signature matches the 0.6 certificate. Archive and native alignment checks passed. Actual device rotation, MediaStore, Maestro and Xcode checks remain pending. No OTA publication.
+
+## Phase 7 in progress — Android 0.8
+
+Added directional framing prompts and opt-in Android speech using installed offline English voices. JVM fixtures passed for pan, tilt, alignment, sparse outlines, 400 ms stability, cue pacing and reset. Zoom, JPEG rotation, auto-shutter, recovery and reconciliation suites passed. ARM64 debug APK compiled with six deprecation warnings. V3 signature matches 0.7, ZIP integrity and 16 KB alignment passed. Phone speech, live direction accuracy, Maestro and native iOS remain unverified. No OTA refresh or publication.

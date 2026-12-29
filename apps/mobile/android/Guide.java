@@ -1,6 +1,8 @@
 package studio.omnilens.engine;
 
 import android.app.Activity;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.graphics.*;
 import android.hardware.*;
 import android.os.*;
@@ -15,6 +17,36 @@ final class Guide implements SensorEventListener {
     private final Handler main=new Handler(Looper.getMainLooper());
     private final SurfaceView view;
     private boolean active,waiting;
+    private final FramingCoach coach=new FramingCoach();
+    private TextToSpeech speech;
+    private boolean voiceReady;
+    private int voiceGeneration;
+    boolean speakingEnabled(){return speech!=null;}
+    void silence(){
+        voiceGeneration++;
+        voiceReady=false;
+        coach.reset();
+        if(speech!=null){speech.stop();speech.shutdown();speech=null;}
+    }
+    void toggleVoice(){
+        if(speech!=null){silence();return;}
+        if(target==null){Toast.makeText(view.getContext(),"Choose a reference first",Toast.LENGTH_SHORT).show();return;}
+        int token=++voiceGeneration;
+        speech=new TextToSpeech(view.getContext().getApplicationContext(),status->main.post(()->{
+            if(token!=voiceGeneration||speech==null)return;
+            if(status==TextToSpeech.SUCCESS){
+                java.util.Set<Voice> voices=speech.getVoices();
+                if(voices!=null)for(Voice voice:voices){
+                    if(!voice.isNetworkConnectionRequired()&&"en".equals(voice.getLocale().getLanguage())
+                            &&speech.setVoice(voice)==TextToSpeech.SUCCESS){
+                        voiceReady=true;return;
+                    }
+                }
+            }
+            silence();
+            Toast.makeText(view.getContext(),"Offline English voice unavailable",Toast.LENGTH_SHORT).show();
+        }));
+    }
     private final AutoShutter trigger=new AutoShutter();
     private int epoch;
     private Button toggle;
@@ -55,7 +87,7 @@ final class Guide implements SensorEventListener {
         if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
         main.removeCallbacks(check);main.post(check);
     }
-    void stop(){cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
+    void stop(){silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
     public void onAccuracyChanged(Sensor sensor,int accuracy){}
     public void onSensorChanged(SensorEvent e){
         long now=SystemClock.elapsedRealtime();if(now-last<100)return;last=now;
@@ -66,7 +98,7 @@ final class Guide implements SensorEventListener {
         hud.setText(String.format(Locale.US,"Yaw %.0f°   Pitch %.0f°   Roll %.0f°%s",Math.toDegrees(angles[0]),Math.toDegrees(angles[1]),Math.toDegrees(angles[2]),score));
     }
     void set(Bitmap reference){
-        cancel();score="";target=null;overlay.setImageBitmap(reference);
+        silence();cancel();score="";target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
         Bitmap crop=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
         float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
@@ -91,10 +123,13 @@ final class Guide implements SensorEventListener {
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;
                     if(token!=epoch||target==null||!active)return;
-                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){trigger.reset();return;}
+                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){trigger.reset();coach.reset();return;}
                     int[] current=edges(sample);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
-                    score=either==0?"":"   Edges "+Math.round(100f*both/either)+"%";
+                    String cue=FramingCoach.cue(target,current,96);
+                    score=cue.isEmpty()?"":"\n"+cue+"  ·  "+Math.round(100f*both/either)+"%";
+                    if(voiceReady&&coach.shouldSpeak(cue,SystemClock.elapsedRealtime()))
+                        speech.speak(cue,TextToSpeech.QUEUE_FLUSH,null,"framing");
                     if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
                     if(trigger.update(SystemClock.elapsedRealtime(),both,either)){
                         cancel();

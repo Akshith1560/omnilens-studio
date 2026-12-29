@@ -29,9 +29,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==8){guide.toggleVoice();return;}
             if(item==7){save(null);return;}
             if(item==6){guide.set(null);return;}
             if(item==1){
@@ -251,7 +252,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(Build.VERSION.SDK_INT>=29&&getSystemService(PowerManager.class).getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_SEVERE){
             info.setText("Phone is hot • let it cool before shooting");return;
         }
-        taking=true;info.setText("Capturing…");
+        guide.silence();taking=true;info.setText("Capturing…");
         int token=generation;
         try{session.capture(request(true),new CameraCaptureSession.CaptureCallback(){
             public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){if(token==generation){taking=false;info.setText("Capture failed • retry");}}
