@@ -139,3 +139,7 @@ Added source-size JPEG and WebP for eligible non-portrait edits. ARM64 debug bui
 ## Phase 7 ongoing — Android 0.24 local test
 
 Added source-size portrait cutout, blur and color pop using the preview mask and bounded strips. ARM64 debug build passed with ten deprecation warnings. JVM synthetic portrait tests passed 3,151,872 output pixel comparisons across three modes and two backing options, including partial alpha and strip boundaries. All verify-android.sh checks passed. V3 signer matches 0.23. ZIP integrity and 16 KB alignment passed. Device segmentation, encode and reopen, peak memory, prior crashes, live Pinterest, Maestro and Xcode still pending. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.25 local test
+
+Added thermal-aware camera sampling and reused live edge buffers. Severe heat disarms auto shot, pauses analysis and blocks starting Studio portrait inference, 4K tests and source-size exports. ARM64 debug build passed with ten deprecation warnings. JVM timing tests passed unknown status, seven thermal levels, future severe levels and single-shot pacing at each active delay. All verify-android.sh regressions, ZIP integrity, 16 KB alignment and V3 signing passed. Signer matches 0.24. No measured device FPS or thermal transition data. Prior crashes, live Pinterest, Maestro and native Xcode checks remain open. No publication or OTA refresh.

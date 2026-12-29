@@ -140,6 +140,11 @@ public final class Lab extends Activity {
     }
     private NativeJob pending;
     private void runNative(boolean benchmark){
+        if(DeviceHeat.hot(this)){
+            if(benchmark)status.setText("Phone hot • retry 4K after cooling");
+            else rollback("Phone hot • retry portrait after cooling");
+            return;
+        }
         lock(true,benchmark?"Testing 4K GPU performance…":"Looking for a person…");
         pending=new NativeJob(this,benchmark?null:source,data->{
             pending=null;
@@ -199,6 +204,7 @@ public final class Lab extends Activity {
         return new PortraitStrip.Map(pixels,w,h);
     }
     private void largeExport(int format){
+        if(DeviceHeat.hot(this)){status.setText("Phone hot • let it cool before source-size export");return;}
         Bitmap person=mask;
         EditHistory.State edits=recipe();
         android.net.Uri input=originalUri;

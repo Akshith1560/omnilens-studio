@@ -77,3 +77,7 @@ Export now offers source-size JPEG and WebP alongside PNG for eligible photos la
 ### Android 0.24 source-size portrait effects
 
 Once AI Portrait succeeds, Export offers source-size PNG, JPEG and WebP for eligible images up to 16 MP. Cutout uses transparency in PNG and WebP and a white background in JPEG. Blur and Color pop retain foreground detail from the reopened photo. All three reuse the preview mask, so fine hair and boundary precision remain limited by the 256 × 256 segmentation model. Memory checks still apply.
+
+### Android 0.25 thermal controls
+
+Reference analysis requests samples every 66 ms under normal conditions, 100 ms at light thermal status and 250 ms at moderate status. Android 9 uses a 200 ms fallback. Actual performance depends on hardware. Severe heat pauses camera analysis and disarms auto shot. Analysis resumes after cooling, but auto shot needs explicit rearming. Wait for cooling before starting a 4K benchmark, Studio portrait inference or source-size export.

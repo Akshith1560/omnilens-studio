@@ -468,7 +468,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private void shoot(){
         guide.cancel();
         if(session==null||taking)return;
-        if(Build.VERSION.SDK_INT>=29&&getSystemService(PowerManager.class).getCurrentThermalStatus()>=PowerManager.THERMAL_STATUS_SEVERE){
+        if(DeviceHeat.hot(this)){
             info.setText("Phone is hot • let it cool before shooting");return;
         }
         guide.silence();taking=true;info.setText("Capturing…");

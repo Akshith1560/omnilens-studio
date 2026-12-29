@@ -107,7 +107,7 @@ final class Guide implements SensorEventListener {
         }
     }
     void start(){
-        active=true;
+        nextHeatCheck=0;active=true;
         Sensor s=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
         main.removeCallbacks(check);main.post(check);
@@ -199,12 +199,15 @@ final class Guide implements SensorEventListener {
         float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
         Matrix m=new Matrix();m.setScale(scale,scale);m.postTranslate((96-reference.getWidth()*scale)/2,(128-reference.getHeight()*scale)/2);
         Canvas canvas=new Canvas(crop);overlay.transform(canvas,96,128);canvas.drawBitmap(reference,m,new Paint(Paint.FILTER_BITMAP_FLAG));
-        target=edges(crop);window.mask(target,96);
+        target=edges(crop,new int[96*128]);window.mask(target,96);
     }
-    private static int[] edges(Bitmap image){
-        int[] pixels=new int[96*128];image.getPixels(pixels,0,96,0,0,96,128);
+    private final int[] pixels=new int[96*128],liveEdges=new int[96*128];
+    private int thermal=-1;
+    private long nextHeatCheck;
+    private int[] edges(Bitmap image,int[] outline){
+        image.getPixels(pixels,0,96,0,0,96,128);
         for(int i=0;i<pixels.length;i++){int c=pixels[i];pixels[i]=(Color.red(c)+2*Color.green(c)+Color.blue(c))/4;}
-        int[] outline=new int[pixels.length];
+        java.util.Arrays.fill(outline,0);
         for(int y=1;y<127;y++)for(int x=1;x<95;x++){
             int i=y*96+x;outline[i]=(Math.abs(pixels[i+1]-pixels[i-1])+Math.abs(pixels[i+96]-pixels[i-96])>55)?1:0;
         }
@@ -213,6 +216,25 @@ final class Guide implements SensorEventListener {
     private final Runnable check=new Runnable(){
         public void run(){
             if(!active)return;
+            long now=SystemClock.elapsedRealtime();
+            if(now>=nextHeatCheck){
+                nextHeatCheck=now+1000;
+                boolean previouslyHot=AnalysisPace.pause(thermal);
+                thermal=DeviceHeat.status(view.getContext());
+                boolean hot=AnalysisPace.pause(thermal);
+                if(hot!=previouslyHot){
+                    cancel();coach.reset();meter.clear();
+                    if(voiceReady&&speech!=null)speech.stop();
+                    if(toggle!=null)toggle.setEnabled(!hot);
+                }
+                if(hot||previouslyHot){
+                    score=hot?"\nPhone hot • analysis paused":"";
+                    hud.setText(score);
+                }
+            }
+            if(AnalysisPace.pause(thermal)){
+                main.postDelayed(this,1000);return;
+            }
             if((meterEnabled||peaking!=0||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
                 final int token=epoch;waiting=true;
                 try{PixelCopy.request(view,sample,result->{
@@ -221,7 +243,7 @@ final class Guide implements SensorEventListener {
                     if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){meter.clear();trigger.reset();coach.reset();return;}
                     if(meterEnabled||peaking!=0)meter.update(sample,window,meterEnabled,FocusAssist.COLORS[peaking]);
                     if(target==null)return;
-                    int[] current=edges(sample);window.mask(current,96);int either=0,both=0;
+                    int[] current=edges(sample,liveEdges);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
                     String cue=FramingCoach.cue(target,current,96);
                     score=cue.isEmpty()?"":"\n"+cue+"  ·  "+Math.round(100f*both/either)+"%";
@@ -235,7 +257,7 @@ final class Guide implements SensorEventListener {
                     }
                 },main);}catch(IllegalArgumentException e){meter.clear();waiting=false;trigger.reset();}
             }
-            main.postDelayed(this,200);
+            main.postDelayed(this,AnalysisPace.delay(thermal,target!=null));
         }
     };
 }
