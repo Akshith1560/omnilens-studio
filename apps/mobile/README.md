@@ -87,3 +87,7 @@ Reference analysis requests samples every 66 ms under normal conditions, 100 ms 
 Open Studio → Diagnostics → Recent app exits on Android 11 or newer. Android may report up to five matching failures from the latest 32 process exits, including previous builds. The report shows timestamps, the affected process and Android's reason. No photo data or crash traces are uploaded. A worker event alone cannot identify which operation failed. Run 4K test is now in the same menu.
 
 The APK build strips the packaged Rust library only. The unstripped Cargo output remains available for debugging. The build compares dynamic exports and verifies both JNI entry points before packaging.
+
+### Android 0.27 angle guide
+
+Point the rear camera, then select Camera → Pro → Pin camera angle. Turn toward the amber marker. Near the target, rotate the phone until the tick points up. The marker turns teal when direction and roll are each within 2°. Select Clear camera angle to return to the angle readout. The pin lasts for the camera session and needs a rotation vector sensor. It tracks orientation only. Translation, depth and automatic reference pose estimation are not included. Auto shot still uses edge matching independently.

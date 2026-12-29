@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 apk="${1:-../../../target/OmniLens-Studio.apk}"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java ../android/JpegRotation.java JpegRotationTest.java ../android/FramingCoach.java FramingCoachTest.java ../android/PreviewPixels.java PreviewPixelsTest.java ../android/Filters.java ../android/PinImage.java OverlayTest.java ../android/OverlayGeometry.java ../android/SmartOutline.java SmartOutlineTest.java ../android/FrameWindow.java FrameWindowTest.java ../android/PreviewMeter.java PreviewMeterTest.java ../android/FocusAssist.java FocusAssistTest.java ../android/ExposureSteps.java ExposureStepsTest.java ../android/WhiteBalance.java WhiteBalanceTest.java ../android/EvRange.java EvRangeTest.java ../android/ReferenceLook.java ReferenceLookTest.java ../android/EditHistory.java EditHistoryTest.java ../android/StripRenderer.java StripRendererTest.java ../android/PortraitStrip.java PortraitStripTest.java ../android/AnalysisPace.java AnalysisPaceTest.java
+java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java ../android/JpegRotation.java JpegRotationTest.java ../android/FramingCoach.java FramingCoachTest.java ../android/PreviewPixels.java PreviewPixelsTest.java ../android/Filters.java ../android/PinImage.java OverlayTest.java ../android/OverlayGeometry.java ../android/SmartOutline.java SmartOutlineTest.java ../android/FrameWindow.java FrameWindowTest.java ../android/PreviewMeter.java PreviewMeterTest.java ../android/FocusAssist.java FocusAssistTest.java ../android/ExposureSteps.java ExposureStepsTest.java ../android/WhiteBalance.java WhiteBalanceTest.java ../android/EvRange.java EvRangeTest.java ../android/ReferenceLook.java ReferenceLookTest.java ../android/EditHistory.java EditHistoryTest.java ../android/StripRenderer.java StripRendererTest.java ../android/PortraitStrip.java PortraitStripTest.java ../android/AnalysisPace.java AnalysisPaceTest.java ../android/AngleTarget.java AngleTargetTest.java
 java -ea -cp "$tmp" studio.omnilens.engine.ZoomTest
 java -ea -cp "$tmp" studio.omnilens.engine.PreviewPixelsTest
 java -ea -cp "$tmp" studio.omnilens.engine.OverlayTest
@@ -23,6 +23,7 @@ java -ea -cp "$tmp" studio.omnilens.engine.JpegRotationTest
 java -ea -cp "$tmp" studio.omnilens.engine.FramingCoachTest
 java -ea -cp "$tmp" studio.omnilens.engine.AutoShutterTest
 java -ea -cp "$tmp" studio.omnilens.engine.AnalysisPaceTest
+java -ea -cp "$tmp" studio.omnilens.engine.AngleTargetTest
 "$TOOLS/apksigner" verify --verbose "$apk"
 "$TOOLS/zipalign" -c -P 16 4 "$apk"
 unzip -tq "$apk"

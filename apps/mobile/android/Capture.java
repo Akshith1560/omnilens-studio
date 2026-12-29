@@ -123,9 +123,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking","ISO and shutter speed","White balance"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking","ISO and shutter speed","White balance",guide.pinned()?"Clear camera angle":"Pin camera angle"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==14){guide.toggleTarget();return;}
             if(item==13){chooseBalance();return;}
             if(item==12){manualExposure();return;}
             if(item==10){toggleFocus();return;}

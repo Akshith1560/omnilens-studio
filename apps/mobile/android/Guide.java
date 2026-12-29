@@ -81,11 +81,27 @@ final class Guide implements SensorEventListener {
         meter.clear();
         if(meterEnabled)Toast.makeText(view.getContext(),"Preview estimates • orange stripes for highlights, cyan dots for shadows",Toast.LENGTH_LONG).show();
     }
+    private final AngleView aim;
+    private final float[] matrix=new float[9],angles=new float[3],camera=new float[9];
+    boolean pinned(){return aim.target.pinned();}
+    void toggleTarget(){
+        if(pinned()){
+            aim.target.clear();aim.setVisibility(View.GONE);hud.setText(score);
+            return;
+        }
+        if(last==0||SystemClock.elapsedRealtime()-last>1000){
+            Toast.makeText(view.getContext(),"No recent rotation reading",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        aim.target.pin(matrix);aim.setVisibility(View.VISIBLE);aim.invalidate();
+        Toast.makeText(view.getContext(),"Center the dot and point its tick up to match this angle",Toast.LENGTH_LONG).show();
+    }
     Guide(Activity activity,FrameLayout stage,SurfaceView view){
         this.view=view;
         sensors=activity.getSystemService(SensorManager.class);
         overlay=new ReferenceView(activity,this::frameChanged);stage.addView(overlay);
         meter=new MeterView(activity);stage.addView(meter);
+        aim=new AngleView(activity);stage.addView(aim);
         hud=new TextView(activity);hud.setTextColor(Color.WHITE);hud.setBackgroundColor(0xbb101216);
         hud.setPadding(18,12,18,12);hud.setTextSize(13);
         stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
@@ -99,6 +115,7 @@ final class Guide implements SensorEventListener {
     }
     void fit(int w,int h){
         if(w<1||h<1)return;
+        aim.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
         meter.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
         overlay.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
         if(w!=frameWidth||h!=frameHeight){
@@ -112,12 +129,18 @@ final class Guide implements SensorEventListener {
         if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
         main.removeCallbacks(check);main.post(check);
     }
-    void stop(){meter.clear();silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
+    void stop(){last=0;aim.setVisibility(View.GONE);hud.setText("");meter.clear();silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
     public void onAccuracyChanged(Sensor sensor,int accuracy){}
     public void onSensorChanged(SensorEvent e){
         long now=SystemClock.elapsedRealtime();if(now-last<100)return;last=now;
-        float[] matrix=new float[9],angles=new float[3],camera=new float[9];
+
         SensorManager.getRotationMatrixFromVector(matrix,e.values);
+        if(pinned()){
+            aim.target.update(matrix);aim.setVisibility(View.VISIBLE);aim.invalidate();
+            String cue=aim.target.error<=10?String.format(Locale.US,"  Roll %+.1f°",aim.target.roll):"";
+            hud.setText((aim.target.aligned()?"Angle matched":String.format(Locale.US,"Target %.1f°",aim.target.error)+cue)+score);
+            return;
+        }
         SensorManager.remapCoordinateSystem(matrix,SensorManager.AXIS_X,SensorManager.AXIS_Z,camera);
         SensorManager.getOrientation(camera,angles);
         hud.setText(String.format(Locale.US,"Yaw %.0f°   Pitch %.0f°   Roll %.0f°%s",Math.toDegrees(angles[0]),Math.toDegrees(angles[1]),Math.toDegrees(angles[2]),score));

@@ -147,3 +147,7 @@ Added thermal-aware camera sampling and reused live edge buffers. Severe heat di
 ## Phase 7 ongoing — Android 0.26 local test
 
 Local Android 11+ process exit history and smaller Rust packaging. ARM64 debug build passed with ten deprecation warnings. APK size fell from 27,218,684 to 14,799,612 bytes. All three defined dynamic exports matched 0.25, including both JNI methods. All verify-android.sh regression tests passed, V3 signer matched 0.25, ZIP and 16 KB alignment passed. Diagnostics Maestro flow added but unrun. Device exit reporting, previous crashes, live imports, native iOS and Maestro remain unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.27 local test
+
+Added a session-local orientation target using the rear camera axis and rotation vector. ARM64 debug build passed with ten deprecation warnings. JVM tests passed 361 headings, wraparound, pitch, roll, pin isolation and clear. All verify-android.sh regressions passed. APK V3 signer matches 0.26. ZIP integrity and 16 KB alignment passed. Sensor drift and direction, prior crashes, live imports, native Xcode and Maestro remain unverified. World-space tracking remains outstanding. No publication or OTA refresh.
