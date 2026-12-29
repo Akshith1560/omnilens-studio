@@ -65,3 +65,7 @@ Undo and Redo retain up to 50 edits in memory, including filters, color profiles
 ### iOS guide controls
 
 Choose Guide, then Mirror or Split. Drag the divider or use accessibility increments. The button labeled Full cycles through five framing ratios. The preview remains at 1×. The grid and shaded margins are visual guides and leave the camera file uncropped.
+
+### Android 0.22 source-size PNG
+
+For a photo larger than the preview, choose Export → PNG • source size. The app reopens the source, applies the current sliders, reference look and filter in strips and offers the save picker. It needs access to the original and memory for a full decoded bitmap. The limit is 16 million pixels and 16,384 pixels per side, subject to available heap. Portrait effects, JPEG and WebP remain preview-only. The preview PNG remains available if memory is low.

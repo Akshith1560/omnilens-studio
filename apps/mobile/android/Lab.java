@@ -183,16 +183,61 @@ public final class Lab extends Activity {
     private static final String[] formats={"PNG","JPEG","WebP"};
     private Bitmap pendingExport;
     @Override public Object onRetainNonConfigurationInstance(){return pendingExport;}
+    private android.net.Uri originalUri;
+    private int originalWidth,originalHeight;
+    private void chooseOutput(int format,Bitmap image){
+        pendingExport=image;
+        String[] types={"image/png","image/jpeg","image/webp"};
+        String[] ends={"png","jpg","webp"};
+        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
+            .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),10+format);
+    }
+    private void largePng(){
+        EditHistory.State edits=recipe();
+        android.net.Uri input=originalUri;
+        int w=originalWidth,h=originalHeight;
+        lock(true,"Preparing "+w+" × "+h+" PNG…");
+        worker.execute(()->{
+            try{
+                Runtime rt=Runtime.getRuntime();
+                long available=rt.maxMemory()-rt.totalMemory()+rt.freeMemory();
+                if(!StripRenderer.fits(w,h,available)){
+                    runOnUiThread(()->lock(false,"Insufficient memory • use preview export"));
+                    return;
+                }
+                Bitmap full=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),input),(d,info,s)->{
+                    if(info.getSize().getWidth()!=w||info.getSize().getHeight()!=h)
+                        throw new IllegalArgumentException("Source dimensions changed");
+                    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                    d.setMutableRequired(true);
+                    d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
+                });
+                double[] from=edits.match>0?LookSample.extract(source):null;
+                ReferenceLook look=from!=null&&edits.reference!=null?new ReferenceLook(from,edits.reference):null;
+                StripRenderer.render(new StripRenderer.Rows(){
+                    public void read(int[] a,int y,int count){full.getPixels(a,0,w,0,y,w,count);}
+                    public void write(int[] a,int start,int y,int count){full.setPixels(a,start,w,0,y,w,count);}
+                },w,h,edits,look);
+                runOnUiThread(()->{
+                    if(isFinishing()||isDestroyed())return;
+                    lock(false,"Choose where to save the source-size PNG");
+                    chooseOutput(0,full);
+                });
+            }catch(Exception|OutOfMemoryError error){
+                runOnUiThread(()->lock(false,"Source-size export unavailable • try preview export"));
+            }
+        });
+    }
     private void exportMenu(){
         String size=result.getWidth()+" × "+result.getHeight();
-        new android.app.AlertDialog.Builder(this).setTitle("Export edited preview • "+size)
-            .setItems(new String[]{"PNG • lossless","JPEG • 95% • white background","WebP • 95%"},(d,i)->{
-                pendingExport=result;
-                String[] types={"image/png","image/jpeg","image/webp"};
-                String[] ends={"png","jpg","webp"};
-                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[i])
-                    .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[i]),10+i);
-            }).show();
+        boolean larger=originalUri!=null&&(originalWidth>result.getWidth()||originalHeight>result.getHeight());
+        boolean full=larger&&portrait==0&&StripRenderer.fits(originalWidth,originalHeight,Long.MAX_VALUE);
+        String[] options={"PNG • "+size,"JPEG • "+size+" • white background","WebP • "+size};
+        if(full)options=new String[]{options[0],options[1],options[2],"PNG • source size "+originalWidth+" × "+originalHeight};
+        String title="Export edits";
+        if(larger&&!full)title=portrait!=0?"Preview only • portrait effect active":"Preview only • source exceeds size limit";
+        new android.app.AlertDialog.Builder(this).setTitle(title)
+            .setItems(options,(d,i)->{if(i==3)largePng();else chooseOutput(i,result);}).show();
     }
     private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
         Bitmap image=pendingExport;
@@ -273,10 +318,12 @@ public final class Lab extends Activity {
         worker.execute(()->{
             try{
                 if(req<10){
+                    int[] dimensions=new int[2];
                     Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
                         d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                         d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
                         int w=info.getSize().getWidth(),h=info.getSize().getHeight();
+                        dimensions[0]=w;dimensions[1]=h;
                         double scale=Math.min(1,(req==4?320.0:1600.0)/Math.max(w,h));
                         d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                     });
@@ -291,6 +338,7 @@ public final class Lab extends Activity {
                     Bitmap flat=b.copy(Bitmap.Config.ARGB_8888,false);
                     if(flat==null)throw new java.io.IOException();
                     runOnUiThread(()->{
+                        originalUri=data.getData();originalWidth=dimensions[0];originalHeight=dimensions[1];
                         mask=null;portrait=0;match=0;reference=req==3?data.getDoubleArrayExtra("look"):null;
                         filter=0;strength=100;
                         for(int i=0;i<sliders.length;i++)sliders[i].setProgress(defaults[i]);

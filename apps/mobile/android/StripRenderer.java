@@ -1,0 +1,31 @@
+package studio.omnilens.engine;
+
+/** Edit a mutable image with one original neighbor row on either side of each strip. */
+final class StripRenderer {
+    interface Rows {
+        void read(int[] pixels,int y,int height);
+        void write(int[] pixels,int offset,int y,int height);
+    }
+    static boolean fits(int width,int height,long free){
+        long count=(long)width*height;
+        return width>0&&height>0&&width<=16384&&height<=16384&&count<=16000000
+            &&free>=count*8+32L*1024*1024;
+    }
+    static void render(Rows image,int width,int height,EditHistory.State state,ReferenceLook look){
+        int[] sliders=state.sliders;
+        int rows=Math.max(1,262144/width);
+        int[] previous=new int[width];
+        for(int y=0;y<height;y+=rows){
+            int n=Math.min(rows,height-y);
+            int top=y==0?0:1,bottom=y+n==height?0:1;
+            int[] pixels=new int[(top+n+bottom)*width];
+            image.read(pixels,y-top,top+n+bottom);
+            if(top!=0)System.arraycopy(previous,0,pixels,0,width);
+            System.arraycopy(pixels,(top+n-1)*width,previous,0,width);
+            PreviewPixels.edit(pixels,width,(sliders[0]-50)*.06f,sliders[1]/50f,sliders[2]/100f,sliders[3]/100f);
+            if(look!=null)look.apply(pixels,state.match);
+            Filters.apply(pixels,state.filter,state.strength);
+            image.write(pixels,top*width,y,n);
+        }
+    }
+}

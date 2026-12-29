@@ -127,3 +127,7 @@ Device-step EV compensation with ±4 EV cap and zero reset. ARM64 debug build pa
 ## Phase 7 ongoing — Android 0.21 and iOS guide updates
 
 Local Android capture passes reference CIELAB moments to Studio for adjustable post-capture color transfer. Added gallery color matching, 50-step recipe history, PNG/JPEG/WebP export and transparent import. ARM64 debug build passed with ten deprecation warnings. All verify-android.sh checks passed, including 65,536 identity colors, D65, strength, target color, alpha, 256 ramp values, 50 undos, redo, branching and isolation. APK v3 signer matches 0.20. ZIP integrity and 16 KB alignment passed. iOS client mirror, split divider and five framing guides added. npm run typecheck and npm test passed (1 suite, 5 tests). Maestro flows updated but unrun. Native Xcode, device crashes, live camera, Pinterest, export fidelity and native iOS behavior remain unverified. No release or signed OTA refresh.
+
+## Phase 7 ongoing — Android 0.22 local test
+
+Added memory-checked source-size PNG rendering up to 16 MP for non-portrait edits. ARM64 debug build passed with ten deprecation warnings. JVM strip output matched whole-frame edits pixel for pixel on 4096×65, 1024×512, 1×256 and 3840×2160 fixtures. Allocation limits and all verify-android.sh regression suites passed. V3 signer matches 0.21. ZIP integrity and 16 KB alignment passed. Actual Android decode, memory usage, PNG save and reopen, previous crashes, live imports, Maestro and native Xcode remain unverified. No release or OTA refresh.
