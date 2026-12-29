@@ -14,10 +14,14 @@ trap 'rm -rf -- "$stage"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
+mkdir -p "$stage/assets" "$stage/lib/arm64-v8a" "$stage/classes"
+cp /usr/share/common-licenses/LGPL-2.1 "$stage/assets/LGPL-2.1.txt"
+cat > "$stage/assets/NOTICE.txt" <<'EOF'
+rawloader 0.37.2, contributors (https://crates.io/crates/rawloader). GNU Lesser General Public License v2.1 only (LGPL-2.1-only, assets/LGPL-2.1.txt). Statically linked into libcore_engine.so; satisfy LGPL-2.1 relinking and source obligations prior to redistributing binaries.
+EOF
 cp "$CARGO_TARGET_DIR/aarch64-linux-android/release/libcore_engine.so" "$stage/lib/arm64-v8a/"
 java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$PLATFORM" -d "$stage/classes" Lab.java Develop.java
-"$TOOLS/aapt" package -f -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
+"$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
 cd "$stage"
 "$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . classes/studio/omnilens/engine/*.class
 zip -q base.apk classes.dex
