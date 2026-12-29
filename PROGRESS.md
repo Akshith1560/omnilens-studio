@@ -91,3 +91,7 @@ Added split comparison with draggable divider and horizontal reference mirroring
 ## Phase 7 ongoing — Android 0.12 local test
 
 Visible Outline now uses background Canny extraction on references up to 1024 px. Scoring stays at 96 × 128. ARM64 debug build passed with nine warnings. JVM checks passed for 1024 square thinning, weak edge connectivity, abrupt corners, diagonal, transparency, bounds, 4,005 zoom cases, 1,440 rotation pairs, 1600 square preview, split, mirror, eight filters, Pin parsing, framing, auto shutter, recovery and reconciliation. V3 signer matches 0.11. ZIP integrity and 16 KB alignment passed. Device, live Pinterest, Maestro and Xcode checks pending. No release or OTA.
+
+## Phase 7 ongoing — Android 0.13 local test
+
+Added bounded reference pinch and pan, position lock and reset. Scoring pauses during adjustment and uses the transformed reference on release. ARM64 debug build passed with nine deprecation warnings. JVM checks passed for focal point, pan limits, flip, reset, 5,000 randomized transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, mirror, eight filters, Pin parsing, smart outline, framing, auto shutter, recovery and reconciliation. APK V3 signer matches 0.12. ZIP integrity and 16 KB alignment passed. Live gesture, crash regression, Pinterest, Maestro and Xcode testing pending. No release or OTA refresh.

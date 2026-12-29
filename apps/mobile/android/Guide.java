@@ -75,7 +75,7 @@ final class Guide implements SensorEventListener {
     Guide(Activity activity,FrameLayout stage,SurfaceView view){
         this.view=view;
         sensors=activity.getSystemService(SensorManager.class);
-        overlay=new ReferenceView(activity);stage.addView(overlay);
+        overlay=new ReferenceView(activity,this::frameChanged);stage.addView(overlay);
         hud=new TextView(activity);hud.setTextColor(Color.WHITE);hud.setBackgroundColor(0xbb101216);
         hud.setPadding(18,12,18,12);hud.setTextSize(13);
         stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
@@ -105,11 +105,19 @@ final class Guide implements SensorEventListener {
     int opacity(){return overlay.opacity();}
     boolean split(){return overlay.split();}
     boolean mirrored(){return overlay.mirrored();}
+    boolean locked(){return overlay.locked;}
+    void toggleLock(){overlay.locked=!overlay.locked;}
+    void resetFrame(){overlay.frame.reset();overlay.invalidate();frameChanged();}
+    private void frameChanged(){
+        if(voiceReady&&speech!=null)speech.stop();
+        coach.reset();cancel();score="";hud.setText("");
+        if(!overlay.adjusting&&photo!=null)scoreReference(photo);
+    }
     void mirror(){
         if(target==null)return;
         if(voiceReady&&speech!=null)speech.stop();
         coach.reset();cancel();score="";hud.setText("");
-        overlay.mirror(!mirrored());
+        overlay.frame.flip();overlay.mirror(!mirrored());
         target=OverlayGeometry.mirror(target,96);
     }
     boolean loaded(){return photo!=null;}
@@ -156,13 +164,16 @@ final class Guide implements SensorEventListener {
         job.start();
     }
     void set(Bitmap reference){
-        closeJob();photo=reference;overlay.split(false);overlay.mirror(false);
+        closeJob();overlay.frame.reset();overlay.locked=false;overlay.adjusting=false;photo=reference;overlay.split(false);overlay.mirror(false);
         silence();cancel();score="";hud.setText("");target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
+        scoreReference(reference);
+    }
+    private void scoreReference(Bitmap reference){
         Bitmap crop=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
         float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
         Matrix m=new Matrix();m.setScale(scale,scale);m.postTranslate((96-reference.getWidth()*scale)/2,(128-reference.getHeight()*scale)/2);
-        new Canvas(crop).drawBitmap(reference,m,new Paint(Paint.FILTER_BITMAP_FLAG));
+        Canvas canvas=new Canvas(crop);overlay.transform(canvas,96,128);canvas.drawBitmap(reference,m,new Paint(Paint.FILTER_BITMAP_FLAG));
         target=edges(crop);
     }
     private static int[] edges(Bitmap image){
@@ -177,7 +188,7 @@ final class Guide implements SensorEventListener {
     private final Runnable check=new Runnable(){
         public void run(){
             if(!active)return;
-            if(target!=null&&!waiting&&view.getHolder().getSurface().isValid()){
+            if(target!=null&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
                 final int token=epoch;waiting=true;
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;

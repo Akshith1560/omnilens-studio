@@ -23,3 +23,7 @@ After loading a reference, choose **Camera → Overlay → Split compare**. Drag
 ### Android 0.12 smart outline
 
 Load a photo from Gallery or Pinterest, then tap **Camera → Overlay → Outline**. The guide uses Canny edge detection on the reference at up to 1024 pixels on its longest side. For a faint guide, raise overlay opacity. If there are no clear lines the camera keeps the photo visible. Switching styles or clearing the reference discards any pending outline result. The framing score and auto shot still use the smaller 96 × 128 edge maps.
+
+### Android 0.13 reference position
+
+With a reference loaded in Photo overlay, Outline or AI person only, pinch to enlarge the guide up to 2× and drag to position it. Pan stops at the image edges. Camera zoom is separate. Adjusting the guide cancels auto shot and pauses scoring until release. Use Overlay → Lock position to prevent gesture changes. Reset position restores the original scale and center while keeping the mirror setting. Split compare still uses dragging for its divider. Loading another reference resets position and unlocks gestures.

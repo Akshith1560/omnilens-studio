@@ -9,6 +9,28 @@ public class OverlayTest {
         assert OverlayGeometry.fraction(-1,300)==0;
         assert OverlayGeometry.fraction(301,300)==1;
         assert OverlayGeometry.fraction(1,0)==.5f;
+        OverlayGeometry frame=new OverlayGeometry();
+        frame.move(.25f,.75f,.25f,.75f,3);
+        assert frame.scale==2&&frame.x==-.25f&&frame.y==-.75f;
+        frame.flip();
+        assert frame.x==-.75f&&frame.y==-.75f;
+        frame.flip();
+        assert frame.x==-.25f;
+        frame.move(0,0,2,-2,1);
+        assert frame.x==0&&frame.y==-1;
+        frame.move(.5f,.5f,.5f,.5f,.1f);
+        assert frame.scale==1&&frame.x==0&&frame.y==0;
+        java.util.Random random=new java.util.Random(13);
+        for(int i=0;i<5000;i++){
+            frame.move(random.nextFloat(),random.nextFloat(),random.nextFloat(),random.nextFloat(),random.nextFloat()*3);
+            if(i%2==0)frame.flip();
+            assert frame.scale>=1&&frame.scale<=2;
+            assert frame.x<=0&&frame.x>=1-frame.scale;
+            assert frame.y<=0&&frame.y>=1-frame.scale;
+        }
+        frame.reset();
+        assert frame.scale==1&&frame.x==0&&frame.y==0;
+        System.out.println("Reference pinch, focal point, flip, pan bounds, reset and 5000 transforms passed");
         int[] sample={1,2,3,4,5,6};
         assert java.util.Arrays.equals(OverlayGeometry.mirror(sample,3),new int[]{3,2,1,6,5,4});
         int[] left=FramingCoachTest.box(10,60),center=FramingCoachTest.box(43,60);
