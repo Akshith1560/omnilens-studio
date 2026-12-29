@@ -1,0 +1,39 @@
+package studio.omnilens.engine;
+
+import java.util.Arrays;
+
+public class SmartOutlineTest {
+    static int[] step(int w,int h,int gray){
+        int[] p=new int[w*h];
+        for(int y=0;y<h;y++)Arrays.fill(p,y*w+w/2,(y+1)*w,0xff000000|gray*0x010101);
+        return p;
+    }
+    public static void main(String[] args){
+        int[] p=step(1024,1024,255);
+        assert SmartOutline.draw(p,1024,1024)==1020;
+        for(int y=2;y<1022;y++)assert p[y*1024+511]==SmartOutline.INK;
+        for(int pixel:p)assert pixel==0||pixel==SmartOutline.INK;
+        p=step(100,80,24);
+        assert SmartOutline.draw(p,100,80)==0;
+        p=step(100,80,24);
+        // An abrupt corner disconnects the faint segment after thinning.
+        for(int y=0;y<20;y++)Arrays.fill(p,y*100+50,(y+1)*100,0xffffffff);
+        SmartOutline.draw(p,100,80);
+        assert p[10*100+49]==SmartOutline.INK && p[70*100+49]==0;
+        p=step(100,80,24);
+        // A gradual contrast change keeps the gradient normal horizontal.
+        for(int y=0;y<40;y++)Arrays.fill(p,y*100+50,(y+1)*100,0xff000000|(64-y)*0x010101);
+        SmartOutline.draw(p,100,80);
+        assert p[70*100+49]==SmartOutline.INK;
+        p=new int[128*96];
+        for(int y=0;y<96;y++)for(int x=0;x<128;x++)p[y*128+x]=x>y?0xffffffff:0xff000000;
+        assert SmartOutline.draw(p,128,96)>85;
+        p=new int[20*20];
+        Arrays.fill(p,0x00ffffff);
+        assert SmartOutline.draw(p,20,20)==0;
+        assert SmartOutline.draw(new int[3],1,3)==0;
+        try{SmartOutline.draw(new int[1025],1025,1);throw new AssertionError();}
+        catch(IllegalArgumentException expected){}
+        System.out.println("Smart outline passed: 1024 square, thinning, weak edges, connectivity, diagonal, transparency and bounds");
+    }
+}

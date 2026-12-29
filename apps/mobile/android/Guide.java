@@ -99,7 +99,8 @@ final class Guide implements SensorEventListener {
     }
     private Bitmap photo;
     private NativeJob job;
-    void closeJob(){if(job!=null){job.close();job=null;}}
+    private int styleVersion;
+    void closeJob(){styleVersion++;if(job!=null){job.close();job=null;}}
     void opacity(int value){overlay.opacity(value);}
     int opacity(){return overlay.opacity();}
     boolean split(){return overlay.split();}
@@ -112,7 +113,7 @@ final class Guide implements SensorEventListener {
         target=OverlayGeometry.mirror(target,96);
     }
     boolean loaded(){return photo!=null;}
-    void style(Activity owner,int index){
+    void style(Activity owner,int index,java.util.concurrent.Executor imports){
         if(photo==null)return;
         closeJob();
         overlay.split(index==3);
@@ -123,9 +124,26 @@ final class Guide implements SensorEventListener {
         }
         if(index==0)return;
         if(index==1){
-            int[] lines=mirrored()?OverlayGeometry.mirror(target,96):target.clone();
-            for(int i=0;i<lines.length;i++)lines[i]=lines[i]==0?0:0xff65ffec;
-            overlay.setImageBitmap(Bitmap.createBitmap(lines,96,128,Bitmap.Config.ARGB_8888));
+            int version=styleVersion;
+            Bitmap reference=photo;
+            imports.execute(()->{
+                Bitmap outline=null;
+                try{
+                    int w=reference.getWidth(),h=reference.getHeight();
+                    int[] pixels=new int[w*h];
+                    reference.getPixels(pixels,0,w,0,0,w,h);
+                    if(SmartOutline.draw(pixels,w,h)>0)
+                        outline=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                }catch(RuntimeException|OutOfMemoryError error){
+                    android.util.Log.w("OmniLens","Outline unavailable",error);
+                }
+                Bitmap result=outline;
+                main.post(()->{
+                    if(version!=styleVersion||owner.isDestroyed()||owner.isFinishing())return;
+                    if(result!=null)overlay.setImageBitmap(result);
+                    else Toast.makeText(owner,"No clear outline • showing photo",Toast.LENGTH_SHORT).show();
+                });
+            });
             return;
         }
         Toast.makeText(owner,"Finding the person on device…",Toast.LENGTH_SHORT).show();

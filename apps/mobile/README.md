@@ -19,3 +19,7 @@ Select **Photo overlay**, **Outline** or **AI person only**. Reopen Overlay to c
 After loading a reference, choose **Camera → Overlay → Split compare**. Drag sideways across the viewfinder to reveal more of the reference on the left or the live scene on the right. Split starts halfway and uses full opacity. Choose Photo overlay, Outline or AI person only to restore the previous opacity.
 
 **Mirror reference** flips the guide and its scoring target horizontally. **Undo mirror** reverses it. Loading a new reference resets both split and mirror. The coach uses the full target even when the divider hides part of it. These controls do not change the camera JPEG.
+
+### Android 0.12 smart outline
+
+Load a photo from Gallery or Pinterest, then tap **Camera → Overlay → Outline**. The guide uses Canny edge detection on the reference at up to 1024 pixels on its longest side. For a faint guide, raise overlay opacity. If there are no clear lines the camera keeps the photo visible. Switching styles or clearing the reference discards any pending outline result. The framing score and auto shot still use the smaller 96 × 128 edge maps.

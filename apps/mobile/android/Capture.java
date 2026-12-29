@@ -114,7 +114,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
             }else if(index==6)guide.mirror();
             else if(index==7){importGeneration++;guide.set(null);}
-            else guide.style(this,index-2);
+            else guide.style(this,index-2,imports);
         }).setNegativeButton("Done",null).show();
     }
     private CameraCaptureSession session;
