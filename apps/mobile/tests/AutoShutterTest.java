@@ -21,6 +21,24 @@ public class AutoShutterTest {
         s.arm(false);
         assert !s.update(5400,100,100);
         assert !s.update(5600,100,100);
+        assert AutoShutter.percent(949,1000)==94;
+        assert AutoShutter.percent(950,1000)==95;
+        assert AutoShutter.percent(0,0)==0;
+        assert AutoShutter.fresh(1000,650);
+        assert !AutoShutter.fresh(1000,649);
+        assert !AutoShutter.fresh(1000,1001);
+        assert !AutoShutter.fresh(100,0);
+        for(int failure=0;failure<4;failure++){
+            s.arm(true);
+            for(int t=1000;t<1600;t+=200)assert !s.update(t,95,100,true,true,t);
+            long stamp=failure==0?0:failure==1?1249:failure==2?1601:1600;
+            assert !s.update(1600,95,100,true,failure!=3,stamp);
+            assert s.armed();
+            for(int t=1800;t<2400;t+=200)assert !s.update(t,95,100,true,true,t-50);
+            assert s.update(2400,95,100,true,true,2350);
+            assert !s.update(2600,100,100,true,true,2550);
+        }
+        System.out.println("Pinned shutter passed: missing, stale, future, off-angle, re-hold, single shot and score display");
         System.out.println("Auto shutter threshold, hold, sparse edges, gaps, reset and cancellation passed");
     }
 }

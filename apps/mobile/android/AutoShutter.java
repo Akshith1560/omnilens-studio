@@ -7,7 +7,20 @@ final class AutoShutter {
     boolean armed(){return armed;}
     void arm(boolean enabled){armed=enabled;reset();}
     void reset(){first=last=-1;}
+    static boolean fresh(long now,long sample){
+        return sample>0&&now>=sample&&now-sample<=350;
+    }
+    static int percent(int intersection,int union){
+        return union<=0?0:(int)(100L*intersection/union);
+    }
     boolean update(long now,int intersection,int union){
+        return update(now,intersection,union,false,false,0);
+    }
+    boolean update(long now,int intersection,int union,boolean pinned,boolean aligned,long sample){
+        if(pinned&&(!aligned||!fresh(now,sample))){
+            reset();
+            return false;
+        }
         if(!armed||union<64||intersection>union||100L*intersection<95L*union){
             reset();
             return false;

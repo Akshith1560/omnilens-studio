@@ -151,3 +151,7 @@ Local Android 11+ process exit history and smaller Rust packaging. ARM64 debug b
 ## Phase 7 ongoing — Android 0.27 local test
 
 Added a session-local orientation target using the rear camera axis and rotation vector. ARM64 debug build passed with ten deprecation warnings. JVM tests passed 361 headings, wraparound, pitch, roll, pin isolation and clear. All verify-android.sh regressions passed. APK V3 signer matches 0.26. ZIP integrity and 16 KB alignment passed. Sensor drift and direction, prior crashes, live imports, native Xcode and Maestro remain unverified. World-space tracking remains outstanding. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.28 local test
+
+Pinned Auto shot now checks fresh angle alignment throughout the framing hold. Added a system focus cue and floored the score display so 94.9% cannot display as 95%. ARM64 debug build passed with ten deprecation warnings. JVM tests passed missing, stale, future and off-angle cases, repeat hold, single capture and score boundaries. Existing shutter, thermal pacing, 361 angle headings and all other verify-android.sh regressions passed. V3 signer matches 0.27. ZIP and 16 KB alignment passed. Physical sensor timing, sound, previous crashes, live imports, Maestro and Xcode remain unverified. No release or OTA refresh.

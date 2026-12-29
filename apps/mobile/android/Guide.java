@@ -48,6 +48,17 @@ final class Guide implements SensorEventListener {
         }));
     }
     private final AutoShutter trigger=new AutoShutter();
+    private android.media.MediaActionSound chime;
+    private void prepareChime(){
+        if(chime!=null)return;
+        try{
+            chime=new android.media.MediaActionSound();
+            chime.load(android.media.MediaActionSound.FOCUS_COMPLETE);
+        }catch(RuntimeException error){releaseChime();}
+    }
+    private void releaseChime(){
+        if(chime!=null){chime.release();chime=null;}
+    }
     private int epoch;
     private Button toggle;
     private Runnable capture;
@@ -60,6 +71,10 @@ final class Guide implements SensorEventListener {
             }
             epoch++;
             trigger.arm(!trigger.armed());
+            if(trigger.armed()){
+                prepareChime();
+                Toast.makeText(v.getContext(),pinned()?"Hold angle and 95% match for 0.6 s":"Hold 95% match for 0.6 s",Toast.LENGTH_SHORT).show();
+            }
             toggle.setText(trigger.armed()?"Cancel auto":"Auto shot");
         });
     }
@@ -89,7 +104,7 @@ final class Guide implements SensorEventListener {
             aim.target.clear();aim.setVisibility(View.GONE);hud.setText(score);
             return;
         }
-        if(last==0||SystemClock.elapsedRealtime()-last>1000){
+        if(!AutoShutter.fresh(SystemClock.elapsedRealtime(),last)){
             Toast.makeText(view.getContext(),"No recent rotation reading",Toast.LENGTH_SHORT).show();
             return;
         }
@@ -129,14 +144,19 @@ final class Guide implements SensorEventListener {
         if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
         main.removeCallbacks(check);main.post(check);
     }
-    void stop(){last=0;aim.setVisibility(View.GONE);hud.setText("");meter.clear();silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
+    void stop(){releaseChime();last=0;aim.setVisibility(View.GONE);hud.setText("");meter.clear();silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
     public void onAccuracyChanged(Sensor sensor,int accuracy){}
     public void onSensorChanged(SensorEvent e){
-        long now=SystemClock.elapsedRealtime();if(now-last<100)return;last=now;
+        long now=SystemClock.elapsedRealtime(),sampleTime=e.timestamp/1000000L;
+        if(!active||!AutoShutter.fresh(now,sampleTime)||sampleTime-last<100)return;
+        if(pinned()&&!AutoShutter.fresh(sampleTime,last))trigger.reset();
+        last=sampleTime;
 
         SensorManager.getRotationMatrixFromVector(matrix,e.values);
         if(pinned()){
-            aim.target.update(matrix);aim.setVisibility(View.VISIBLE);aim.invalidate();
+            aim.target.update(matrix);
+            if(!aim.target.aligned())trigger.reset();
+            aim.setVisibility(View.VISIBLE);aim.invalidate();
             String cue=aim.target.error<=10?String.format(Locale.US,"  Roll %+.1f°",aim.target.roll):"";
             hud.setText((aim.target.aligned()?"Angle matched":String.format(Locale.US,"Target %.1f°",aim.target.error)+cue)+score);
             return;
@@ -258,6 +278,11 @@ final class Guide implements SensorEventListener {
             if(AnalysisPace.pause(thermal)){
                 main.postDelayed(this,1000);return;
             }
+            if(pinned()&&!AutoShutter.fresh(now,last)){
+                trigger.reset();
+                aim.setVisibility(View.GONE);
+                hud.setText("Waiting for angle sensor"+score);
+            }
             if((meterEnabled||peaking!=0||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
                 final int token=epoch;waiting=true;
                 try{PixelCopy.request(view,sample,result->{
@@ -269,13 +294,17 @@ final class Guide implements SensorEventListener {
                     int[] current=edges(sample,liveEdges);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
                     String cue=FramingCoach.cue(target,current,96);
-                    score=cue.isEmpty()?"":"\n"+cue+"  ·  "+Math.round(100f*both/either)+"%";
+                    score=cue.isEmpty()?"":"\n"+cue+"  ·  "+AutoShutter.percent(both,either)+"%";
                     if(voiceReady&&coach.shouldSpeak(cue,SystemClock.elapsedRealtime()))
                         speech.speak(cue,TextToSpeech.QUEUE_FLUSH,null,"framing");
                     if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
-                    if(trigger.update(SystemClock.elapsedRealtime(),both,either)){
+                    if(trigger.update(SystemClock.elapsedRealtime(),both,either,pinned(),aim.target.aligned(),last)){
                         cancel();
                         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                        if(chime!=null){
+                            try{chime.play(android.media.MediaActionSound.FOCUS_COMPLETE);}
+                            catch(RuntimeException error){releaseChime();}
+                        }
                         capture.run();
                     }
                 },main);}catch(IllegalArgumentException e){meter.clear();waiting=false;trigger.reset();}

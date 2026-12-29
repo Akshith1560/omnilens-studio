@@ -91,3 +91,7 @@ The APK build strips the packaged Rust library only. The unstripped Cargo output
 ### Android 0.27 angle guide
 
 Point the rear camera, then select Camera → Pro → Pin camera angle. Turn toward the amber marker. Near the target, rotate the phone until the tick points up. The marker turns teal when direction and roll are each within 2°. Select Clear camera angle to return to the angle readout. The pin lasts for the camera session and needs a rotation vector sensor. It tracks orientation only. Translation, depth and automatic reference pose estimation are not included. Auto shot still uses edge matching independently.
+
+### Android 0.28 pinned Auto shot
+
+Load a reference, optionally pin the desired camera angle under Pro, then tap Auto shot. With a pin, the 600 ms hold requires both a 95% edge match and direction and roll within 2°. Missing or stale angle data resets the hold. Without a pin only the edge match is required. Auto shot requests a brief Android focus sound and haptic when triggered. These cues do not confirm a successful save. Manual capture stays available.
