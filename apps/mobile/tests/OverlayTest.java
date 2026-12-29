@@ -10,6 +10,34 @@ public class OverlayTest {
         assert OverlayGeometry.fraction(301,300)==1;
         assert OverlayGeometry.fraction(1,0)==.5f;
         OverlayGeometry frame=new OverlayGeometry();
+        frame.rotate(-358);
+        assert frame.degrees==2;
+        frame.settle();
+        assert frame.degrees==0;
+        frame.rotate(89);
+        frame.settle();
+        assert frame.degrees==90;
+        assert Math.abs(frame.cover(96,128)-4f/3)<1e-6;
+        frame.flip();
+        assert frame.degrees==-90;
+        frame.flip();
+        assert frame.degrees==90;
+        frame.reset();
+        assert frame.degrees==0;
+        for(int[] size:new int[][]{{96,128},{1080,1920},{640,640},{1920,1080}}){
+            int w=size[0],h=size[1];
+            for(int angle=-180;angle<180;angle++){
+                frame.reset();frame.rotate(angle);
+                double a=Math.toRadians(angle),c=Math.cos(a),s=Math.sin(a);
+                double cover=frame.cover(w,h);
+                for(int x:new int[]{-w,w})for(int y:new int[]{-h,h}){
+                    assert Math.abs(c*x+s*y)/cover<=w+.001;
+                    assert Math.abs(c*y-s*x)/cover<=h+.001;
+                }
+            }
+        }
+        frame.reset();
+        System.out.println("Reference rotation passed: wrap, snap, mirror, reset and 5760 corner checks");
         frame.move(.25f,.75f,.25f,.75f,3);
         assert frame.scale==2&&frame.x==-.25f&&frame.y==-.75f;
         frame.flip();

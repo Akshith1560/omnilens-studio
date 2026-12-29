@@ -14,7 +14,7 @@ final class ReferenceView extends ImageView {
 
     final OverlayGeometry frame=new OverlayGeometry();
     boolean locked,adjusting;
-    private float previousX,previousY,span;
+    private float previousX,previousY,span,previousAngle;
     private final Runnable changed;
     ReferenceView(Context context,Runnable changed){
         super(context);this.changed=changed;
@@ -40,6 +40,11 @@ final class ReferenceView extends ImageView {
     void transform(Canvas canvas,int w,int h){
         canvas.translate(frame.x*w,frame.y*h);
         canvas.scale(frame.scale,frame.scale);
+        if(frame.degrees!=0){
+            float cover=frame.cover(w,h);
+            canvas.rotate(frame.degrees,w/2f,h/2f);
+            canvas.scale(cover,cover,w/2f,h/2f);
+        }
         if(mirrored)canvas.scale(-1,1,w/2f,0);
     }
     @Override protected void onDraw(Canvas canvas){
@@ -57,22 +62,26 @@ final class ReferenceView extends ImageView {
             if(locked)return false;
             int action=event.getActionMasked();
             if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
-                if(adjusting){adjusting=false;changed.run();}
+                if(adjusting){adjusting=false;frame.settle();invalidate();changed.run();}
                 return true;
             }
             if(action==MotionEvent.ACTION_POINTER_UP){span=-1;return true;}
-            float x=event.getX(),y=event.getY(),distance=0;
+            float x=event.getX(),y=event.getY(),distance=0,angle=0;
             if(event.getPointerCount()>1){
+                angle=(float)Math.toDegrees(Math.atan2(event.getY(1)-y,event.getX(1)-x));
                 distance=(float)Math.hypot(x-event.getX(1),y-event.getY(1));
                 x=(x+event.getX(1))/2;y=(y+event.getY(1))/2;
             }
             x/=getWidth();y/=getHeight();
             if(action==MotionEvent.ACTION_MOVE&&span>=0&&(distance>0||frame.scale>1)){
                 if(!adjusting){adjusting=true;changed.run();}
-                frame.move(previousX,previousY,x,y,span>1&&distance>1?distance/span:1);
+                float minimum=12*getResources().getDisplayMetrics().density;
+                boolean stable=span>=minimum&&distance>=minimum;
+                if(stable)frame.rotate(angle-previousAngle);
+                frame.move(previousX,previousY,x,y,stable?distance/span:1);
                 invalidate();
             }
-            previousX=x;previousY=y;span=distance;
+            previousX=x;previousY=y;span=distance;previousAngle=angle;
             return true;
         }
         if(event.getActionMasked()!=MotionEvent.ACTION_CANCEL){

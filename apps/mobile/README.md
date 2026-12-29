@@ -27,3 +27,7 @@ Load a photo from Gallery or Pinterest, then tap **Camera → Overlay → Outlin
 ### Android 0.13 reference position
 
 With a reference loaded in Photo overlay, Outline or AI person only, pinch to enlarge the guide up to 2× and drag to position it. Pan stops at the image edges. Camera zoom is separate. Adjusting the guide cancels auto shot and pauses scoring until release. Use Overlay → Lock position to prevent gesture changes. Reset position restores the original scale and center while keeping the mirror setting. Split compare still uses dragging for its divider. Loading another reference resets position and unlocks gestures.
+
+### Android 0.14 reference rotation
+
+Twist two fingers on a photo, outline or AI person guide to rotate around the reference center. Release within 2° of a quarter turn to snap to it. A rotated guide is cropped to fill the frame, so some reference detail can move outside the view. The framing target rotates with the guide. Lock position disables rotation, pinch and pan. Reset position also clears rotation. Split compare keeps its divider gesture. Camera zoom and the original JPEG are independent of the guide.

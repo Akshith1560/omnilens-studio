@@ -116,7 +116,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             else if(index==7){importGeneration++;guide.set(null);}
             else if(index==8){
                 guide.toggleLock();
-                Toast.makeText(this,guide.locked()?"Reference position locked":"Pinch to resize • drag to pan",Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,guide.locked()?"Reference position locked":"Pinch to resize • twist to rotate • drag to pan",Toast.LENGTH_SHORT).show();
             }else if(index==9)guide.resetFrame();
             else guide.style(this,index-2,imports);
         }).setNegativeButton("Done",null).show();

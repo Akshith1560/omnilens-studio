@@ -95,3 +95,7 @@ Visible Outline now uses background Canny extraction on references up to 1024 px
 ## Phase 7 ongoing — Android 0.13 local test
 
 Added bounded reference pinch and pan, position lock and reset. Scoring pauses during adjustment and uses the transformed reference on release. ARM64 debug build passed with nine deprecation warnings. JVM checks passed for focal point, pan limits, flip, reset, 5,000 randomized transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, mirror, eight filters, Pin parsing, smart outline, framing, auto shutter, recovery and reconciliation. APK V3 signer matches 0.12. ZIP integrity and 16 KB alignment passed. Live gesture, crash regression, Pinterest, Maestro and Xcode testing pending. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.14 local test
+
+Added two-finger reference rotation with quarter-turn snapping and automatic crop for the preview and scoring target. ARM64 debug build passed with nine deprecation warnings. JVM suite passed 5,760 rotated corner checks, angle wrap, snap, mirror, reset, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin metadata, smart outline, framing, auto shutter, recovery and reconciliation. V3 signer matches 0.13. ZIP and 16 KB alignment passed. Gesture behavior, live Pin import, prior crashes, Maestro and Xcode remain unverified. No publication or OTA refresh.

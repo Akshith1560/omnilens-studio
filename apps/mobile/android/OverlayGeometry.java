@@ -1,9 +1,22 @@
 package studio.omnilens.engine;
 
 final class OverlayGeometry {
-    float scale=1,x,y;
-    void reset(){scale=1;x=y=0;}
-    void flip(){x=1-scale-x;}
+    float scale=1,x,y,degrees;
+    void rotate(float delta){
+        degrees=(float)Math.IEEEremainder(degrees+delta,360);
+    }
+    void settle(){
+        float quarter=90*Math.round(degrees/90);
+        if(Math.abs(degrees-quarter)<=2)degrees=quarter;
+    }
+    // Inverse-rotated viewport corners must remain inside the reference.
+    float cover(int width,int height){
+        double radians=Math.toRadians(degrees);
+        double aspect=Math.max(width/(double)height,height/(double)width);
+        return (float)(Math.abs(Math.cos(radians))+aspect*Math.abs(Math.sin(radians)));
+    }
+    void reset(){scale=1;x=y=degrees=0;}
+    void flip(){x=1-scale-x;degrees=-degrees;}
     // Normalized viewport coordinates. Keep the focal point under the fingers
     // unless doing so would reveal a blank edge.
     void move(float oldX,float oldY,float newX,float newY,float factor){
