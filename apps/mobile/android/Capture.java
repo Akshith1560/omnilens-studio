@@ -91,7 +91,12 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         guide.cancel();
         String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Split compare",guide.mirrored()?"Undo mirror":"Mirror reference","Clear overlay",guide.locked()?"Unlock position":"Lock position","Reset position"}:
             new String[]{"Gallery","Paste Pinterest link"};
-        android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle("Camera overlay");
+        android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle("Camera overlay")
+            .setNeutralButton("Ratio • "+FrameWindow.LABELS[guide.window.preset],(button,which)->
+                new android.app.AlertDialog.Builder(this).setTitle("Frame guide • full JPEG retained")
+                    .setSingleChoiceItems(FrameWindow.LABELS,guide.window.preset,(choice,index)->{
+                        guide.selectRatio(index);lines.invalidate();choice.dismiss();
+                    }).setNegativeButton("Cancel",null).show());
         if(guide.loaded()&&!guide.split()){
             SeekBar opacity=new SeekBar(this);
             opacity.setMax(100);opacity.setProgress(guide.opacity());opacity.setContentDescription("Overlay opacity");
@@ -125,6 +130,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private ImageReader reader;
     private SurfaceView finder;
     private View lines;
+    private boolean grid=true;
     private FrameLayout stage;
     private TextView info;
     private CameraCharacteristics caps;
@@ -161,15 +167,23 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         lines=new View(this){
             final Paint pen=new Paint();
             protected void onDraw(Canvas c){
-                pen.setColor(0x99ffffff);pen.setStrokeWidth(2);
                 float w=getWidth(),h=getHeight();
-                for(int i=1;i<=2;i++){c.drawLine(w*i/3,0,w*i/3,h,pen);c.drawLine(0,h*i/3,w,h*i/3,pen);}
+                float x=w*guide.window.insetX,y=h*guide.window.insetY;
+                pen.setStyle(Paint.Style.FILL);pen.setColor(0xaa000000);
+                c.drawRect(0,0,x,h,pen);c.drawRect(w-x,0,w,h,pen);
+                c.drawRect(x,0,w-x,y,pen);c.drawRect(x,h-y,w-x,h,pen);
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(2);pen.setColor(0x99ffffff);
+                if(guide.window.preset!=0)c.drawRect(x,y,w-x,h-y,pen);
+                if(grid)for(int i=1;i<=2;i++){
+                    float col=x+(w-2*x)*i/3,row=y+(h-2*y)*i/3;
+                    c.drawLine(col,y,col,h-y,pen);c.drawLine(x,row,w-x,row,pen);
+                }
             }
         };
-        guide=new Guide(this,stage,finder);stage.addView(lines);finder.getHolder().addCallback(this);
+        guide=new Guide(this,stage,finder);stage.addView(lines,stage.getChildCount()-1);finder.getHolder().addCallback(this);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fit());
         LinearLayout tools=row(root);
-        control(tools,"Grid",v->lines.setVisibility(lines.isShown()?View.INVISIBLE:View.VISIBLE));
+        control(tools,"Grid",v->{grid=!grid;lines.invalidate();});
         control(tools,"Light",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.FLASH_INFO_AVAILABLE))){torch=!torch;repeat();}else info.setText("Light unavailable");});
         control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
         guide.bind(control(tools,"Auto shot",null),this::shoot);

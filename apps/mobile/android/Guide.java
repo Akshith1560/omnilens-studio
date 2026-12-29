@@ -80,7 +80,20 @@ final class Guide implements SensorEventListener {
         hud.setPadding(18,12,18,12);hud.setTextSize(13);
         stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
     }
-    void fit(int w,int h){overlay.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));}
+    FrameWindow window=new FrameWindow(0,3,4);
+    private int frameWidth=3,frameHeight=4;
+    void selectRatio(int preset){
+        window=new FrameWindow(preset,frameWidth,frameHeight);
+        frameChanged();
+    }
+    void fit(int w,int h){
+        if(w<1||h<1)return;
+        overlay.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
+        if(w!=frameWidth||h!=frameHeight){
+            frameWidth=w;frameHeight=h;
+            selectRatio(window.preset);
+        }
+    }
     void start(){
         active=true;
         Sensor s=sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
@@ -174,7 +187,7 @@ final class Guide implements SensorEventListener {
         float scale=Math.max(96f/reference.getWidth(),128f/reference.getHeight());
         Matrix m=new Matrix();m.setScale(scale,scale);m.postTranslate((96-reference.getWidth()*scale)/2,(128-reference.getHeight()*scale)/2);
         Canvas canvas=new Canvas(crop);overlay.transform(canvas,96,128);canvas.drawBitmap(reference,m,new Paint(Paint.FILTER_BITMAP_FLAG));
-        target=edges(crop);
+        target=edges(crop);window.mask(target,96);
     }
     private static int[] edges(Bitmap image){
         int[] pixels=new int[96*128];image.getPixels(pixels,0,96,0,0,96,128);
@@ -194,7 +207,7 @@ final class Guide implements SensorEventListener {
                     waiting=false;
                     if(token!=epoch||target==null||!active)return;
                     if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){trigger.reset();coach.reset();return;}
-                    int[] current=edges(sample);int either=0,both=0;
+                    int[] current=edges(sample);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
                     String cue=FramingCoach.cue(target,current,96);
                     score=cue.isEmpty()?"":"\n"+cue+"  ·  "+Math.round(100f*both/either)+"%";

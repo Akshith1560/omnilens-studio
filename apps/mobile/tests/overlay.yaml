@@ -19,3 +19,11 @@ appId: studio.omnilens.engine
 - assertVisible: Public Pinterest link
 - tapOn: Cancel
 - assertVisible: Capture
+- tapOn: Overlay
+- tapOn: "(?i)Ratio.*"
+- tapOn: "1:1"
+- tapOn: Grid
+- tapOn: Overlay
+- tapOn: "(?i)Ratio.*1:1"
+- tapOn: Full preview
+- assertVisible: Capture

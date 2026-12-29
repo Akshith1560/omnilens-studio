@@ -31,3 +31,7 @@ With a reference loaded in Photo overlay, Outline or AI person only, pinch to en
 ### Android 0.14 reference rotation
 
 Twist two fingers on a photo, outline or AI person guide to rotate around the reference center. Release within 2° of a quarter turn to snap to it. A rotated guide is cropped to fill the frame, so some reference detail can move outside the view. The framing target rotates with the guide. Lock position disables rotation, pinch and pan. Reset position also clears rotation. Split compare keeps its divider gesture. Camera zoom and the original JPEG are independent of the guide.
+
+### Android 0.15 frame guides
+
+Open Camera → Overlay → Ratio with or without a reference. Choose 9:16, 4:5, 3:4, 1:1 or 16:9. The dimmed margins fall outside the scoring area. Grid toggles the thirds lines independently. Changing ratios disarms auto shot. Choose Full preview to remove the margins. Guides apply to the current camera session and preserve the uncropped JPEG.
