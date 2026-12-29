@@ -119,3 +119,7 @@ Added independent ISO and shutter selectors with sensor range checks and 1/15 s 
 ## Phase 7 ongoing — Android 0.19 local test
 
 Camera2 white balance presets and auto white balance lock. ARM64 debug build passed with nine deprecation warnings. JVM tests passed 512 capability combinations, lock mapping, missing and duplicate modes, 48 shutter settings, 404 focus positions, 256 meter levels, 24 layouts, 5,760 rotation checks, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin parsing, outline, coaching, auto shot, recovery and reconciliation. V3 signer matches 0.18. APK ZIP integrity and 16 KB alignment passed. Hardware color response, previous crashes, live Pinterest, RAW calibration, Maestro and Xcode pending. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.20 local test
+
+Device-step EV compensation with ±4 EV cap and zero reset. ARM64 debug build passed with nine deprecation warnings. JVM tests passed 58,208 simulated EV positions, asymmetric limits, third stops, unsupported ranges, 512 white balance combinations, 48 shutter speeds, 404 focus positions, 256 meter levels, 24 layouts, 5,760 rotation checks, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin parsing, outline, coaching, auto shot, recovery and reconciliation. V3 signer matches 0.19. ZIP and 16 KB alignment passed. Physical testing, prior crashes, live Pinterest, Maestro and Xcode pending. No publication or OTA refresh.

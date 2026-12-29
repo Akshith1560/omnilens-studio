@@ -47,6 +47,23 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         Toast.makeText(this,"Focus slider • left for far, right for near",Toast.LENGTH_LONG).show();
     }
     private SeekBar exposure;
+    private Button resetEv;
+    private EvRange ev=new EvRange(0,0,0,0);
+    private void configureEv(){
+        Range<Integer> range=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE);
+        Rational step=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
+        ev=range==null||step==null?new EvRange(0,0,0,0):
+            new EvRange(range.getLower(),range.getUpper(),step.getNumerator(),step.getDenominator());
+        compensation=ev.clamp(compensation);
+        exposure.setMax(ev.max-ev.min);
+        exposure.setProgress(ev.progress(compensation));
+    }
+    private void setEv(int index){
+        if(sensorISO!=0||!ev.supported())return;
+        compensation=ev.clamp(index);
+        exposure.setProgress(ev.progress(compensation));
+        repeat();
+    }
     private Button aeLock;
     private Spinner selector(LinearLayout box,String title,List<String> labels,int current){
         Spinner picker=new Spinner(this);
@@ -141,7 +158,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 iso=new int[]{100,400,800}[item-2];time=1000000000L/new int[]{125,250,500}[item-2];
                 if(!manual||sensitivity==null||times==null||!sensitivity.contains(iso)||!times.contains(time)){info.setText("Manual setting unavailable");return;}
             }
-            if(item==0)balance=WhiteBalance.DEFAULT;
+            if(item==0){balance=WhiteBalance.DEFAULT;compensation=0;exposure.setProgress(ev.progress(0));}
             if(item<2)focusMode(false);
             macro=item==1;sensorISO=iso;shutter=time;locked=false;repeat();
         }).show();
@@ -291,14 +308,17 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             }
         });
         exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
-        exposure.setMax(100);exposure.setProgress(50);root.addView(exposure,-1,-2);
+        LinearLayout evRow=row(root);
+        exposure.setEnabled(false);
+        evRow.addView(exposure,new LinearLayout.LayoutParams(0,-2,3));
+        resetEv=control(evRow,"0 EV",v->setEv(0));
+        resetEv.setContentDescription("Reset exposure compensation to zero");
+        resetEv.setEnabled(false);
         exposure.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar s){}
             public void onStopTrackingTouch(SeekBar s){}
             public void onProgressChanged(SeekBar s,int p,boolean user){
-                if(caps==null||!user)return;
-                Range<Integer> range=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE);
-                if(range!=null){compensation=Math.round((p-50)/50f*(p<50?-range.getLower():range.getUpper()));repeat();}
+                if(user)setEv(ev.fromProgress(p));
             }
         });
         LinearLayout actions=row(root);
@@ -346,6 +366,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 if(c.get(CameraCharacteristics.LENS_FACING)==CameraCharacteristics.LENS_FACING_BACK){id=candidate;caps=c;break;}
             }
             if(id==null){fail("Rear camera unavailable");return;}
+            configureEv();
             Float hw=caps.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM);
             max=Zoom.limit(2,hw==null?1:hw);
             if(Build.VERSION.SDK_INT>=30){
@@ -391,7 +412,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             b.set(CaptureRequest.CONTROL_AWB_MODE,WhiteBalance.mode(balance));
             if(balance==WhiteBalance.LOCK)b.set(CaptureRequest.CONTROL_AWB_LOCK,true);
         }
-        b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION,compensation);
+        if(ev.supported()&&sensorISO==0)b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION,compensation);
         if(manualFocus){
             b.set(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_OFF);
             b.set(CaptureRequest.LENS_FOCUS_DISTANCE,FocusAssist.distance(lensLimit,focus.getProgress()));
@@ -418,14 +439,17 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         try{
             session.setRepeatingRequest(request(false),null,ui);
             String wb=balance==WhiteBalance.DEFAULT?"":balance==WhiteBalance.LOCK?"WB locked  ":WhiteBalance.label(balance)+"  ";
-            aeLock.setEnabled(sensorISO==0);exposure.setEnabled(sensorISO==0);
+            aeLock.setEnabled(sensorISO==0);exposure.setEnabled(sensorISO==0&&ev.supported());
+            resetEv.setEnabled(exposure.isEnabled()&&compensation!=0);
+            exposure.setContentDescription(String.format("Exposure compensation %+.2f EV",compensation*ev.step));
             if(sensorISO!=0){
                 info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+"ISO "+sensorISO+"  "+ExposureSteps.label(shutter)
                     +String.format("  %.2f×",zoom)+(shutter>ExposureSteps.PREVIEW_LIMIT?"  Preview 1/15 s":""));
                 return;
             }
-            Rational step=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
-            info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+(macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
+            String offset=ev.supported()?String.format("   •   %+.2f EV",compensation*ev.step):"";
+            info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+(macro?"MACRO 24   ":"")
+                +String.format("%.2f×",zoom)+offset+(locked?"   LOCK":"")+(torch?"   LIGHT":""));
         }catch(Exception e){
             if(balance!=WhiteBalance.DEFAULT){
                 balance=WhiteBalance.DEFAULT;repeat();

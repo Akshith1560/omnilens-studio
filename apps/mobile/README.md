@@ -51,3 +51,7 @@ In Camera → Pro → ISO and shutter speed, choose both values and tap Apply. T
 ### Android 0.19 white balance
 
 Camera → Pro → White balance lists presets reported by the current camera. For consistent color across changing compositions, select Automatic, let the preview settle, then choose Lock auto white balance if available. Select Automatic to release it. These settings apply to both preview and JPEG requests. Manual Kelvin and tint controls remain pending.
+
+### Android 0.20 exposure compensation
+
+With automatic exposure active, the EV slider follows the supported Camera2 step and range up to ±4 EV. On cameras with asymmetric limits, zero may be off center. Tap 0 EV to reset. Pro → Automatic also resets compensation. Manual exposure and cameras without compensation support disable the slider.
