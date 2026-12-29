@@ -16,4 +16,4 @@ appId: studio.omnilens.engine
     timeout: 20000
 - tapOn: Show original
 - tapOn: Show edits
-- assertVisible: "Save PNG"
+- assertVisible: "Export"

@@ -19,6 +19,32 @@ public final class Lab extends Activity {
     private final int[] defaults={50,50,0,0};
     private Bitmap source,result,mask;
     private int portrait;
+    private final EditHistory history=new EditHistory();
+    private Button undo,redo;
+    private int historyMove;
+    private EditHistory.State recipe(){
+        int[] values=new int[sliders.length];
+        for(int i=0;i<values.length;i++)values[i]=sliders[i].getProgress();
+        return new EditHistory.State(values,filter,strength,match,portrait,reference);
+    }
+    private void restore(EditHistory.State state){
+        for(int i=0;i<sliders.length;i++)sliders[i].setProgress(state.sliders[i]);
+        filter=state.filter;strength=state.strength;match=state.match;
+        portrait=state.portrait;reference=state.reference;
+    }
+    private void historyButtons(){
+        undo.setEnabled(!busy&&history.canUndo());redo.setEnabled(!busy&&history.canRedo());
+        undo.setAlpha(undo.isEnabled()?1f:.42f);redo.setAlpha(redo.isEnabled()?1f:.42f);
+    }
+    private void travel(boolean forward){
+        historyMove=forward?1:-1;
+        restore(history.step(forward));render();
+    }
+    private void rollback(String message){
+        if(historyMove!=0)history.step(historyMove<0);
+        historyMove=0;restore(history.current());showEdit();preview.setImageBitmap(result);
+        lock(false,message);
+    }
     private Button compare;
     private void showEdit(){
         preview.setTag(null);compare.setText("Show original");
@@ -49,15 +75,16 @@ public final class Lab extends Activity {
     }
     public void onCreate(Bundle state){
         super.onCreate(state);
+        pendingExport=(Bitmap)getLastNonConfigurationInstance();
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff0e1014);
         root.setOnApplyWindowInsetsListener((v,i)->{
             v.setPadding(dp(14),i.getSystemWindowInsetTop()+dp(6),dp(14),i.getSystemWindowInsetBottom()+dp(8));return i;
         });
         setContentView(root);
         LinearLayout header=row();
-        TextView title=label("OmniLens",25,Color.WHITE);title.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(title,new LinearLayout.LayoutParams(0,-1,1));
-        header.addView(label("STUDIO   /   02",12,orange));
+        undo=button(header,"Undo",false,v->travel(false));
+        redo=button(header,"Redo",false,v->travel(true));
+        button(header,"Match colors",false,v->matchMenu());
         preview=new ImageView(this);preview.setBackgroundColor(Color.BLACK);
         preview.setContentDescription("Processed image preview");
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -85,10 +112,10 @@ public final class Lab extends Activity {
             boolean original=preview.getTag()==null;
             preview.setImageBitmap(original?source:result);preview.setTag(original?Boolean.TRUE:null);
             compare.setText(original?"Show edits":"Show original");
-            status.setText(source==result?"Edited preview unchanged • adjust a slider":original?"Original preview • Save PNG still saves edits":"Edited preview • original file unchanged");
+            status.setText(source==result?"Edited preview unchanged • adjust a slider":original?"Original preview • Export saves edits":"Edited preview • original file unchanged");
         });
         button(controls,"Reset",false,v->{
-            filter=0;portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
+            match=0;filter=0;portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
         });
         button(controls,"4K test",false,v->runNative(true));
         LinearLayout effects=row();
@@ -97,7 +124,7 @@ public final class Lab extends Activity {
         button(effects,"Camera",true,v->startActivityForResult(new Intent(this,Capture.class),3));
         LinearLayout actions=row();
         button(actions,"Open photo",false,v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),1));
-        button(actions,"Save PNG",true,v->startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png").putExtra(Intent.EXTRA_TITLE,"OmniLens.png"),2));
+        button(actions,"Export",true,v->exportMenu());
         source=Bitmap.createBitmap(900,600,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(source);Paint paint=new Paint();
         paint.setShader(new LinearGradient(0,0,900,0,new int[]{0xff25284b,0xff386ec9,0xff21b697,0xffe5c66d,0xffed6237,0xff7e2942},null,Shader.TileMode.CLAMP));
@@ -105,10 +132,10 @@ public final class Lab extends Activity {
         for(int i=0;i<12;i++){int x=i*255/11;paint.setColor(Color.rgb(x,x,x));c.drawRect(i*75,490,(i+1)*75,600,paint);}
         paint.setColor(Color.WHITE);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(4);
         for(int i=0;i<8;i++)c.drawCircle(450,245,40+i*22,paint);
-        result=source;preview.setImageBitmap(source);
+        result=source;preview.setImageBitmap(source);history.start(recipe());historyButtons();
     }
     private void lock(boolean value,String msg){
-        busy=value;status.setText(msg);
+        busy=value;status.setText(msg);historyButtons();
         for(SeekBar bar:sliders)bar.setEnabled(!value);
     }
     private NativeJob pending;
@@ -121,11 +148,68 @@ public final class Lab extends Activity {
                 lock(false,ms>0?String.format("4K median %.2f ms • %s",ms,ms<16.6?"Pass":"Over budget"):"4K test unavailable • editing still works");
             }else{
                 mask=data.getParcelable("mask");
-                if(mask==null){portrait=0;lock(false,"Portrait unavailable • try a clear person photo");}
+                if(mask==null){rollback("Portrait unavailable • try a clear person photo");}
                 else{busy=false;render();}
             }
         });
         pending.start();
+    }
+    private double[] reference;
+    private int match;
+    private void matchMenu(){
+        if(reference!=null){matchAmount(reference);return;}
+        pickReference();
+    }
+    private void pickReference(){
+        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*")
+            .addCategory(Intent.CATEGORY_OPENABLE),4);
+    }
+    private void matchAmount(double[] candidate){
+        SeekBar bar=new SeekBar(this);
+        bar.setContentDescription("Reference color strength");
+        bar.setMax(100);bar.setProgress(candidate==reference&&match>0?match:60);
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
+            .setTitle("Match colors • "+bar.getProgress()+"%").setView(bar)
+            .setMessage("Match the reference palette and contrast. Your original stays unchanged.")
+            .setNeutralButton("Replace",(d,i)->pickReference())
+            .setNegativeButton("Off",(d,i)->{match=0;render();})
+            .setPositiveButton("Apply",(d,i)->{reference=candidate;match=bar.getProgress();render();}).show();
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar b){}
+            public void onStopTrackingTouch(SeekBar b){}
+            public void onProgressChanged(SeekBar b,int n,boolean user){dialog.setTitle("Match colors • "+n+"%");}
+        });
+    }
+    private static final String[] formats={"PNG","JPEG","WebP"};
+    private Bitmap pendingExport;
+    @Override public Object onRetainNonConfigurationInstance(){return pendingExport;}
+    private void exportMenu(){
+        String size=result.getWidth()+" × "+result.getHeight();
+        new android.app.AlertDialog.Builder(this).setTitle("Export edited preview • "+size)
+            .setItems(new String[]{"PNG • lossless","JPEG • 95% • white background","WebP • 95%"},(d,i)->{
+                pendingExport=result;
+                String[] types={"image/png","image/jpeg","image/webp"};
+                String[] ends={"png","jpg","webp"};
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[i])
+                    .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[i]),10+i);
+            }).show();
+    }
+    private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
+        Bitmap image=pendingExport;
+        pendingExport=null;
+        if(image==null)throw new java.io.IOException("Export was interrupted");
+        if(index==1&&image.hasAlpha()){
+            Bitmap original=image;
+            image=Bitmap.createBitmap(original.getWidth(),original.getHeight(),Bitmap.Config.ARGB_8888);
+            Canvas c=new Canvas(image);c.drawColor(Color.WHITE);c.drawBitmap(original,0,0,null);
+        }
+        Bitmap.CompressFormat format=index==0?Bitmap.CompressFormat.PNG:index==1?Bitmap.CompressFormat.JPEG:
+            android.os.Build.VERSION.SDK_INT>=30?Bitmap.CompressFormat.WEBP_LOSSY:Bitmap.CompressFormat.WEBP;
+        try(OutputStream stream=getContentResolver().openOutputStream(uri,"wt")){
+            if(stream==null||!image.compress(format,index==0?100:95,stream))throw new java.io.IOException();
+        }
+        String msg=formats[index]+" saved • "+image.getWidth()+" × "+image.getHeight();
+        runOnUiThread(()->{lock(false,msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
     }
     private int filter,strength=100;
     private void filters(){
@@ -155,52 +239,66 @@ public final class Lab extends Activity {
             try{
                 int w=source.getWidth(),h=source.getHeight();
                 Bitmap output=source;
-                if(filter!=0||ev!=0||sat!=1||grade!=0||detail!=0){
+                if(match>0||filter!=0||ev!=0||sat!=1||grade!=0||detail!=0){
                     int[] pixels=new int[w*h];
                     source.getPixels(pixels,0,w,0,0,w,h);
                     PreviewPixels.edit(pixels,w,ev,sat,grade,detail);
+                    if(match>0&&reference!=null){
+                        double[] from=LookSample.extract(source);
+                        if(from!=null)new ReferenceLook(from,reference).apply(pixels,match);
+                    }
                     Filters.apply(pixels,filter,strength);
                     output=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
                 }
                 Bitmap edited=portrait==0?output:Portrait.apply(output,mask,portrait);
                 runOnUiThread(()->{
-                    result=edited;preview.setImageBitmap(result);
-                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Edited • "+Filters.names[filter]+" • "+w+" × "+h);
+                    result=edited;preview.setImageBitmap(result);history.commit(recipe());historyMove=0;
+                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Edited • "+(match>0?"Match "+match+"% • ":"")+Filters.names[filter]+" • "+w+" × "+h);
                 });
             }catch(RuntimeException|OutOfMemoryError error){
-                runOnUiThread(()->{portrait=0;preview.setImageBitmap(result);lock(false,"Edit failed • previous preview retained");});
+                runOnUiThread(()->{rollback("Edit failed • previous preview retained");});
             }
         });
     }
     protected void onActivityResult(int req,int code,Intent data){
         super.onActivityResult(req,code,data);
-        if(code!=RESULT_OK||data==null)return;
+        if(code!=RESULT_OK||data==null){
+            if(req>=10){pendingExport=null;status.setText("Export cancelled");}
+            return;
+        }
+        if(req>=10&&pendingExport==null){status.setText("Export interrupted • reopen your photo");return;}
         if(req==3&&data.getStringExtra("original")!=null)data.setData(android.net.Uri.parse(data.getStringExtra("original")));
         if(data.getData()==null)return;
-        lock(true,req!=2?"Opening…":"Saving…");
+        lock(true,req>=10?"Saving…":"Opening…");
         worker.execute(()->{
             try{
-                if(req!=2){
+                if(req<10){
                     Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
                         d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                         d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
                         int w=info.getSize().getWidth(),h=info.getSize().getHeight();
-                        double scale=Math.min(1,1600.0/Math.max(w,h));
+                        double scale=Math.min(1,(req==4?320.0:1600.0)/Math.max(w,h));
                         d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                     });
-                    Bitmap flat=Bitmap.createBitmap(b.getWidth(),b.getHeight(),Bitmap.Config.ARGB_8888);
-                    Canvas canvas=new Canvas(flat);canvas.drawColor(Color.BLACK);canvas.drawBitmap(b,0,0,null);
-                    runOnUiThread(()->{mask=null;portrait=0;showEdit();source=result=flat;preview.setImageBitmap(flat);lock(false,"Edited preview • move a slider to compare");render();});
-                }else{
-                    try(OutputStream stream=getContentResolver().openOutputStream(data.getData())){
-                        if(!result.compress(Bitmap.CompressFormat.PNG,100,stream))throw new java.io.IOException();
+                    if(req==4){
+                        double[] candidate=LookSample.extract(b);
+                        runOnUiThread(()->{
+                            lock(false,candidate==null?"No visible colors in reference":"Reference ready");
+                            if(candidate!=null&&!isDestroyed()&&!isFinishing())matchAmount(candidate);
+                        });
+                        return;
                     }
+                    Bitmap flat=b.copy(Bitmap.Config.ARGB_8888,false);
+                    if(flat==null)throw new java.io.IOException();
                     runOnUiThread(()->{
-                        String msg="PNG saved • "+result.getWidth()+" × "+result.getHeight();
-                        lock(false,msg);
-                        Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
+                        mask=null;portrait=0;match=0;reference=req==3?data.getDoubleArrayExtra("look"):null;
+                        filter=0;strength=100;
+                        for(int i=0;i<sliders.length;i++)sliders[i].setProgress(defaults[i]);
+                        history.start(recipe());showEdit();source=result=flat;preview.setImageBitmap(flat);
+                        lock(false,"");render();
+                        if(reference!=null)Toast.makeText(this,"Tap Match colors to try the camera reference",Toast.LENGTH_LONG).show();
                     });
-                }
+                }else exportImage(req-10,data.getData());
             }catch(Exception|OutOfMemoryError e){runOnUiThread(()->lock(false,"Could not open or save this file"));}
         });
     }

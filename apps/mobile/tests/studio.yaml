@@ -1,0 +1,15 @@
+appId: studio.omnilens.engine
+---
+- launchApp
+- tapOn: Filters
+- tapOn: Noir
+- tapOn: Apply
+- assertVisible: ".*Edited.*Noir.*"
+- tapOn: Undo
+- assertVisible: ".*unchanged.*"
+- tapOn: Redo
+- assertVisible: ".*Edited.*Noir.*"
+- tapOn: Export
+- assertVisible: "PNG.*"
+- assertVisible: "JPEG.*"
+- assertVisible: "WebP.*"

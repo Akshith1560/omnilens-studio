@@ -139,7 +139,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             if(item==9){guide.toggleMeter();return;}
             if(item==8){guide.toggleVoice();return;}
             if(item==7){save(null);return;}
-            if(item==6){importGeneration++;guide.set(null);return;}
+            if(item==6){importGeneration++;look=null;guide.set(null);return;}
             if(item==1){
                 int[] af=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
                 Range<Integer>[] rates=caps.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
@@ -168,6 +168,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(req!=44||result!=RESULT_OK||data==null||data.getData()==null)return;
         loadGuide(data.getData(),null);
     }
+    private double[] look;
     private int importGeneration;
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
     private void loadGuide(Uri local,String link){
@@ -184,9 +185,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     double scale=Math.min(1,1024.0/Math.max(w,h));
                     d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                 });
+                double[] profile=LookSample.extract(image);
                 ui.post(()->{
                     if(isDestroyed()||isFinishing()||importGeneration!=request)return;
-                    guide.set(image);
+                    look=profile;guide.set(image);
                     if(active)overlayMenu();
                 });
             }catch(Exception|OutOfMemoryError error){
@@ -225,7 +227,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setView(link).setNegativeButton("Cancel",null)
                     .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
             }else if(index==6)guide.mirror();
-            else if(index==7){importGeneration++;guide.set(null);}
+            else if(index==7){importGeneration++;look=null;guide.set(null);}
             else if(index==8){
                 guide.toggleLock();
                 Toast.makeText(this,guide.locked()?"Reference position locked":"Pinch to resize • twist to rotate • drag to pan",Toast.LENGTH_SHORT).show();
@@ -484,6 +486,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         save(bytes);
     }
     private void save(byte[] bytes){
+        double[] selected=bytes==null?null:look;
         taking=saving=true;
         info.setText(bytes==null?"Checking pending photos…":"Saving original…");
         io.execute(()->{
@@ -491,7 +494,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 String location=CaptureQueue.save(new File(getNoBackupFilesDir(),"captures"),bytes,this::publish);
                 ui.post(()->{
                     if(location==null){saving=taking=false;info.setText("No pending photos");return;}
-                    setResult(RESULT_OK,new Intent().putExtra("original",location));finish();
+                    setResult(RESULT_OK,new Intent().putExtra("original",location).putExtra("look",selected));finish();
                 });
             }catch(Exception ex){
                 ui.post(()->{saving=taking=false;info.setText("Save failed • check storage and Pro → Recover");});

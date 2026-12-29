@@ -55,3 +55,13 @@ Camera → Pro → White balance lists presets reported by the current camera. F
 ### Android 0.20 exposure compensation
 
 With automatic exposure active, the EV slider follows the supported Camera2 step and range up to ±4 EV. On cameras with asymmetric limits, zero may be off center. Tap 0 EV to reset. Pro → Automatic also resets compensation. Manual exposure and cameras without compensation support disable the slider.
+
+### Android 0.21 editing and export
+
+After capturing with a Gallery or public Pinterest reference, tap **Match colors** in Studio. Start at 60%, adjust strength, then Apply. Choose Off to remove the look or Replace for another photo. Without a camera reference, Match colors opens the image picker. A reference contributes six CIELAB statistics from the whole image, independent of its overlay position. Studio generates a 17 × 17 × 17 color lookup table on device. It matches overall color and contrast after capture. Local lighting, composition and subject differences can affect the result.
+
+Undo and Redo retain up to 50 edits in memory, including filters, color profiles, sliders, portrait modes and reset. Opening a new photo starts a fresh history. **Export** replaces Save PNG. It writes the edited preview up to 1600 pixels on the long edge, even during original comparison. PNG supports lossless transparency, WebP uses quality 95 and JPEG uses quality 95 with white behind transparent areas. Save changes before leaving Studio. A process restart can discard an editing session.
+
+### iOS guide controls
+
+Choose Guide, then Mirror or Split. Drag the divider or use accessibility increments. The button labeled Full cycles through five framing ratios. The preview remains at 1×. The grid and shaded margins are visual guides and leave the camera file uncropped.
