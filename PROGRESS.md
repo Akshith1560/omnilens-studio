@@ -59,3 +59,7 @@ Expo iOS typecheck passed. Jest 3 passed, 0 failed. Metro exported 601 modules t
 ## Phase 7 in progress — Android 0.4
 
 Opt-in, one-shot capture uses at least 95% edge intersection over union for 600 ms, at least 64 union pixels and sample gaps no longer than 350 ms. Settings changes, reference changes and pause cancel arming. JVM threshold, timing, sparse-edge, gap, reset and cancellation tests passed along with 4,005 zoom checks. ARM64 debug APK compiled with five warnings. V3 signature, same certificate as 0.3, ZIP integrity, 16 KB archive and both ELF alignment checks passed. Live camera behavior, Maestro and native iOS builds remain unverified. No OTA packs were refreshed or published.
+
+## Phase 7 in progress — Android 0.5
+
+Added a private JPEG queue with file sync, atomic rename and explicit retry. JVM verification halted a writer after staging and recovered the exact bytes in a new process. Partial-file cleanup, simulated disk failure, retry, normal save and empty queue passed. The 4,005 zoom checks and auto-shutter tests passed. ARM64 debug build passed with five warnings, APK v3 signature, ZIP integrity and 16 KB alignment checks passed. Android lifecycle and MediaStore behavior remain unverified on-device. Xcode and Maestro checks remain open. No OTA refresh or publication.

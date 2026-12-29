@@ -27,9 +27,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==7){save(null);return;}
             if(item==6){guide.set(null);return;}
             if(item==1){
                 int[] af=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
@@ -251,30 +252,53 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             if(image==null)return;
             ByteBuffer buf=image.getPlanes()[0].getBuffer();bytes=new byte[buf.remaining()];buf.get(bytes);
         }
-        saving=true;info.setText("Saving original…");
+        save(bytes);
+    }
+    private void save(byte[] bytes){
+        taking=saving=true;
+        info.setText(bytes==null?"Checking pending photos…":"Saving original…");
         io.execute(()->{
-            Uri uri=null;
             try{
-                String name="OmniLens_"+System.currentTimeMillis()+".jpg";
-                ContentResolver resolver=getContentResolver();
-                if(Build.VERSION.SDK_INT>=29){
-                    ContentValues cv=new ContentValues();cv.put(MediaStore.Images.Media.DISPLAY_NAME,name);
-                    cv.put("mime_type","image/jpeg");cv.put("relative_path","Pictures/OmniLens");cv.put("is_pending",1);
-                    uri=resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,cv);
-                    if(uri==null)throw new IOException();
-                    try(OutputStream out=resolver.openOutputStream(uri)){out.write(bytes);}
-                    cv.clear();cv.put("is_pending",0);if(resolver.update(uri,cv,null,null)!=1)throw new IOException();
-                }else{
-                    File file=new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES),name);
-                    try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);}
-                    uri=Uri.fromFile(file);
-                }
-                String location=uri.toString();
-                ui.post(()->{setResult(RESULT_OK,new Intent().putExtra("original",location));finish();});
+                String location=CaptureQueue.save(new File(getNoBackupFilesDir(),"captures"),bytes,this::publish);
+                ui.post(()->{
+                    if(location==null){saving=taking=false;info.setText("No pending photos");return;}
+                    setResult(RESULT_OK,new Intent().putExtra("original",location));finish();
+                });
             }catch(Exception ex){
-                if(uri!=null&&"content".equals(uri.getScheme()))try{getContentResolver().delete(uri,null,null);}catch(Exception ignored){}
-                ui.post(()->{saving=false;taking=false;info.setText("Save failed • check storage");});
+                ui.post(()->{saving=taking=false;info.setText("Save failed • check storage and Pro → Recover");});
             }
         });
+    }
+    private String publish(File source)throws IOException{
+        if(Build.VERSION.SDK_INT<29){
+            File dir=getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+            if(dir==null)throw new IOException("Pictures unavailable");
+            File file=new File(dir,source.getName());
+            File temp=new File(dir,source.getName()+".part");
+            try(FileOutputStream out=new FileOutputStream(temp)){
+                java.nio.file.Files.copy(source.toPath(),out);
+                out.getFD().sync();
+            }
+            java.nio.file.Files.move(temp.toPath(),file.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            return Uri.fromFile(file).toString();
+        }
+        ContentResolver resolver=getContentResolver();
+        ContentValues cv=new ContentValues();
+        cv.put(MediaStore.Images.Media.DISPLAY_NAME,source.getName());
+        cv.put("mime_type","image/jpeg");cv.put("relative_path","Pictures/OmniLens");cv.put("is_pending",1);
+        Uri uri=resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,cv);
+        if(uri==null)throw new IOException("MediaStore unavailable");
+        try{
+            try(OutputStream out=resolver.openOutputStream(uri)){
+                if(out==null)throw new IOException("Cannot open photo");
+                java.nio.file.Files.copy(source.toPath(),out);
+            }
+            cv.clear();cv.put("is_pending",0);
+            if(resolver.update(uri,cv,null,null)!=1)throw new IOException("Publish failed");
+            return uri.toString();
+        }catch(IOException|RuntimeException ex){
+            try{resolver.delete(uri,null,null);}catch(Exception ignored){}
+            throw ex;
+        }
     }
 }

@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 apk="${1:-../../../target/OmniLens-Studio.apk}"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java
+java -jar "$ECJ" -1.8 -proc:none -d "$tmp" ../android/Zoom.java ZoomTest.java ../android/AutoShutter.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java
 java -ea -cp "$tmp" studio.omnilens.engine.ZoomTest
 java -ea -cp "$tmp" studio.omnilens.engine.AutoShutterTest
 "$TOOLS/apksigner" verify --verbose "$apk"
@@ -16,3 +16,8 @@ for lib in "$tmp"/lib/*/*.so; do
   echo "Aligned: ${lib##*/}"
 done
 sha256sum "$apk"
+queue=(java -ea -cp "$tmp" studio.omnilens.engine.CaptureQueueTest "$tmp/pending")
+exitcode=0
+"${queue[@]}" interrupt || exitcode=$?
+test "$exitcode" -eq 42
+"${queue[@]}"
