@@ -2,7 +2,7 @@
 
 The Cloud checkout at /workspace/omnilens-studio incorporates GitHub main through 331ffb8. The Phase 7 checkpoint is local. Preserve concurrent edits and check git status and remote history before merging. Do not publish incomplete mobile work. Read SPEC.md and PROGRESS.md. Phases 1–6 passed their recorded gates, including the amended software GPU gate. Hardware 4K timing remains unverified.
 
-The latest test build is /workspace/OmniLens-Studio-0.6.apk, ARM64 versionCode 6, SHA-256 7470373c8d022ad67afc92e52f08d3b4bfeb3028872d8513ac54189ac6ce2a38. The previous test certificate was reused. No private key is in the archive.
+The latest test build is /workspace/OmniLens-Studio-0.7.apk, ARM64 versionCode 7, SHA-256 baea353799b1fde4c8c3f5ee608ef30c1afcd1aaccb0c8e7cc7438bc4b678f79. The previous test certificate was reused. No private key is in the archive.
 
 Use apps/mobile/README.md for build and test commands. Run native Xcode and Android Maestro checks before advancing. The draft mobile verification workflow has not run. Verify 1× default and 2× maximum on Redmi Note 14 5G against stock-camera detail. Confirm original JPEG preservation separately from 1600-pixel PNG previews. Check portrait inference on device after the LiteRT upgrade.
 
@@ -13,3 +13,5 @@ On the Redmi, select Camera → Pro → Choose reference, return to the viewfind
 Android 0.5 adds Camera → Pro → Recover pending JPEG. Each tap retries one complete staged photo. Test MediaStore interruption on a physical device. A stop before the private file is committed can still lose a capture. Clearing app data removes pending photos.
 
 Android 0.6 checks MediaStore before retrying. On Android 10+ test interruption after row insertion and after publication before private cleanup. Confirm the retry reuses the same URI and leaves one visible JPEG. A changed file must remain untouched with the staged copy retained. Also test provider-specific name or folder changes, which can prevent matching. The JVM stream tests do not cover Android provider behavior.
+
+For Android 0.7 photograph upright text in portrait, both landscape orientations and upside down. Check the original in Redmi Gallery and the editor, then repeat after pause and resume. Camera2 may rotate pixels or write EXIF. The viewfinder UI remains portrait locked. With no valid orientation reading since resume, capture assumes upright portrait.

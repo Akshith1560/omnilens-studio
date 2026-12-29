@@ -67,3 +67,7 @@ Added a private JPEG queue with file sync, atomic rename and explicit retry. JVM
 ## Phase 7 in progress — Android 0.6
 
 Android 10+ retries now look up the app-owned primary Pictures/OmniLens JPEG, reuse pending entries and compare published files byte-for-byte before clearing staged data. ARM64 debug build succeeded with six warnings. The signature matches 0.5. ZIP integrity, 16 KB alignment, 4,005 zoom checks, auto-shutter and process-halt recovery tests passed. JVM comparisons passed for unavailable, truncated, extended, altered and fragmented input. Live MediaStore, Maestro and native iOS verification remain pending. No publication or OTA refresh.
+
+## Phase 7 in progress — Android 0.7
+
+Rear JPEG requests now account for device angle and sensor mounting, with a 5° margin to prevent flipping near diagonals. ARM64 debug build passed with six warnings. JVM tests passed for 1,440 angle pairs, wraparound, diagonal transitions, unknown readings and resume reset. All 4,005 zoom checks, auto-shutter, recovery and reconciliation tests passed. APK v3 signature matches the 0.6 certificate. Archive and native alignment checks passed. Actual device rotation, MediaStore, Maestro and Xcode checks remain pending. No OTA publication.

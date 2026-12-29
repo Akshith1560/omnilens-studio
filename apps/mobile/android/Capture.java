@@ -19,6 +19,8 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class Capture extends Activity implements SurfaceHolder.Callback {
+    private final JpegRotation rotation=new JpegRotation();
+    private OrientationEventListener orientation;
     private CameraDevice device;
     private Guide guide;
     private boolean macro,saving;
@@ -90,6 +92,11 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     }
     public void onCreate(Bundle state){
         super.onCreate(state);
+        orientation=new OrientationEventListener(this){
+            @Override public void onOrientationChanged(int degrees){
+                if(active)rotation.update(degrees);
+            }
+        };
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.BLACK);
         root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(12,i.getSystemWindowInsetTop(),12,i.getSystemWindowInsetBottom());return i;});
@@ -136,8 +143,12 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     public void onRequestPermissionsResult(int code,String[] names,int[] grants){
         if(allowed())open();else fail("Camera permission required for capture");
     }
-    protected void onResume(){super.onResume();active=true;guide.start();open();}
-    protected void onPause(){active=false;guide.stop();close();if(!saving)taking=false;super.onPause();}
+    protected void onResume(){super.onResume();
+        rotation.reset();
+        active=true;
+        if(orientation.canDetectOrientation())orientation.enable();
+        guide.start();open();}
+    protected void onPause(){active=false;orientation.disable();guide.stop();close();if(!saving)taking=false;super.onPause();}
     protected void onDestroy(){io.shutdown();super.onDestroy();}
     public void surfaceCreated(SurfaceHolder h){open();}
     public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){open();}
@@ -220,7 +231,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(locked&&sensorISO==0)b.set(CaptureRequest.CONTROL_AE_LOCK,true);
         if(torch)b.set(CaptureRequest.FLASH_MODE,CaptureRequest.FLASH_MODE_TORCH);
         if(still){
-            b.set(CaptureRequest.JPEG_ORIENTATION,caps.get(CameraCharacteristics.SENSOR_ORIENTATION));
+            b.set(CaptureRequest.JPEG_ORIENTATION,rotation.rear(caps.get(CameraCharacteristics.SENSOR_ORIENTATION)));
             b.set(CaptureRequest.JPEG_QUALITY,(byte)100);
         }
         return b.build();
