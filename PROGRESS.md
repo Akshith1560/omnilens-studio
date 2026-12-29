@@ -135,3 +135,7 @@ Added memory-checked source-size PNG rendering up to 16 MP for non-portrait edit
 ## Phase 7 ongoing — Android 0.23 local test
 
 Added source-size JPEG and WebP for eligible non-portrait edits. ARM64 debug build passed with ten deprecation warnings. JVM tests passed 65,536 JPEG white matte combinations, strip boundary isolation and additional WebP memory checks. Strip output matched full rendering before compression for 4096×65, 1024×512, 1×256 and 3840×2160. All verify-android.sh regression tests, V3 signature, ZIP and 16 KB alignment passed. Signer matches 0.22. Device encoders, peak memory, previous crashes, live Pinterest, Maestro and Xcode remain unverified. No public release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.24 local test
+
+Added source-size portrait cutout, blur and color pop using the preview mask and bounded strips. ARM64 debug build passed with ten deprecation warnings. JVM synthetic portrait tests passed 3,151,872 output pixel comparisons across three modes and two backing options, including partial alpha and strip boundaries. All verify-android.sh checks passed. V3 signer matches 0.23. ZIP integrity and 16 KB alignment passed. Device segmentation, encode and reopen, peak memory, prior crashes, live Pinterest, Maestro and Xcode still pending. No publication or OTA refresh.

@@ -73,3 +73,7 @@ For a photo larger than the preview, choose Export → PNG • source size. The 
 ### Android 0.23 source-size JPEG and WebP
 
 Export now offers source-size JPEG and WebP alongside PNG for eligible photos larger than the preview. The 16 MP and 16,384 pixel side limits remain. JPEG composites transparency onto white. WebP keeps alpha and requires more available heap. Both use quality 95 and lossy color compression. Use PNG for lossless output. Portrait effects still require preview export.
+
+### Android 0.24 source-size portrait effects
+
+Once AI Portrait succeeds, Export offers source-size PNG, JPEG and WebP for eligible images up to 16 MP. Cutout uses transparency in PNG and WebP and a white background in JPEG. Blur and Color pop retain foreground detail from the reopened photo. All three reuse the preview mask, so fine hair and boundary precision remain limited by the 256 × 256 segmentation model. Memory checks still apply.

@@ -192,7 +192,14 @@ public final class Lab extends Activity {
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
             .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),10+format);
     }
+    private static PortraitStrip.Map mapOf(Bitmap bitmap){
+        int w=bitmap.getWidth(),h=bitmap.getHeight();
+        int[] pixels=new int[w*h];
+        bitmap.getPixels(pixels,0,w,0,0,w,h);
+        return new PortraitStrip.Map(pixels,w,h);
+    }
     private void largeExport(int format){
+        Bitmap person=mask;
         EditHistory.State edits=recipe();
         android.net.Uri input=originalUri;
         int w=originalWidth,h=originalHeight;
@@ -214,13 +221,24 @@ public final class Lab extends Activity {
                 });
                 double[] from=edits.match>0?LookSample.extract(source):null;
                 ReferenceLook look=from!=null&&edits.reference!=null?new ReferenceLook(from,edits.reference):null;
-                StripRenderer.render(new StripRenderer.Rows(){
+                StripRenderer.Rows rows=new StripRenderer.Rows(){
                     public void read(int[] a,int y,int count){full.getPixels(a,0,w,0,y,w,count);}
                     public void write(int[] a,int start,int y,int count){
-                        if(format==1)StripRenderer.whiteMatte(a,start,w*count);
+                        if(format==1&&edits.portrait==0)StripRenderer.whiteMatte(a,start,w*count);
                         full.setPixels(a,start,w,0,y,w,count);
                     }
-                },w,h,edits,look);
+                };
+                StripRenderer.render(rows,w,h,edits,look);
+                if(edits.portrait!=0){
+                    if(person==null)throw new IllegalStateException("Missing portrait mask");
+                    PortraitStrip.Map blur=null;
+                    if(edits.portrait==2){
+                        blur=mapOf(Bitmap.createScaledBitmap(full,Math.max(1,source.getWidth()/32),
+                            Math.max(1,source.getHeight()/32),true));
+                    }
+                    full.setHasAlpha(true);
+                    PortraitStrip.apply(rows,w,h,edits.portrait,mapOf(person),blur,format==1);
+                }
                 if(format==1)full.setHasAlpha(false);
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed())return;
@@ -235,7 +253,7 @@ public final class Lab extends Activity {
     private void exportMenu(){
         String size=result.getWidth()+" × "+result.getHeight();
         boolean larger=originalUri!=null&&(originalWidth>result.getWidth()||originalHeight>result.getHeight());
-        boolean full=larger&&portrait==0&&StripRenderer.fits(originalWidth,originalHeight,Long.MAX_VALUE);
+        boolean full=larger&&(portrait==0||mask!=null)&&StripRenderer.fits(originalWidth,originalHeight,Long.MAX_VALUE);
         String[] options={"PNG • "+size,"JPEG • "+size+" • white background","WebP • "+size};
         if(full){
             String original=originalWidth+" × "+originalHeight;
@@ -245,7 +263,7 @@ public final class Lab extends Activity {
                 "WebP • source size "+original};
         }
         String title="Export edits";
-        if(larger&&!full)title=portrait!=0?"Preview only • portrait effect active":"Preview only • source exceeds size limit";
+        if(larger&&!full)title=portrait!=0&&mask==null?"Preview only • no mask":"Preview only • source exceeds size limit";
         new android.app.AlertDialog.Builder(this).setTitle(title)
             .setItems(options,(d,i)->{if(i>=3)largeExport(i-3);else chooseOutput(i,result);}).show();
     }
