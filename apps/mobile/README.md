@@ -43,3 +43,7 @@ In Camera → Pro choose Show preview RGB meter. Orange stripes flag pixels with
 ### Android 0.17 manual focus and peaking
 
 Choose Camera → Pro → Manual focus on supported cameras. The upper slider runs from far (0%) to the closest reported lens setting (100%). Pro → Restore autofocus returns to automatic lens control. Manual focus exits macro mode. Pro → Focus peaking highlights strong edges in red, cyan or yellow with or without the RGB meter. Exposure warnings take priority. The 96 × 128 preview sample updates up to five times per second and cannot confirm fine detail or lens accuracy.
+
+### Android 0.18 manual exposure
+
+In Camera → Pro → ISO and shutter speed, choose both values and tap Apply. The available settings depend on Camera2 sensor limits. Manual exposure exits macro mode and disables AE lock and exposure compensation. Select Auto exposure in the same dialog to restore those controls. Preview exposure is limited to 1/15 s. Longer still exposures can look brighter than the preview and its histogram suggests. Keep the phone steady until capture completes.

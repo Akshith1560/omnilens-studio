@@ -46,12 +46,52 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         macro=false;lensLimit=limit;focusMode(true);repeat();
         Toast.makeText(this,"Focus slider • left for far, right for near",Toast.LENGTH_LONG).show();
     }
+    private SeekBar exposure;
+    private Button aeLock;
+    private Spinner selector(LinearLayout box,String title,List<String> labels,int current){
+        Spinner picker=new Spinner(this);
+        picker.setContentDescription(title);
+        picker.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,labels));
+        picker.setSelection(Math.max(0,current));
+        box.addView(picker,-1,-2);
+        return picker;
+    }
+    private void manualExposure(){
+        int[] capabilities=caps.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES);
+        boolean supported=false;
+        if(capabilities!=null)for(int c:capabilities)
+            if(c==CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR)supported=true;
+        Range<Integer> iso=caps.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE);
+        Range<Long> time=caps.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE);
+        Long frame=caps.get(CameraCharacteristics.SENSOR_INFO_MAX_FRAME_DURATION);
+        if(!supported||iso==null||time==null||frame==null){
+            info.setText("Manual exposure unavailable");return;
+        }
+        ExposureSteps steps=new ExposureSteps(iso.getLower(),iso.getUpper(),time.getLower(),time.getUpper(),frame);
+        if(steps.times.isEmpty()){info.setText("No supported shutter speeds");return;}
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
+        ArrayList<String> sensitivities=new ArrayList<>(),speeds=new ArrayList<>();
+        for(int i:steps.iso)sensitivities.add("ISO "+i);
+        for(long t:steps.times)speeds.add(ExposureSteps.label(t));
+        Spinner sensitivity=selector(box,"ISO",sensitivities,steps.iso.indexOf(sensorISO==0?100:sensorISO));
+        Spinner speed=selector(box,"Shutter speed",speeds,steps.times.indexOf(sensorISO==0?8000000L:shutter));
+        new android.app.AlertDialog.Builder(this).setTitle("Manual exposure")
+            .setMessage("Preview stops at 1/15 s. Longer exposures apply to the saved photo. Keep the camera still.")
+            .setView(box).setNegativeButton("Cancel",null)
+            .setNeutralButton("Auto exposure",(d,i)->{sensorISO=0;shutter=0;locked=false;repeat();})
+            .setPositiveButton("Apply",(d,i)->{
+                sensorISO=steps.iso.get(sensitivity.getSelectedItemPosition());
+                shutter=steps.times.get(speed.getSelectedItemPosition());
+                macro=false;locked=false;repeat();
+            }).show();
+    }
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking","ISO and shutter speed"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==12){manualExposure();return;}
             if(item==10){toggleFocus();return;}
             if(item==11){
                 new android.app.AlertDialog.Builder(this).setTitle("Focus peaking • preview edges")
@@ -215,7 +255,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         LinearLayout tools=row(root);
         control(tools,"Grid",v->{grid=!grid;lines.invalidate();});
         control(tools,"Light",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.FLASH_INFO_AVAILABLE))){torch=!torch;repeat();}else info.setText("Light unavailable");});
-        control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
+        aeLock=control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
         guide.bind(control(tools,"Auto shot",null),this::shoot);
         LinearLayout zooms=row(root);
         control(zooms,"Overlay",v->overlayMenu());
@@ -230,7 +270,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 if(user&&manualFocus)repeat();
             }
         });
-        SeekBar exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
+        exposure=new SeekBar(this);exposure.setContentDescription("Exposure compensation");
         exposure.setMax(100);exposure.setProgress(50);root.addView(exposure,-1,-2);
         exposure.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar s){}
@@ -338,7 +378,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(sensorISO!=0){
             b.set(CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_OFF);
             b.set(CaptureRequest.SENSOR_SENSITIVITY,sensorISO);
-            b.set(CaptureRequest.SENSOR_EXPOSURE_TIME,shutter);
+            b.set(CaptureRequest.SENSOR_EXPOSURE_TIME,ExposureSteps.duration(shutter,still));
         }
         if(locked&&sensorISO==0)b.set(CaptureRequest.CONTROL_AE_LOCK,true);
         if(torch)b.set(CaptureRequest.FLASH_MODE,CaptureRequest.FLASH_MODE_TORCH);
@@ -353,10 +393,19 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(session==null||taking)return;
         try{
             session.setRepeatingRequest(request(false),null,ui);
+            aeLock.setEnabled(sensorISO==0);exposure.setEnabled(sensorISO==0);
+            if(sensorISO!=0){
+                info.setText((manualFocus?"MF "+focus.getProgress()+"%  ":"")+"ISO "+sensorISO+"  "+ExposureSteps.label(shutter)
+                    +String.format("  %.2f×",zoom)+(shutter>ExposureSteps.PREVIEW_LIMIT?"  Preview 1/15 s":""));
+                return;
+            }
             Rational step=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
             info.setText((manualFocus?"MF "+focus.getProgress()+"%  ":"")+(macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
         }catch(Exception e){
-            if(manualFocus){
+            if(sensorISO!=0){
+                sensorISO=0;shutter=0;repeat();
+                Toast.makeText(this,"Exposure rejected • automatic exposure restored",Toast.LENGTH_SHORT).show();
+            }else if(manualFocus){
                 focusMode(false);repeat();
                 Toast.makeText(this,"Manual focus rejected • autofocus restored",Toast.LENGTH_SHORT).show();
             }else fail("Preview settings unavailable");
