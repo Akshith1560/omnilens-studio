@@ -95,3 +95,7 @@ Point the rear camera, then select Camera → Pro → Pin camera angle. Turn tow
 ### Android 0.28 pinned Auto shot
 
 Load a reference, optionally pin the desired camera angle under Pro, then tap Auto shot. With a pin, the 600 ms hold requires both a 95% edge match and direction and roll within 2°. Missing or stale angle data resets the hold. Without a pin only the edge match is required. Auto shot requests a brief Android focus sound and haptic when triggered. These cues do not confirm a successful save. Manual capture stays available.
+
+### Android 0.29 capture interruptions
+
+When the camera closes, Studio checks once for an already queued JPEG before releasing the reader. If no photo has arrived, a capture interrupted by backgrounding can still be lost. Wait for saving to finish. A missing camera response triggers a preview restart after 15 seconds plus the requested manual exposure duration. No automatic retake occurs. Pro → Recover pending JPEG remains available for staged files.

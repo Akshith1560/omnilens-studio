@@ -339,19 +339,35 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         rotation.reset();
         active=true;
         if(orientation.canDetectOrientation())orientation.enable();
-        guide.start();open();}
+        guide.start();open();
+        if(interrupted){
+            interrupted=false;
+            Toast.makeText(this,"Capture interrupted before the photo arrived • please retry",Toast.LENGTH_LONG).show();
+        }
+    }
     protected void onPause(){active=false;orientation.disable();guide.stop();close();if(!saving)taking=false;super.onPause();}
     protected void onDestroy(){importGeneration++;guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}
     public void surfaceCreated(SurfaceHolder h){open();}
     public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){open();}
     public void surfaceDestroyed(SurfaceHolder h){close();}
+    private final CaptureWait awaiting=new CaptureWait();
+    private Runnable deadline;
+    private boolean interrupted;
+    private void clearDeadline(){
+        if(deadline!=null)ui.removeCallbacks(deadline);
+        deadline=null;
+    }
     private void close(){
+        clearDeadline();
+        // An image can be queued before the main thread receives its callback.
+        if(reader!=null&&awaiting.waiting())receive(reader);
+        if(awaiting.finish()){taking=false;interrupted=true;}
         generation++;opening=false;
         if(session!=null)session.close();session=null;
         if(device!=null)device.close();device=null;
         if(reader!=null)reader.close();reader=null;
     }
-    private void fail(String message){close();Toast.makeText(this,message,Toast.LENGTH_LONG).show();finish();}
+    private void fail(String message){close();if(saving)return;Toast.makeText(this,message,Toast.LENGTH_LONG).show();finish();}
     private void fit(){
         if(preview==null||stage.getWidth()==0||stage.getHeight()==0)return;
         float scale=Math.min(stage.getWidth()/(float)preview.getHeight(),stage.getHeight()/(float)preview.getWidth());
@@ -360,7 +376,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             Math.round(preview.getHeight()*scale),Math.round(preview.getWidth()*scale),Gravity.CENTER));
     }
     private void open(){
-        if(!active||opening||device!=null||!allowed()||!finder.getHolder().getSurface().isValid())return;
+        if(saving||!active||opening||device!=null||!allowed()||!finder.getHolder().getSurface().isValid())return;
         opening=true;int token=++generation;
         try{
             CameraManager manager=getSystemService(CameraManager.class);
@@ -473,17 +489,40 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             info.setText("Phone is hot • let it cool before shooting");return;
         }
         guide.silence();taking=true;info.setText("Capturing…");
-        int token=generation;
+        long token=awaiting.begin();
+        deadline=()->retryCamera(token,"Photo timed out • please retry");
+        ui.postDelayed(deadline,CaptureWait.timeoutMs(sensorISO==0?0:shutter));
         try{session.capture(request(true),new CameraCaptureSession.CaptureCallback(){
-            public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){if(token==generation){taking=false;info.setText("Capture failed • retry");}}
-        },ui);}catch(Exception e){taking=false;info.setText("Capture failed • retry");}
+            public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){
+                retryCamera(token,"Capture failed • please retry");
+            }
+            public void onCaptureSequenceAborted(CameraCaptureSession s,int id){
+                retryCamera(token,"Capture cancelled • please retry");
+            }
+        },ui);}catch(Exception e){retryCamera(token,"Capture failed • please retry");}
+    }
+    private void retryCamera(long token,String message){
+        if(!awaiting.owns(token))return;
+        close();
+        if(saving)return;
+        interrupted=false;
+        Toast.makeText(this,message,Toast.LENGTH_LONG).show();
+        open();
     }
     private void receive(ImageReader reader){
+        if(!awaiting.waiting())return;
         final byte[] bytes;
         try(Image image=reader.acquireNextImage()){
             if(image==null)return;
-            ByteBuffer buf=image.getPlanes()[0].getBuffer();bytes=new byte[buf.remaining()];buf.get(bytes);
+            ByteBuffer buf=image.getPlanes()[0].getBuffer();
+            if(!buf.hasRemaining())return;
+            bytes=new byte[buf.remaining()];buf.get(bytes);
+        }catch(RuntimeException|OutOfMemoryError error){
+            android.util.Log.w("OmniLens","JPEG unavailable",error);
+            return;
         }
+        if(!awaiting.finish())return;
+        clearDeadline();
         save(bytes);
     }
     private void save(byte[] bytes){
@@ -494,11 +533,11 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             try{
                 String location=CaptureQueue.save(new File(getNoBackupFilesDir(),"captures"),bytes,this::publish);
                 ui.post(()->{
-                    if(location==null){saving=taking=false;info.setText("No pending photos");return;}
+                    if(location==null){saving=taking=false;open();info.setText("No pending photos");return;}
                     setResult(RESULT_OK,new Intent().putExtra("original",location).putExtra("look",selected));finish();
                 });
             }catch(Exception ex){
-                ui.post(()->{saving=taking=false;info.setText("Save failed • check storage and Pro → Recover");});
+                ui.post(()->{saving=taking=false;open();info.setText("Save failed • check storage and Pro → Recover");});
             }
         });
     }

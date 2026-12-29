@@ -155,3 +155,7 @@ Added a session-local orientation target using the rear camera axis and rotation
 ## Phase 7 ongoing — Android 0.28 local test
 
 Pinned Auto shot now checks fresh angle alignment throughout the framing hold. Added a system focus cue and floored the score display so 94.9% cannot display as 95%. ARM64 debug build passed with ten deprecation warnings. JVM tests passed missing, stale, future and off-angle cases, repeat hold, single capture and score boundaries. Existing shutter, thermal pacing, 361 angle headings and all other verify-android.sh regressions passed. V3 signer matches 0.27. ZIP and 16 KB alignment passed. Physical sensor timing, sound, previous crashes, live imports, Maestro and Xcode remain unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.29 local test
+
+Added a final JPEG queue check on camera close, per-request ownership and a timeout that restarts the camera if no image arrives. ARM64 debug build passed with ten deprecation warnings. JVM checks passed 1,000 request cycles, stale callback rejection, duplicate completion, 15–45 s deadlines, capture recovery and reconciliation. All verify-android.sh regressions passed. V3 signer matches 0.28. ZIP and 16 KB alignment passed. Device interruption timing, earlier crashes, live Pinterest, Maestro and Xcode remain unverified. No release or OTA refresh.
