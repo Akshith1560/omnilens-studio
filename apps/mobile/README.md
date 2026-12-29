@@ -35,3 +35,7 @@ Twist two fingers on a photo, outline or AI person guide to rotate around the re
 ### Android 0.15 frame guides
 
 Open Camera → Overlay → Ratio with or without a reference. Choose 9:16, 4:5, 3:4, 1:1 or 16:9. The dimmed margins fall outside the scoring area. Grid toggles the thirds lines independently. Changing ratios disarms auto shot. Choose Full preview to remove the margins. Guides apply to the current camera session and preserve the uncropped JPEG.
+
+### Android 0.16 preview exposure meter
+
+In Camera → Pro choose Show preview RGB meter. Orange stripes flag pixels with any channel at 250 or higher. Cyan dots flag pixels with all channels at 5 or lower. High and Low show percentages inside the frame guide. The 64-bin RGB histogram uses square-root scaling. Estimates use the 96 × 128 camera preview sample at up to five updates per second. Camera processing can change these values relative to RAW. The overlay is excluded from the JPEG.

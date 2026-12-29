@@ -29,9 +29,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==9){guide.toggleMeter();return;}
             if(item==8){guide.toggleVoice();return;}
             if(item==7){save(null);return;}
             if(item==6){importGeneration++;guide.set(null);return;}

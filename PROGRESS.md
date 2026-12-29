@@ -103,3 +103,7 @@ Added two-finger reference rotation with quarter-turn snapping and automatic cro
 ## Phase 7 ongoing — Android 0.15 local test
 
 Five aspect guides plus Full preview. Grid, coaching and auto shot use the selected region. ARM64 debug build passed with nine deprecation warnings. JVM suite passed 24 frame layouts, mask symmetry, square boundaries, 5,760 rotation checks, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin metadata, smart outline, framing, auto shot, recovery and reconciliation. V3 signer matches 0.14. ZIP integrity and 16 KB alignment passed. Extended Maestro flow remains unrun. Live device, previous crashes, Pinterest and Xcode checks pending. No public release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.16 local test
+
+Added opt-in preview RGB histogram, highlight stripes and shadow dots. ARM64 debug build passed with nine deprecation warnings. JVM tests passed 256 gray levels, channel bins, clipping thresholds, mask exclusion, reset, 24 layouts, 5,760 rotation checks, 5,000 transforms, 4,005 zoom cases, 1,440 JPEG rotation pairs, 1600 square preview, split, eight filters, Pin parsing, outline, coaching, auto shot, recovery and reconciliation. V3 signer matches 0.15. ZIP integrity and 16 KB alignment passed. RAW calibration, device and prior crash checks, live Pinterest, Maestro and Xcode pending. No release or OTA.

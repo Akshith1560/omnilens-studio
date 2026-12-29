@@ -72,10 +72,18 @@ final class Guide implements SensorEventListener {
     private String score="";
     private int[] target;
     private final Bitmap sample=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
+    boolean meterEnabled;
+    private final MeterView meter;
+    void toggleMeter(){
+        meterEnabled=!meterEnabled;
+        meter.clear();
+        if(meterEnabled)Toast.makeText(view.getContext(),"Preview estimates • orange stripes for highlights, cyan dots for shadows",Toast.LENGTH_LONG).show();
+    }
     Guide(Activity activity,FrameLayout stage,SurfaceView view){
         this.view=view;
         sensors=activity.getSystemService(SensorManager.class);
         overlay=new ReferenceView(activity,this::frameChanged);stage.addView(overlay);
+        meter=new MeterView(activity);stage.addView(meter);
         hud=new TextView(activity);hud.setTextColor(Color.WHITE);hud.setBackgroundColor(0xbb101216);
         hud.setPadding(18,12,18,12);hud.setTextSize(13);
         stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
@@ -83,11 +91,13 @@ final class Guide implements SensorEventListener {
     FrameWindow window=new FrameWindow(0,3,4);
     private int frameWidth=3,frameHeight=4;
     void selectRatio(int preset){
+        meter.clear();
         window=new FrameWindow(preset,frameWidth,frameHeight);
         frameChanged();
     }
     void fit(int w,int h){
         if(w<1||h<1)return;
+        meter.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
         overlay.setLayoutParams(new FrameLayout.LayoutParams(w,h,Gravity.CENTER));
         if(w!=frameWidth||h!=frameHeight){
             frameWidth=w;frameHeight=h;
@@ -100,7 +110,7 @@ final class Guide implements SensorEventListener {
         if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
         main.removeCallbacks(check);main.post(check);
     }
-    void stop(){silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
+    void stop(){meter.clear();silence();cancel();active=false;sensors.unregisterListener(this);main.removeCallbacks(check);}
     public void onAccuracyChanged(Sensor sensor,int accuracy){}
     public void onSensorChanged(SensorEvent e){
         long now=SystemClock.elapsedRealtime();if(now-last<100)return;last=now;
@@ -201,12 +211,14 @@ final class Guide implements SensorEventListener {
     private final Runnable check=new Runnable(){
         public void run(){
             if(!active)return;
-            if(target!=null&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
+            if((meterEnabled||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
                 final int token=epoch;waiting=true;
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;
-                    if(token!=epoch||target==null||!active)return;
-                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){trigger.reset();coach.reset();return;}
+                    if(token!=epoch||!active)return;
+                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){meter.clear();trigger.reset();coach.reset();return;}
+                    if(meterEnabled)meter.update(sample,window);
+                    if(target==null)return;
                     int[] current=edges(sample);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
                     String cue=FramingCoach.cue(target,current,96);
@@ -219,7 +231,7 @@ final class Guide implements SensorEventListener {
                         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                         capture.run();
                     }
-                },main);}catch(IllegalArgumentException e){waiting=false;trigger.reset();}
+                },main);}catch(IllegalArgumentException e){meter.clear();waiting=false;trigger.reset();}
             }
             main.postDelayed(this,200);
         }
