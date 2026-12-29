@@ -83,3 +83,7 @@ Removed unconditional GPU processing from import and edits. Isolated native benc
 ## Phase 7 ongoing — Android 0.10 local test
 
 Eight adjustable Studio filters, camera Overlay menu with local gallery or public Pinterest preview import, photo, outline and isolated LiteRT person cutout plus opacity. ARM64 debug build passed with nine warnings. JVM tests passed for eight distinct looks, identity, intensity, alpha, two Pin metadata layouts, blocked URLs, 4,005 zoom checks, 1600 square preview, 1,440 rotation pairs, framing, auto shot, recovery and reconciliation. V3 signer matches 0.9. ZIP and native alignment passed. Live Pin downloads, Redmi camera and segmentation, previous crash reports, Maestro and Xcode remain unverified. No public release or OTA.
+
+## Phase 7 ongoing — Android 0.11 local test
+
+Added split comparison with draggable divider and horizontal reference mirroring. ARM64 debug build passed with nine deprecation warnings. JVM checks passed for split bounds, row reversal, mirror round trip and reversed pan cues, 4,005 zoom cases, 1,440 rotation pairs, 1600 square preview, eight filters, Pin metadata, URL restrictions, framing, auto shutter, capture recovery and reconciliation. ZIP integrity, 16 KB alignment and V3 signature passed with the 0.10 signer. Device behavior, live imports, previous crash reports, Maestro and Xcode remain unverified. No publication or OTA refresh.

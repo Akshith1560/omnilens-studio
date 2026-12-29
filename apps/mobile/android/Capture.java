@@ -89,10 +89,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     }
     private void overlayMenu(){
         guide.cancel();
-        String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Clear overlay"}:
+        String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Split compare",guide.mirrored()?"Undo mirror":"Mirror reference","Clear overlay"}:
             new String[]{"Gallery","Paste Pinterest link"};
         android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle("Camera overlay");
-        if(guide.loaded()){
+        if(guide.loaded()&&!guide.split()){
             SeekBar opacity=new SeekBar(this);
             opacity.setMax(100);opacity.setProgress(guide.opacity());opacity.setContentDescription("Overlay opacity");
             opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
@@ -112,7 +112,8 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setMessage("Paste a Pin or i.pinimg.com image URL. Only the reference is downloaded. For private pins, use Gallery.")
                     .setView(link).setNegativeButton("Cancel",null)
                     .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
-            }else if(index==5){importGeneration++;guide.set(null);}
+            }else if(index==6)guide.mirror();
+            else if(index==7){importGeneration++;guide.set(null);}
             else guide.style(this,index-2);
         }).setNegativeButton("Done",null).show();
     }

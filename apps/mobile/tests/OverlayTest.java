@@ -5,6 +5,18 @@ import java.util.HashSet;
 
 public class OverlayTest {
     public static void main(String[] args) throws Exception {
+        assert OverlayGeometry.fraction(150,300)==.5f;
+        assert OverlayGeometry.fraction(-1,300)==0;
+        assert OverlayGeometry.fraction(301,300)==1;
+        assert OverlayGeometry.fraction(1,0)==.5f;
+        int[] sample={1,2,3,4,5,6};
+        assert java.util.Arrays.equals(OverlayGeometry.mirror(sample,3),new int[]{3,2,1,6,5,4});
+        int[] left=FramingCoachTest.box(10,60),center=FramingCoachTest.box(43,60);
+        int[] right=OverlayGeometry.mirror(left,96);
+        assert FramingCoach.cue(left,center,96).equals("Pan right");
+        assert FramingCoach.cue(right,center,96).equals("Pan left");
+        assert java.util.Arrays.equals(OverlayGeometry.mirror(right,96),left);
+        System.out.println("Split bounds, row reversal, mirror round trip and reversed coaching passed");
         HashSet<Integer> looks=new HashSet<>();
         for(int i=0;i<Filters.names.length;i++){
             int[] pixels={0x794b7ba8};

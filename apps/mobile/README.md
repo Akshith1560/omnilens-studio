@@ -13,3 +13,9 @@ Choose **Filters** in Studio, select a look, set strength and tap **Apply**. **N
 Choose **Camera → Overlay → Gallery** for any saved photo, or **Paste Pinterest link** for a public HTTPS pin.it, pinterest.com or i.pinimg.com URL. The importer contacts Pinterest only on request, follows up to seven requests, checks each host, and limits page and image downloads to 2 MiB and 8 MiB. Private pins, sites requiring JavaScript, some regional domains or blocked previews may require a saved reference. No Pinterest login is needed in the app.
 
 Select **Photo overlay**, **Outline** or **AI person only**. Reopen Overlay to change opacity or clear the guide. AI masks run locally on the reference image. The framing score and auto shot compare full reference edges in every mode. The guide is never included in camera JPEGs. Zoom stays capped at 2×.
+
+### Android 0.11 overlay controls
+
+After loading a reference, choose **Camera → Overlay → Split compare**. Drag sideways across the viewfinder to reveal more of the reference on the left or the live scene on the right. Split starts halfway and uses full opacity. Choose Photo overlay, Outline or AI person only to restore the previous opacity.
+
+**Mirror reference** flips the guide and its scoring target horizontally. **Undo mirror** reverses it. Loading a new reference resets both split and mirror. The coach uses the full target even when the divider hides part of it. These controls do not change the camera JPEG.

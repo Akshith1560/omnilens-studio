@@ -13,7 +13,7 @@ import java.util.Locale;
 final class Guide implements SensorEventListener {
     private final SensorManager sensors;
     private final TextView hud;
-    private final ImageView overlay;
+    private final ReferenceView overlay;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final SurfaceView view;
     private boolean active,waiting;
@@ -75,7 +75,7 @@ final class Guide implements SensorEventListener {
     Guide(Activity activity,FrameLayout stage,SurfaceView view){
         this.view=view;
         sensors=activity.getSystemService(SensorManager.class);
-        overlay=new ImageView(activity);overlay.setScaleType(ImageView.ScaleType.CENTER_CROP);overlay.setAlpha(0.32f);stage.addView(overlay);
+        overlay=new ReferenceView(activity);stage.addView(overlay);
         hud=new TextView(activity);hud.setTextColor(Color.WHITE);hud.setBackgroundColor(0xbb101216);
         hud.setPadding(18,12,18,12);hud.setTextSize(13);
         stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
@@ -100,16 +100,30 @@ final class Guide implements SensorEventListener {
     private Bitmap photo;
     private NativeJob job;
     void closeJob(){if(job!=null){job.close();job=null;}}
-    void opacity(int value){overlay.setAlpha(value/100f);}
-    int opacity(){return Math.round(overlay.getAlpha()*100);}
+    void opacity(int value){overlay.opacity(value);}
+    int opacity(){return overlay.opacity();}
+    boolean split(){return overlay.split();}
+    boolean mirrored(){return overlay.mirrored();}
+    void mirror(){
+        if(target==null)return;
+        if(voiceReady&&speech!=null)speech.stop();
+        coach.reset();cancel();score="";hud.setText("");
+        overlay.mirror(!mirrored());
+        target=OverlayGeometry.mirror(target,96);
+    }
     boolean loaded(){return photo!=null;}
     void style(Activity owner,int index){
         if(photo==null)return;
         closeJob();
+        overlay.split(index==3);
         overlay.setImageBitmap(photo);
+        if(index==3){
+            Toast.makeText(owner,"Drag across the viewfinder to compare",Toast.LENGTH_SHORT).show();
+            return;
+        }
         if(index==0)return;
         if(index==1){
-            int[] lines=target.clone();
+            int[] lines=mirrored()?OverlayGeometry.mirror(target,96):target.clone();
             for(int i=0;i<lines.length;i++)lines[i]=lines[i]==0?0:0xff65ffec;
             overlay.setImageBitmap(Bitmap.createBitmap(lines,96,128,Bitmap.Config.ARGB_8888));
             return;
@@ -124,7 +138,7 @@ final class Guide implements SensorEventListener {
         job.start();
     }
     void set(Bitmap reference){
-        closeJob();photo=reference;
+        closeJob();photo=reference;overlay.split(false);overlay.mirror(false);
         silence();cancel();score="";hud.setText("");target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
         Bitmap crop=Bitmap.createBitmap(96,128,Bitmap.Config.ARGB_8888);
