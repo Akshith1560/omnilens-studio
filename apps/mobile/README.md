@@ -47,3 +47,7 @@ Choose Camera → Pro → Manual focus on supported cameras. The upper slider ru
 ### Android 0.18 manual exposure
 
 In Camera → Pro → ISO and shutter speed, choose both values and tap Apply. The available settings depend on Camera2 sensor limits. Manual exposure exits macro mode and disables AE lock and exposure compensation. Select Auto exposure in the same dialog to restore those controls. Preview exposure is limited to 1/15 s. Longer still exposures can look brighter than the preview and its histogram suggests. Keep the phone steady until capture completes.
+
+### Android 0.19 white balance
+
+Camera → Pro → White balance lists presets reported by the current camera. For consistent color across changing compositions, select Automatic, let the preview settle, then choose Lock auto white balance if available. Select Automatic to release it. These settings apply to both preview and JPEG requests. Manual Kelvin and tint controls remain pending.

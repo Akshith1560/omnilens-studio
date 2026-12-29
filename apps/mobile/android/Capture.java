@@ -85,12 +85,31 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 macro=false;locked=false;repeat();
             }).show();
     }
+    private int balance=WhiteBalance.DEFAULT;
+    private void chooseBalance(){
+        boolean lock=Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AWB_LOCK_AVAILABLE))
+            &&caps.getAvailableCaptureRequestKeys().contains(CaptureRequest.CONTROL_AWB_LOCK);
+        ArrayList<Integer> options=WhiteBalance.options(
+            caps.get(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES),lock);
+        if(options.size()==1||!caps.getAvailableCaptureRequestKeys().contains(CaptureRequest.CONTROL_AWB_MODE)){
+            info.setText("Only automatic white balance available");return;
+        }
+        String[] labels=new String[options.size()];
+        for(int i=0;i<labels.length;i++)labels[i]=WhiteBalance.label(options.get(i));
+        new android.app.AlertDialog.Builder(this).setTitle("White balance")
+            .setSingleChoiceItems(labels,options.indexOf(balance),(dialog,index)->{
+                dialog.dismiss();
+                balance=options.get(index);
+                repeat();
+            }).setNegativeButton("Cancel",null).show();
+    }
     private void settings(){
         guide.cancel();
         if(caps==null||taking)return;
-        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking","ISO and shutter speed"};
+        String[] choices={"Automatic","Close focus • 24 fps preview","ISO 100 • 1/125 s","ISO 400 • 1/250 s","ISO 800 • 1/500 s","Choose reference","Clear reference","Recover pending JPEG",guide.speakingEnabled()?"Disable voice coach":"Enable voice coach",guide.meterEnabled?"Hide preview RGB meter":"Show preview RGB meter",manualFocus?"Restore autofocus":"Manual focus","Focus peaking","ISO and shutter speed","White balance"};
         new android.app.AlertDialog.Builder(this).setTitle("Capture controls").setItems(choices,(dialog,item)->{
             if(item==5){startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);return;}
+            if(item==13){chooseBalance();return;}
             if(item==12){manualExposure();return;}
             if(item==10){toggleFocus();return;}
             if(item==11){
@@ -122,6 +141,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 iso=new int[]{100,400,800}[item-2];time=1000000000L/new int[]{125,250,500}[item-2];
                 if(!manual||sensitivity==null||times==null||!sensitivity.contains(iso)||!times.contains(time)){info.setText("Manual setting unavailable");return;}
             }
+            if(item==0)balance=WhiteBalance.DEFAULT;
             if(item<2)focusMode(false);
             macro=item==1;sensorISO=iso;shutter=time;locked=false;repeat();
         }).show();
@@ -367,6 +387,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             rect.inset(Zoom.inset(rect.width(),zoom),Zoom.inset(rect.height(),zoom));
             b.set(CaptureRequest.SCALER_CROP_REGION,rect);
         }
+        if(balance!=WhiteBalance.DEFAULT){
+            b.set(CaptureRequest.CONTROL_AWB_MODE,WhiteBalance.mode(balance));
+            if(balance==WhiteBalance.LOCK)b.set(CaptureRequest.CONTROL_AWB_LOCK,true);
+        }
         b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION,compensation);
         if(manualFocus){
             b.set(CaptureRequest.CONTROL_AF_MODE,CaptureRequest.CONTROL_AF_MODE_OFF);
@@ -393,16 +417,20 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(session==null||taking)return;
         try{
             session.setRepeatingRequest(request(false),null,ui);
+            String wb=balance==WhiteBalance.DEFAULT?"":balance==WhiteBalance.LOCK?"WB locked  ":WhiteBalance.label(balance)+"  ";
             aeLock.setEnabled(sensorISO==0);exposure.setEnabled(sensorISO==0);
             if(sensorISO!=0){
-                info.setText((manualFocus?"MF "+focus.getProgress()+"%  ":"")+"ISO "+sensorISO+"  "+ExposureSteps.label(shutter)
+                info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+"ISO "+sensorISO+"  "+ExposureSteps.label(shutter)
                     +String.format("  %.2f×",zoom)+(shutter>ExposureSteps.PREVIEW_LIMIT?"  Preview 1/15 s":""));
                 return;
             }
             Rational step=caps.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP);
-            info.setText((manualFocus?"MF "+focus.getProgress()+"%  ":"")+(macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
+            info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+(macro?"MACRO 24   ":sensorISO!=0?"ISO "+sensorISO+"   ":"")+String.format("%.2f×   •   %+.1f EV%s%s",zoom,compensation*(step==null?0f:step.floatValue()),locked?"   LOCK":"",torch?"   LIGHT":""));
         }catch(Exception e){
-            if(sensorISO!=0){
+            if(balance!=WhiteBalance.DEFAULT){
+                balance=WhiteBalance.DEFAULT;repeat();
+                Toast.makeText(this,"White balance reset to automatic",Toast.LENGTH_SHORT).show();
+            }else if(sensorISO!=0){
                 sensorISO=0;shutter=0;repeat();
                 Toast.makeText(this,"Exposure rejected • automatic exposure restored",Toast.LENGTH_SHORT).show();
             }else if(manualFocus){
