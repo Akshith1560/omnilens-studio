@@ -12,8 +12,7 @@ import java.io.OutputStream;
 import java.util.concurrent.*;
 
 public final class Lab extends Activity {
-    static { System.loadLibrary("core_engine"); }
-    private static native double process(ByteBuffer rgba,int w,int h,float ev,float sat,float grade,float detail);
+    static native double process(ByteBuffer rgba,int w,int h,float ev,float sat,float grade,float detail);
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final SeekBar[] sliders=new SeekBar[4];
     private final String[] names={"Exposure","Saturation","Cross film","Detail"};
@@ -22,7 +21,7 @@ public final class Lab extends Activity {
     private int portrait;
     private Button compare;
     private void showEdit(){
-        preview.setTag(null);compare.setText("Original");
+        preview.setTag(null);compare.setText("Show original");
     }
     private ImageView preview;
     private LinearLayout root;
@@ -82,21 +81,16 @@ public final class Lab extends Activity {
             bar.setProgress(defaults[i]);if(defaults[i]==0)val.setText("0%");
         }
         LinearLayout controls=row();
-        compare=button(controls,"Original",false,v->{
+        compare=button(controls,"Show original",false,v->{
             boolean original=preview.getTag()==null;
             preview.setImageBitmap(original?source:result);preview.setTag(original?Boolean.TRUE:null);
-            ((Button)v).setText(original?"Edited":"Original");
+            compare.setText(original?"Show edits":"Show original");
+            status.setText(source==result?"Edited preview unchanged • adjust a slider":original?"Original preview • Save PNG still saves edits":"Edited preview • original file unchanged");
         });
         button(controls,"Reset",false,v->{
             portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
         });
-        button(controls,"4K test",false,v->{
-            lock(true,"Running 4K test • 7 timed frames");
-            worker.execute(()->{
-                double ms=process(null,0,0,0,0,0,0);
-                runOnUiThread(()->lock(false,ms<0?"4K unavailable on this GPU":String.format("4K median  %.2f ms   •   %s",ms,ms<16.6?"Pass":"Over 16.6 ms")));
-            });
-        });
+        button(controls,"4K test",false,v->new Job(true).start());
         LinearLayout effects=row();
         button(effects,"AI portrait",false,v->new android.app.AlertDialog.Builder(this).setTitle("On-device portrait").setItems(new String[]{"Off","Cut out person","Blur background","Color pop"},(dialog,index)->{portrait=index;showEdit();render();}).show());
         button(effects,"Camera",true,v->startActivityForResult(new Intent(this,Capture.class),3));
@@ -116,32 +110,74 @@ public final class Lab extends Activity {
         busy=value;status.setText(msg);
         for(SeekBar bar:sliders)bar.setEnabled(!value);
     }
+    private Job pending;
+    private final class Job implements android.content.ServiceConnection {
+        final boolean benchmark;
+        final android.os.Handler handler=new android.os.Handler(getMainLooper());
+        final Runnable timeout=()->finish(new Bundle());
+        boolean bound;
+        Job(boolean test){benchmark=test;}
+        void start(){
+            pending=this;
+            lock(true,benchmark?"Testing 4K GPU performance…":"Looking for a person…");
+            try{bound=bindService(new Intent(Lab.this,NativeWorker.class),this,BIND_AUTO_CREATE);}
+            catch(RuntimeException ignored){}
+            if(bound)handler.postDelayed(timeout,60000);else timeout.run();
+        }
+        public void onServiceConnected(android.content.ComponentName name,android.os.IBinder binder){
+            if(pending!=this)return;
+            android.os.Message msg=android.os.Message.obtain();
+            msg.replyTo=new android.os.Messenger(new android.os.Handler(getMainLooper(),reply->{
+                finish(reply.getData());return true;
+            }));
+            try{
+                if(!benchmark)msg.getData().putParcelable("image",Bitmap.createScaledBitmap(source,256,256,true));
+                new android.os.Messenger(binder).send(msg);
+            }catch(android.os.RemoteException|RuntimeException|OutOfMemoryError error){timeout.run();}
+        }
+        public void onServiceDisconnected(android.content.ComponentName name){timeout.run();}
+        public void onBindingDied(android.content.ComponentName name){timeout.run();}
+        void close(){
+            handler.removeCallbacks(timeout);
+            if(bound)unbindService(this);
+            pending=null;
+        }
+        void finish(Bundle data){
+            if(pending!=this)return;
+            close();
+            if(benchmark){
+                double ms=data.getDouble("ms",-1);
+                lock(false,ms>0?String.format("4K median %.2f ms • %s",ms,ms<16.6?"Pass":"Over budget"):"4K test unavailable • editing still works");
+            }else{
+                mask=data.getParcelable("mask");
+                if(mask==null){portrait=0;lock(false,"Portrait unavailable • try a clear person photo");}
+                else{busy=false;render();}
+            }
+        }
+    }
     private void render(){
         if(busy)return;
-        showEdit();lock(true,portrait==0?"Rendering on device…":"Segmenting portrait…");
+        if(portrait!=0&&mask==null){new Job(false).start();return;}
+        showEdit();lock(true,"Rendering preview…");
         float ev=(sliders[0].getProgress()-50)*0.06f,sat=sliders[1].getProgress()/50f,grade=sliders[2].getProgress()/100f,detail=sliders[3].getProgress()/100f;
         worker.execute(()->{
-            int w=source.getWidth(),h=source.getHeight();
-            ByteBuffer bytes=ByteBuffer.allocateDirect(w*h*4);
-            source.copyPixelsToBuffer(bytes);bytes.rewind();
-            double code=process(bytes,w,h,ev,sat,grade,detail);
-            Bitmap output=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
-            output.copyPixelsFromBuffer(bytes);
-            Bitmap processed=output;
-            if(portrait!=0&&code==0){
-                try{
-                    if(mask==null)mask=Portrait.mask(this,source);
-                    processed=Portrait.apply(output,mask,portrait);
-                }catch(Exception|LinkageError failure){
-                    runOnUiThread(()->{portrait=0;result=output;preview.setImageBitmap(output);lock(false,"Portrait unavailable • try a clearer face");});
-                    return;
+            try{
+                int w=source.getWidth(),h=source.getHeight();
+                Bitmap output=source;
+                if(ev!=0||sat!=1||grade!=0||detail!=0){
+                    int[] pixels=new int[w*h];
+                    source.getPixels(pixels,0,w,0,0,w,h);
+                    PreviewPixels.edit(pixels,w,ev,sat,grade,detail);
+                    output=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
                 }
+                Bitmap edited=portrait==0?output:Portrait.apply(output,mask,portrait);
+                runOnUiThread(()->{
+                    result=edited;preview.setImageBitmap(result);
+                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Edited preview • Save PNG exports "+w+" × "+h);
+                });
+            }catch(RuntimeException|OutOfMemoryError error){
+                runOnUiThread(()->{portrait=0;preview.setImageBitmap(result);lock(false,"Edit failed • previous preview retained");});
             }
-            Bitmap edited=processed;
-            runOnUiThread(()->{
-                if(code==0){result=edited;if(preview.getTag()==null)preview.setImageBitmap(result);}
-                lock(false,code==0?w+" × "+h+"   •   "+(preview.getTag()==null?"Edited":"Original preview"):"GPU unavailable • edit failed "+code);
-            });
         });
     }
     protected void onActivityResult(int req,int code,Intent data){
@@ -162,15 +198,19 @@ public final class Lab extends Activity {
                     });
                     Bitmap flat=Bitmap.createBitmap(b.getWidth(),b.getHeight(),Bitmap.Config.ARGB_8888);
                     Canvas canvas=new Canvas(flat);canvas.drawColor(Color.BLACK);canvas.drawBitmap(b,0,0,null);
-                    runOnUiThread(()->{mask=null;portrait=0;showEdit();source=result=flat;preview.setImageBitmap(flat);lock(false,"");render();});
+                    runOnUiThread(()->{mask=null;portrait=0;showEdit();source=result=flat;preview.setImageBitmap(flat);lock(false,"Edited preview • move a slider to compare");render();});
                 }else{
                     try(OutputStream stream=getContentResolver().openOutputStream(data.getData())){
                         if(!result.compress(Bitmap.CompressFormat.PNG,100,stream))throw new java.io.IOException();
                     }
-                    runOnUiThread(()->lock(false,"Saved edited PNG"));
+                    runOnUiThread(()->{
+                        String msg="PNG saved • "+result.getWidth()+" × "+result.getHeight();
+                        lock(false,msg);
+                        Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
+                    });
                 }
-            }catch(Exception e){runOnUiThread(()->lock(false,"Could not open or save this file"));}
+            }catch(Exception|OutOfMemoryError e){runOnUiThread(()->lock(false,"Could not open or save this file"));}
         });
     }
-    protected void onDestroy(){worker.shutdown();super.onDestroy();}
+    protected void onDestroy(){if(pending!=null)pending.close();worker.shutdown();super.onDestroy();}
 }

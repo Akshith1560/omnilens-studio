@@ -1,0 +1,23 @@
+package studio.omnilens.engine;
+public class PreviewPixelsTest {
+    public static void main(String[] args){
+        int[] image=new java.util.Random(42).ints(1600*1600).toArray();
+        int[] copy=image.clone();
+        PreviewPixels.edit(copy,1600,0,1,0,0);
+        assert java.util.Arrays.equals(copy,image);
+        PreviewPixels.edit(copy,1600,3,0,0,1);
+        for(int i=0;i<copy.length;i++){
+            int p=copy[i];
+            assert (p>>>24)==(image[i]>>>24);
+            assert (p&255)==((p>>8)&255)&&(p&255)==((p>>16)&255);
+        }
+        int[] colors={0xffff00ff,0xffffff00,0xffffffff,0xff000000};
+        PreviewPixels.edit(colors,2,0,1,1,0);
+        assert java.util.Arrays.equals(colors,new int[]{0xff9900ff,0xffffcc00,0xffffffff,0xff000000});
+        int[] edge=new int[9];
+        edge[4]=0xff606060;
+        PreviewPixels.edit(edge,3,0,1,0,1);
+        assert edge[4]==0xffc0c0c0;
+        System.out.println("Preview passed: 1600 square identity, grayscale, alpha, film and detail");
+    }
+}

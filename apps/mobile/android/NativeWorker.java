@@ -1,0 +1,34 @@
+package studio.omnilens.engine;
+
+import android.app.Service;
+import android.content.Intent;
+import android.os.*;
+import android.graphics.Bitmap;
+
+// Only the small portrait input and mask cross Binder. Never send the full photo.
+public final class NativeWorker extends Service {
+    private final HandlerThread thread=new HandlerThread("native-jobs");
+    private Messenger inbox;
+    public void onCreate(){
+        super.onCreate();
+        thread.start();
+        inbox=new Messenger(new Handler(thread.getLooper(),request->{
+            Message response=Message.obtain();
+            Bundle data=new Bundle();
+            try{
+                Bitmap image=request.getData().getParcelable("image");
+                if(image==null){
+                    System.loadLibrary("core_engine");
+                    data.putDouble("ms",Lab.process(null,0,0,0,0,0,0));
+                }else data.putParcelable("mask",Portrait.mask(this,image));
+            }catch(Exception|LinkageError|OutOfMemoryError e){
+                android.util.Log.e("OmniLens","Native task failed",e);
+            }
+            response.setData(data);
+            try{request.replyTo.send(response);}catch(RemoteException ignored){}
+            return true;
+        }));
+    }
+    public IBinder onBind(Intent intent){return inbox.getBinder();}
+    public void onDestroy(){thread.quitSafely();super.onDestroy();}
+}

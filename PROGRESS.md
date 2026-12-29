@@ -75,3 +75,7 @@ Rear JPEG requests now account for device angle and sensor mounting, with a 5° 
 ## Phase 7 in progress — Android 0.8
 
 Added directional framing prompts and opt-in Android speech using installed offline English voices. JVM fixtures passed for pan, tilt, alignment, sparse outlines, 400 ms stability, cue pacing and reset. Zoom, JPEG rotation, auto-shutter, recovery and reconciliation suites passed. ARM64 debug APK compiled with six deprecation warnings. V3 signature matches 0.7, ZIP integrity and 16 KB alignment passed. Phone speech, live direction accuracy, Maestro and native iOS remain unverified. No OTA refresh or publication.
+
+## Phase 7 ongoing — Android 0.9 local test
+
+Removed unconditional GPU processing from import and edits. Isolated native benchmark and portrait inference with disconnect and timeout handling. Clarified comparison and PNG save feedback. Added centered outline scale cues. ARM64 debug build passed with eight deprecation warnings. JVM checks passed for 1600×1600 identity, grayscale, alpha, film corners, detail, 4,005 zoom checks, 1,440 rotation pairs, framing direction and scale, speech pacing, shutter, capture interruption and reconciliation. V3 signer matches 0.8. ZIP integrity and 16 KB alignment passed. Phone crashes remain unconfirmed after changes. PNG provider writes, service failure recovery, actual benchmark, model inference, Maestro and Xcode still need runtime checks. No OTA or public 0.9 release.

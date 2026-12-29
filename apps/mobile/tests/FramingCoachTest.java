@@ -7,6 +7,15 @@ public class FramingCoachTest {
     }
     public static void main(String[] args){
         int[] ref=box(40,60);
+        int[] large=new int[ref.length],wide=new int[ref.length];
+        for(int y=55;y<75;y++)for(int x=35;x<55;x++){
+            large[y*96+x]=1;
+            if(y>=60&&y<70)wide[y*96+x]=1;
+        }
+        assert FramingCoach.cue(ref,large,96).equals("Move back");
+        assert FramingCoach.cue(large,ref,96).equals("Move closer");
+        assert FramingCoach.cue(ref,wide,96).equals("Align outlines");
+        assert FramingCoach.cue(large,box(60,60),96).equals("Pan right");
         assert FramingCoach.cue(ref,ref,96).equals("Hold steady");
         assert FramingCoach.cue(ref,box(55,60),96).equals("Pan right");
         assert FramingCoach.cue(ref,box(25,60),96).equals("Pan left");
@@ -26,6 +35,6 @@ public class FramingCoachTest {
         c.reset();
         assert !c.shouldSpeak("Tilt up",11000);
         assert !c.shouldSpeak("",13000);
-        System.out.println("Framing: directions, alignment, sparse edges, stability, pacing and reset passed");
+        System.out.println("Framing: directions, scale, alignment, sparse edges, stability, pacing and reset passed");
     }
 }

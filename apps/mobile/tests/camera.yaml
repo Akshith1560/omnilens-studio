@@ -14,6 +14,6 @@ appId: studio.omnilens.engine
 - extendedWaitUntil:
     visible: ".*Edited.*"
     timeout: 20000
-- tapOn: Original
-- tapOn: Edited
+- tapOn: Show original
+- tapOn: Show edits
 - assertVisible: "Save PNG"
