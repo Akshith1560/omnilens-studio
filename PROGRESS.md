@@ -131,3 +131,7 @@ Local Android capture passes reference CIELAB moments to Studio for adjustable p
 ## Phase 7 ongoing — Android 0.22 local test
 
 Added memory-checked source-size PNG rendering up to 16 MP for non-portrait edits. ARM64 debug build passed with ten deprecation warnings. JVM strip output matched whole-frame edits pixel for pixel on 4096×65, 1024×512, 1×256 and 3840×2160 fixtures. Allocation limits and all verify-android.sh regression suites passed. V3 signer matches 0.21. ZIP integrity and 16 KB alignment passed. Actual Android decode, memory usage, PNG save and reopen, previous crashes, live imports, Maestro and native Xcode remain unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.23 local test
+
+Added source-size JPEG and WebP for eligible non-portrait edits. ARM64 debug build passed with ten deprecation warnings. JVM tests passed 65,536 JPEG white matte combinations, strip boundary isolation and additional WebP memory checks. Strip output matched full rendering before compression for 4096×65, 1024×512, 1×256 and 3840×2160. All verify-android.sh regression tests, V3 signature, ZIP and 16 KB alignment passed. Signer matches 0.22. Device encoders, peak memory, previous crashes, live Pinterest, Maestro and Xcode remain unverified. No public release or OTA refresh.

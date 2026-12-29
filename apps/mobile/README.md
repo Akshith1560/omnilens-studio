@@ -69,3 +69,7 @@ Choose Guide, then Mirror or Split. Drag the divider or use accessibility increm
 ### Android 0.22 source-size PNG
 
 For a photo larger than the preview, choose Export → PNG • source size. The app reopens the source, applies the current sliders, reference look and filter in strips and offers the save picker. It needs access to the original and memory for a full decoded bitmap. The limit is 16 million pixels and 16,384 pixels per side, subject to available heap. Portrait effects, JPEG and WebP remain preview-only. The preview PNG remains available if memory is low.
+
+### Android 0.23 source-size JPEG and WebP
+
+Export now offers source-size JPEG and WebP alongside PNG for eligible photos larger than the preview. The 16 MP and 16,384 pixel side limits remain. JPEG composites transparency onto white. WebP keeps alpha and requires more available heap. Both use quality 95 and lossy color compression. Use PNG for lossless output. Portrait effects still require preview export.

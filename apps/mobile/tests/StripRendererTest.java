@@ -25,6 +25,22 @@ public class StripRendererTest {
         assert !StripRenderer.fits(4000,3000,64000000);
         assert !StripRenderer.fits(0,1,Long.MAX_VALUE);
         assert !StripRenderer.fits(Integer.MAX_VALUE,Integer.MAX_VALUE,Long.MAX_VALUE);
+        assert StripRenderer.fitsExport(4000,3000,160000000,false);
+        assert !StripRenderer.fitsExport(4000,3000,160000000,true);
+        assert StripRenderer.fitsExport(4000,3000,240000000,true);
+        assert !StripRenderer.fitsExport(4001,4000,Long.MAX_VALUE,true);
+        int[] sample={0x12345678,0,0x87654321};
+        for(int alpha=0;alpha<=255;alpha++)for(int channel=0;channel<=255;channel++){
+            sample[1]=(alpha<<24)|(channel<<16)|((255-channel)<<8)|73;
+            StripRenderer.whiteMatte(sample,1,1);
+            assert sample[0]==0x12345678&&sample[2]==0x87654321;
+            assert sample[1]>>>24==255;
+            double f=alpha/255.;
+            assert (sample[1]>>16&255)==Math.round(channel*f+255*(1-f));
+            assert (sample[1]>>8&255)==Math.round((255-channel)*f+255*(1-f));
+            assert (sample[1]&255)==Math.round(73*f+255*(1-f));
+        }
+        System.out.println("JPEG white matte passed: 65,536 combinations, strip isolation and WebP memory gates");
         compare(4096,65);
         compare(1024,512);
         compare(1,256);

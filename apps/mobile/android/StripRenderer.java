@@ -11,6 +11,21 @@ final class StripRenderer {
         return width>0&&height>0&&width<=16384&&height<=16384&&count<=16000000
             &&free>=count*8+32L*1024*1024;
     }
+    static boolean fitsExport(int width,int height,long free,boolean webp){
+        // Leave additional room for WebP encoder scratch buffers.
+        return fits(width,height,free)&&(!webp||free>=16L*width*height+32L*1024*1024);
+    }
+    static void whiteMatte(int[] pixels,int start,int length){
+        for(int i=start;i<start+length;i++){
+            int p=pixels[i],a=p>>>24;
+            if(a==255)continue;
+            int bg=255*(255-a)+127;
+            int r=(((p>>>16)&255)*a+bg)/255;
+            int g=(((p>>>8)&255)*a+bg)/255;
+            int b=((p&255)*a+bg)/255;
+            pixels[i]=0xff000000|(r<<16)|(g<<8)|b;
+        }
+    }
     static void render(Rows image,int width,int height,EditHistory.State state,ReferenceLook look){
         int[] sliders=state.sliders;
         int rows=Math.max(1,262144/width);

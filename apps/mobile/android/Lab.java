@@ -192,16 +192,16 @@ public final class Lab extends Activity {
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
             .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),10+format);
     }
-    private void largePng(){
+    private void largeExport(int format){
         EditHistory.State edits=recipe();
         android.net.Uri input=originalUri;
         int w=originalWidth,h=originalHeight;
-        lock(true,"Preparing "+w+" × "+h+" PNG…");
+        lock(true,"Preparing "+w+" × "+h+" "+formats[format]+"…");
         worker.execute(()->{
             try{
                 Runtime rt=Runtime.getRuntime();
                 long available=rt.maxMemory()-rt.totalMemory()+rt.freeMemory();
-                if(!StripRenderer.fits(w,h,available)){
+                if(!StripRenderer.fitsExport(w,h,available,format==2)){
                     runOnUiThread(()->lock(false,"Insufficient memory • use preview export"));
                     return;
                 }
@@ -216,12 +216,16 @@ public final class Lab extends Activity {
                 ReferenceLook look=from!=null&&edits.reference!=null?new ReferenceLook(from,edits.reference):null;
                 StripRenderer.render(new StripRenderer.Rows(){
                     public void read(int[] a,int y,int count){full.getPixels(a,0,w,0,y,w,count);}
-                    public void write(int[] a,int start,int y,int count){full.setPixels(a,start,w,0,y,w,count);}
+                    public void write(int[] a,int start,int y,int count){
+                        if(format==1)StripRenderer.whiteMatte(a,start,w*count);
+                        full.setPixels(a,start,w,0,y,w,count);
+                    }
                 },w,h,edits,look);
+                if(format==1)full.setHasAlpha(false);
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed())return;
-                    lock(false,"Choose where to save the source-size PNG");
-                    chooseOutput(0,full);
+                    lock(false,"Choose where to save the source-size "+formats[format]);
+                    chooseOutput(format,full);
                 });
             }catch(Exception|OutOfMemoryError error){
                 runOnUiThread(()->lock(false,"Source-size export unavailable • try preview export"));
@@ -233,11 +237,17 @@ public final class Lab extends Activity {
         boolean larger=originalUri!=null&&(originalWidth>result.getWidth()||originalHeight>result.getHeight());
         boolean full=larger&&portrait==0&&StripRenderer.fits(originalWidth,originalHeight,Long.MAX_VALUE);
         String[] options={"PNG • "+size,"JPEG • "+size+" • white background","WebP • "+size};
-        if(full)options=new String[]{options[0],options[1],options[2],"PNG • source size "+originalWidth+" × "+originalHeight};
+        if(full){
+            String original=originalWidth+" × "+originalHeight;
+            options=new String[]{options[0],options[1],options[2],
+                "PNG • source size "+original,
+                "JPEG • source size "+original+" • white background",
+                "WebP • source size "+original};
+        }
         String title="Export edits";
         if(larger&&!full)title=portrait!=0?"Preview only • portrait effect active":"Preview only • source exceeds size limit";
         new android.app.AlertDialog.Builder(this).setTitle(title)
-            .setItems(options,(d,i)->{if(i==3)largePng();else chooseOutput(i,result);}).show();
+            .setItems(options,(d,i)->{if(i>=3)largeExport(i-3);else chooseOutput(i,result);}).show();
     }
     private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
         Bitmap image=pendingExport;
