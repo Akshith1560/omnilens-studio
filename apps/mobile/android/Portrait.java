@@ -10,6 +10,7 @@ final class Portrait {
     private static ByteBuffer buffer(int count){
         return ByteBuffer.allocateDirect(count).order(ByteOrder.nativeOrder());
     }
+    static final class NoSubject extends IOException { private static final long serialVersionUID=1L; }
     static Bitmap mask(Context context, Bitmap original) throws IOException {
         ByteBuffer weights;
         try(InputStream in=context.getAssets().open("selfie.tflite")){
@@ -35,7 +36,7 @@ final class Portrait {
             int alpha=Math.max(0,Math.min(255,Math.round(output.getFloat()*255)));
             rgb[i]=alpha<<24;high=Math.max(high,alpha);
         }
-        if(high<100)throw new IOException("No portrait found");
+        if(high<100)throw new NoSubject();
         return Bitmap.createBitmap(rgb,side,side,Bitmap.Config.ARGB_8888);
     }
     static Bitmap apply(Bitmap src,Bitmap mask,int mode){

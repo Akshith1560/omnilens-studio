@@ -21,7 +21,12 @@ public final class NativeWorker extends Service {
                     System.loadLibrary("core_engine");
                     data.putDouble("ms",Lab.process(null,0,0,0,0,0,0));
                 }else data.putParcelable("mask",Portrait.mask(this,image));
+            }catch(Portrait.NoSubject e){
+                data.putString("failure",NativeFailure.SUBJECT.name());
             }catch(Exception|LinkageError|OutOfMemoryError e){
+                NativeFailure reason=e instanceof OutOfMemoryError?NativeFailure.MEMORY:
+                    e instanceof LinkageError?NativeFailure.LIBRARY:NativeFailure.PROCESS;
+                data.putString("failure",reason.name());
                 android.util.Log.e("OmniLens","Native task failed",e);
             }
             response.setData(data);

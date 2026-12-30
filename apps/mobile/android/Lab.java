@@ -205,10 +205,10 @@ public final class Lab extends Activity {
             pending=null;
             if(benchmark){
                 double ms=data.getDouble("ms",-1);
-                lock(false,ms>0?String.format("4K median %.2f ms • %s",ms,ms<16.6?"Pass":"Over budget"):"4K test unavailable • editing still works");
+                lock(false,NativeFailure.validTime(ms)?String.format("4K median %.2f ms • %s",ms,ms<16.6?"Pass":"Over budget"):NativeFailure.describe(true,data.getString("failure")));
             }else{
                 mask=data.getParcelable("mask");
-                if(mask==null){rollback("Portrait unavailable • try a clear person photo");}
+                if(mask==null){rollback(NativeFailure.describe(false,data.getString("failure")));}
                 else{busy=false;render();}
             }
         });

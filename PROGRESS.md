@@ -183,3 +183,7 @@ Saved pending export retry selection across Activity recreation and checked pick
 ## Phase 7 ongoing — Android 0.35 local test
 
 Added temporary original-left and edited-right drag comparison. Reuse decoded ARGB_8888 software previews to avoid a redundant bitmap allocation. ARM64 debug build passed with 10 warnings. verify-android.sh passed including three divider coordinate assertions, recovery and export tests. ZIP integrity and native alignment passed. V3 signer matches 0.34. No device gesture or crash verification, publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.36 local test
+
+Separated portrait subject detection failures from service, library, transfer, processing, timeout and memory errors. Reject nonfinite and nonpositive 4K times. ARM64 debug build passed with 11 warnings. verify-android.sh passed including eight failure categories, unknown and absent codes, five invalid timings and 16.6 ms validity. ZIP integrity and native alignment passed. V3 signer matches 0.35. Android service behavior, actual GPU timing and reported crashes remain unverified. No release or OTA refresh.
