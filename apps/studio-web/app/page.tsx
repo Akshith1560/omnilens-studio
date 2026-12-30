@@ -24,6 +24,9 @@ export default function Studio() {
   const output = useRef<HTMLCanvasElement>(null),
     picker = useRef<HTMLInputElement>(null),
     video = useRef<HTMLVideoElement>(null);
+  const [ratio, setRatio] = useState(1);
+  const [cameraRatio, setCameraRatio] = useState(1);
+  const [guides, setGuides] = useState(false);
   const [pic, setPic] = useState<Picture>(),
     [edit, set] = useState(neutral),
     [history, historySet] = useState<Edit[]>([]),
@@ -102,6 +105,7 @@ export default function Studio() {
         .then((c) => {
           if (abort) return;
           const view = output.current!;
+          setRatio(c.width / c.height);
           view.width = c.width;
           view.height = c.height;
           view.getContext("2d")!.drawImage(c, 0, 0);
@@ -280,6 +284,8 @@ export default function Studio() {
         <article>
           <nav>
             <span>{pic?.name ?? "Workspace"}</span>
+            <button aria-pressed={guides} disabled={!pic && !camera}
+              onClick={() => setGuides(!guides)}>Thirds</button>
             <button disabled={!history.length} onClick={undo}>
               Undo
             </button>
@@ -294,9 +300,12 @@ export default function Studio() {
               Before
             </button>
           </nav>
-          <div className="stage">
+          <div className="stage" data-guides={guides && Boolean(pic || camera)} style={{ "--frame-ratio": camera ? cameraRatio : ratio } as React.CSSProperties}>
             <canvas hidden={!pic || camera} ref={output} />
-            <video hidden={!camera} autoPlay playsInline muted ref={video} />
+            <video onResize={(event) => {
+              const source = event.currentTarget;
+              if (camera && source.videoHeight) setCameraRatio(source.videoWidth / source.videoHeight);
+            }} hidden={!camera} autoPlay playsInline muted ref={video} />
             {camera && <div className="cue">{coach}</div>}
             {!pic && !camera && (
               <div className="welcome">
