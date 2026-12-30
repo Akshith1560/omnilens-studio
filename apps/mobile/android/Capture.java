@@ -140,7 +140,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             if(item==9){guide.toggleMeter();return;}
             if(item==8){guide.toggleVoice();return;}
             if(item==7){chooseRecovery();return;}
-            if(item==6){importGeneration++;look=null;guide.set(null);return;}
+            if(item==6){cancelImport();look=null;guide.set(null);return;}
             if(item==1){
                 int[] af=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
                 Range<Integer>[] rates=caps.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
@@ -170,34 +170,47 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         loadGuide(data.getData(),null);
     }
     private double[] look;
-    private int importGeneration;
+    private volatile int importGeneration;
+    private Future<?> loading;
+    private void cancelImport(){
+        importGeneration++;
+        if(loading!=null)loading.cancel(true);
+        loading=null;
+    }
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
     private void loadGuide(Uri local,String link){
-        int request=++importGeneration;
+        cancelImport();
+        int request=importGeneration;
         guide.cancel();
         Toast.makeText(this,"Loading reference…",Toast.LENGTH_SHORT).show();
-        imports.execute(()->{
+        loading=imports.submit(()->{
             try{
+                if(request!=importGeneration)return;
                 ImageDecoder.Source src=local!=null?ImageDecoder.createSource(getContentResolver(),local):
-                    ImageDecoder.createSource(ByteBuffer.wrap(PinImage.fetch(link)));
+                    ImageDecoder.createSource(ByteBuffer.wrap(PinImage.fetch(link,()->request!=importGeneration)));
+                if(request!=importGeneration)return;
                 Bitmap image=ImageDecoder.decodeBitmap(src,(d,i,s)->{
                     d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                     int w=i.getSize().getWidth(),h=i.getSize().getHeight();
                     double scale=Math.min(1,1024.0/Math.max(w,h));
                     d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                 });
+                if(request!=importGeneration)return;
                 double[] profile=LookSample.extract(image);
                 ui.post(()->{
                     if(isDestroyed()||isFinishing()||importGeneration!=request)return;
-                    look=profile;guide.set(image);
+                    loading=null;look=profile;guide.set(image);
                     if(active)overlayMenu();
                 });
             }catch(Exception|OutOfMemoryError error){
-                ui.post(()->{if(importGeneration==request)Toast.makeText(this,"Can't load this reference. Try a saved image from Gallery.",Toast.LENGTH_LONG).show();});
+                ui.post(()->{if(importGeneration!=request||isDestroyed()||isFinishing())return;
+                    loading=null;Toast.makeText(this,"Can't load this reference. Try a saved image from Gallery.",Toast.LENGTH_LONG).show();});
             }
         });
     }
+    private android.app.AlertDialog referenceMenu;
     private void overlayMenu(){
+        if(referenceMenu!=null&&referenceMenu.isShowing())referenceMenu.dismiss();
         guide.cancel();
         String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Split compare",guide.mirrored()?"Undo mirror":"Mirror reference","Clear overlay",guide.locked()?"Unlock position":"Lock position","Reset position","AI silhouette","Outline color"}:
             new String[]{"Gallery","Paste Pinterest link"};
@@ -207,6 +220,15 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setSingleChoiceItems(FrameWindow.LABELS,guide.window.preset,(choice,index)->{
                         guide.selectRatio(index);lines.invalidate();choice.dismiss();
                     }).setNegativeButton("Cancel",null).show());
+        if(loading!=null){
+            int current=importGeneration;
+            dialog.setTitle("Loading reference…").setPositiveButton("Cancel import",(button,which)->{
+                if(current==importGeneration&&loading!=null){
+                    cancelImport();
+                    Toast.makeText(this,"Import cancelled",Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         if(guide.loaded()&&!guide.split()){
             SeekBar opacity=new SeekBar(this);
             opacity.setMax(100);opacity.setProgress(guide.opacity());opacity.setContentDescription("Overlay opacity");
@@ -219,7 +241,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             TextView label=new TextView(this);label.setText("    Overlay opacity");box.addView(label);box.addView(opacity);
             dialog.setView(box);
         }
-        dialog.setItems(items,(d,index)->{
+        referenceMenu=dialog.setItems(items,(d,index)->{
             if(index==0)startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);
             else if(index==1){
                 EditText link=new EditText(this);link.setSingleLine();link.setHint("https://pin.it/…");
@@ -229,7 +251,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
             }else if(index==5)guide.compare(this,imports);
             else if(index==6)guide.mirror();
-            else if(index==7){importGeneration++;look=null;guide.set(null);}
+            else if(index==7){cancelImport();look=null;guide.set(null);}
             else if(index==8){
                 guide.toggleLock();
                 Toast.makeText(this,guide.locked()?"Reference position locked":"Pinch to resize • twist to rotate • drag to pan",Toast.LENGTH_SHORT).show();
@@ -348,7 +370,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         }
     }
     protected void onPause(){active=false;orientation.disable();guide.stop();close();if(!saving)taking=false;super.onPause();}
-    protected void onDestroy(){importGeneration++;guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}
+    protected void onDestroy(){cancelImport();guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}
     public void surfaceCreated(SurfaceHolder h){open();}
     public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){open();}
     public void surfaceDestroyed(SurfaceHolder h){close();}

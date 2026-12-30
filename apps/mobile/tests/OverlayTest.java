@@ -100,6 +100,19 @@ public class OverlayTest {
         int[] half={0xff646464};
         Filters.apply(half,8,50);
         assert half[0]==0xff74695b;
+        byte[] payload=new byte[40001];
+        new java.util.Random(44).nextBytes(payload);
+        java.io.ByteArrayInputStream input=new java.io.ByteArrayInputStream(payload);
+        try{PinImage.read(input,payload.length,()->true);throw new AssertionError();}
+        catch(java.io.InterruptedIOException cancelled){assert input.available()==payload.length;}
+        try{PinImage.read(input,payload.length,()->input.available()<payload.length);throw new AssertionError();}
+        catch(java.io.InterruptedIOException cancelled){assert input.available()==payload.length-16384;}
+        input.reset();
+        assert java.util.Arrays.equals(payload,PinImage.read(input,payload.length,()->false));
+        input.reset();
+        try{PinImage.read(input,payload.length-1,()->false);throw new AssertionError();}
+        catch(IOException tooLarge){assert tooLarge.getMessage().equals("Reference too large");}
+        System.out.println("Reference reads passed: pre-cancel, mid-stream cancel, exact limit and overflow");
         assert PinImage.check("https://pin.it/abc").getHost().equals("pin.it");
         assert PinImage.check("https://www.pinterest.com/pin/123/").getPath().equals("/pin/123/");
         String url="https://i.pinimg.com/123.jpg?a=1&amp;b=2";

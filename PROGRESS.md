@@ -215,3 +215,7 @@ Reuse one successful person mask in memory across AI guide and ink changes. ARM6
 ## Phase 7 ongoing — Android 0.43 local test
 
 AI guides share pending person detection for the same reference. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 100 simulated pending switches, cancellation, duplicate and stale delivery, failed detection retry and reset. Verified APK version 43, V3 signature matching 0.42, ZIP integrity and native alignment. No device verification, publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.44 local test
+
+Added reference import cancellation and prevented duplicate overlay menus on completion. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including simulated cancellation before read and mid-stream, exact byte limit and overflow. Verified version 44, V3 signer matching 0.43, ZIP integrity and native alignment. Live Android and Pinterest behavior unverified. No release or OTA refresh.

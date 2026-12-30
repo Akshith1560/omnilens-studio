@@ -2,6 +2,7 @@ package studio.omnilens.engine;
 
 import java.io.*;
 import java.net.*;
+import java.util.function.BooleanSupplier;
 import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.*;
@@ -29,9 +30,21 @@ final class PinImage {
         }
         throw new IOException("No public preview");
     }
-    static byte[] fetch(String text) throws IOException {
+    static byte[] read(InputStream input,int limit,BooleanSupplier cancelled) throws IOException {
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+        byte[] buf=new byte[16384];
+        while(!cancelled.getAsBoolean()){
+            int n=input.read(buf);
+            if(n<0)return bytes.toByteArray();
+            if(n>limit-bytes.size())throw new IOException("Reference too large");
+            bytes.write(buf,0,n);
+        }
+        throw new InterruptedIOException("Import cancelled");
+    }
+    static byte[] fetch(String text,BooleanSupplier cancelled) throws IOException {
         URI uri=check(text);
         for(int hop=0;hop<7;hop++){
+            if(cancelled.getAsBoolean())throw new InterruptedIOException();
             HttpsURLConnection c=(HttpsURLConnection)uri.toURL().openConnection();
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(5000);c.setReadTimeout(8000);
@@ -46,17 +59,13 @@ final class PinImage {
                 if(status!=200)throw new IOException();
                 boolean image=uri.getHost().equals("i.pinimg.com");
                 int limit=image?8388608:2097152;
-                ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                byte[] bytes;
                 try(InputStream input=c.getInputStream()){
-                    byte[] buf=new byte[16384];
-                    int n;
-                    while((n=input.read(buf))!=-1){
-                        if(bytes.size()+n>limit)throw new IOException();
-                        bytes.write(buf,0,n);
-                    }
+                    bytes=read(input,limit,cancelled);
                 }
-                if(image)return bytes.toByteArray();
-                uri=preview(new String(bytes.toByteArray(),StandardCharsets.UTF_8));
+                if(cancelled.getAsBoolean())throw new InterruptedIOException();
+                if(image)return bytes;
+                uri=preview(new String(bytes,StandardCharsets.UTF_8));
             }finally{c.disconnect();}
         }
         throw new IOException();
