@@ -1,6 +1,15 @@
 package studio.omnilens.engine;
 
 final class PreviewPixels {
+    interface Decoder<T> { T decode(int limit) throws java.io.IOException; }
+    static <T> T open(boolean reference,Decoder<T> decoder) throws java.io.IOException {
+        int limit=reference?320:1600;
+        try{return decoder.decode(limit);}
+        catch(OutOfMemoryError exhausted){
+            // Reopen once with at most one quarter of the initial pixel budget.
+            return decoder.decode(limit/2);
+        }
+    }
     static float divider(float touch,float left,float right){
         return Math.max(left,Math.min(touch,right));
     }

@@ -187,3 +187,7 @@ Added temporary original-left and edited-right drag comparison. Reuse decoded AR
 ## Phase 7 ongoing — Android 0.36 local test
 
 Separated portrait subject detection failures from service, library, transfer, processing, timeout and memory errors. Reject nonfinite and nonpositive 4K times. ARM64 debug build passed with 11 warnings. verify-android.sh passed including eight failure categories, unknown and absent codes, five invalid timings and 16.6 ms validity. ZIP integrity and native alignment passed. V3 signer matches 0.35. Android service behavior, actual GPU timing and reported crashes remain unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.37 local test
+
+Removed redundant import render and guarded photo delivery after editor closure. Retry decode once after OutOfMemoryError. ARM64 debug build passed with 11 warnings. verify-android.sh passed including simulated memory failure, repeated failure and I/O error for photos and color references. ZIP integrity and native alignment passed. V3 signer matches 0.36. Actual Android memory pressure and crashes remain unverified. No publication or OTA refresh.

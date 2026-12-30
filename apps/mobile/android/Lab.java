@@ -466,35 +466,42 @@ public final class Lab extends Activity {
             try{
                 if(req<10){
                     int[] dimensions=new int[2];
-                    Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
-                        d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-                        d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
-                        int w=info.getSize().getWidth(),h=info.getSize().getHeight();
-                        dimensions[0]=w;dimensions[1]=h;
-                        double scale=Math.min(1,(req==4?320.0:1600.0)/Math.max(w,h));
-                        d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+                    Bitmap flat=PreviewPixels.open(req==4,limit->{
+                        Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
+                            d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                            d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
+                            int w=info.getSize().getWidth(),h=info.getSize().getHeight();
+                            dimensions[0]=w;dimensions[1]=h;
+                            double scale=Math.min(1,(double)limit/Math.max(w,h));
+                            d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+                        });
+                        if(req==4||b.getConfig()==Bitmap.Config.ARGB_8888)return b;
+                        Bitmap converted=b.copy(Bitmap.Config.ARGB_8888,false);
+                        if(converted==null)throw new java.io.IOException();
+                        return converted;
                     });
                     if(req==4){
-                        double[] candidate=LookSample.extract(b);
+                        double[] candidate=LookSample.extract(flat);
                         runOnUiThread(()->{
                             lock(false,candidate==null?"No visible colors in reference":"Reference ready");
                             if(candidate!=null&&!isDestroyed()&&!isFinishing())matchAmount(candidate);
                         });
                         return;
                     }
-                    Bitmap flat=b.getConfig()==Bitmap.Config.ARGB_8888?b:b.copy(Bitmap.Config.ARGB_8888,false);
-                    if(flat==null)throw new java.io.IOException();
                     runOnUiThread(()->{
+                        if(isDestroyed()||isFinishing())return;
                         originalUri=data.getData();originalWidth=dimensions[0];originalHeight=dimensions[1];
                         mask=null;portrait=0;match=0;reference=req==3?data.getDoubleArrayExtra("look"):null;
                         filter=0;strength=100;
                         for(int i=0;i<sliders.length;i++)sliders[i].setProgress(defaults[i]);
                         history.start(recipe());showEdit();source=result=flat;preview.setImageBitmap(flat);
-                        lock(false,"");render();
+                        lock(false,"Preview "+flat.getWidth()+" × "+flat.getHeight()+" • choose a filter or adjust a slider");
                         if(reference!=null)Toast.makeText(this,"Tap Match colors to try the camera reference",Toast.LENGTH_LONG).show();
                     });
                 }else exportImage(req-10,data.getData());
-            }catch(Exception|OutOfMemoryError e){runOnUiThread(()->lock(false,req>=10?"Export failed • retry in a new file":"Could not open this photo"));}
+            }catch(OutOfMemoryError e){
+                runOnUiThread(()->lock(false,req>=10?"Low memory • retry export":"Low memory • try a smaller photo"));
+            }catch(Exception e){runOnUiThread(()->lock(false,req>=10?"Export failed • retry in a new file":"Could not open this photo"));}
         });
     }
     protected void onDestroy(){if(pending!=null)pending.close();worker.shutdown();super.onDestroy();}
