@@ -250,6 +250,9 @@ export default function Studio() {
             Restore
           </button>
           <button
+            className="project-save"
+            data-saved={status === "Saved on device"}
+            aria-label="Save"
             disabled={!pic || busy}
             onClick={() =>
               work(async () => {
@@ -258,7 +261,8 @@ export default function Studio() {
               })
             }
           >
-            Save
+            <span aria-hidden="true">◆</span>
+            {status === "Saved on device" ? "Saved" : "Save"}
           </button>
           <button
             className="primary"

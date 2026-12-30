@@ -284,3 +284,16 @@ form input {
     linear-gradient(to bottom, transparent calc(100% - 1px), #ffffff9c 0) 0 0 / 100% 33.33333%;
   filter: drop-shadow(0 1px 1px #0008);
 }
+
+.tools .project-save { display:inline-flex; align-items:center; gap:6px; }
+.project-save span { display:inline-block; color:#b5b3c9; font-size:10px; }
+.tools .project-save[data-saved=true] { background:#5733af; color:white; }
+.project-save[data-saved=true] span { color:#ffdf66; }
+@media (prefers-reduced-motion:no-preference) {
+  .project-save[data-saved=true] span { animation:magnetic-save 320ms ease-out; }
+}
+@keyframes magnetic-save {
+  from { transform:translateX(10px) scale(.5); }
+  65% { transform:translateX(-2px) scale(1.15); }
+  to { transform:none; }
+}
