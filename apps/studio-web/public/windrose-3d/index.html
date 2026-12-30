@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OmniLens · WINDROSE 3D Rig Configurator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="world" class="world">
+    <header class="topbar">
+      <div class="logo">OMNILENS</div>
+      <nav class="nav" aria-label="Primary">
+        <span>Optics ▾</span>
+        <span>Specs</span>
+        <span>Find your mount</span>
+      </nav>
+      <div class="bag-pill">Kit <strong id="kitCount">0</strong></div>
+    </header>
+
+    <div id="bgWord" class="bg-word" aria-hidden="true">MISTRAL</div>
+
+    <main class="stage">
+      <aside class="left-info">
+        <div id="rigNum" class="rig-num">04</div>
+        <h1 id="rigName" class="rig-name">Aero Prime 50mm</h1>
+        <p id="rigTag" class="rig-tag">Built to cut flare when every stop counts.</p>
+        <button id="reserveBtn" class="reserve-btn" type="button">Add to kit · €1,290</button>
+      </aside>
+
+      <div class="rig-canvas-wrap">
+        <canvas id="rigCanvas" width="760" height="460" aria-label="Interactive rotating 3D lens rig"></canvas>
+        <p class="drag-hint">Drag to orbit · Scroll worlds below</p>
+      </div>
+
+      <aside class="right-info">
+        <div class="compass">
+          <div class="compass-ring"><span id="needle" class="needle"></span></div>
+          <div id="bearing" class="bearing">233° SW</div>
+        </div>
+        <dl id="specs" class="specs"></dl>
+      </aside>
+    </main>
+
+    <footer id="worldStrip" class="world-strip" role="tablist" aria-label="Color worlds"></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
