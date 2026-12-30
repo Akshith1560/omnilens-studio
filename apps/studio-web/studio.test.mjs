@@ -99,6 +99,11 @@ test(
     await ready();
     assert.equal(await page.locator("canvas").evaluate((c) => c.width), 64);
     const initial = await sample();
+    await click("Thirds");
+    assert.equal(await page.locator(".stage").getAttribute("data-guides"), "true");
+    assert.deepEqual(await sample(), initial);
+    await click("Thirds");
+    assert.equal(await page.locator(".stage").getAttribute("data-guides"), "false");
     await page
       .getByRole("slider", { name: "Exposure", exact: true })
       .press("ArrowRight");
