@@ -103,3 +103,7 @@ When the camera closes, Studio checks once for an already queued JPEG before rel
 ### Android 0.30 selective recovery
 
 Camera → Pro → Recover pending JPEG lists staged photos by time and file size. Choose one to retry its save. Failed and unselected items remain staged. If the chosen photo has already been recovered, no other photo is substituted. Partial files and captures lost before staging cannot be recovered this way.
+
+### Android 0.31 verified capture writes
+
+Before publishing a new camera JPEG, Studio rereads the destination and compares it byte for byte with the staged capture. If verification fails, use Camera → Pro → Recover pending JPEG to retry. On Android 9 an existing same-name file is reused only if its bytes match. This check adds one readback per save and applies to camera JPEGs only.

@@ -574,14 +574,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(Build.VERSION.SDK_INT<29){
             File dir=getExternalFilesDir(Environment.DIRECTORY_PICTURES);
             if(dir==null)throw new IOException("Pictures unavailable");
-            File file=new File(dir,source.getName());
-            File temp=new File(dir,source.getName()+".part");
-            try(FileOutputStream out=new FileOutputStream(temp)){
-                java.nio.file.Files.copy(source.toPath(),out);
-                out.getFD().sync();
-            }
-            java.nio.file.Files.move(temp.toPath(),file.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            return Uri.fromFile(file).toString();
+            return Uri.fromFile(CaptureQueue.legacyCopy(source,dir)).toString();
         }
         ContentResolver resolver=getContentResolver();
         ContentValues cv=new ContentValues();
@@ -608,17 +601,11 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         }
         if(uri==null)uri=resolver.insert(collection,cv);
         if(uri==null)throw new IOException("MediaStore unavailable");
-        try{
-            try(OutputStream out=resolver.openOutputStream(uri,"wt")){
-                if(out==null)throw new IOException("Cannot open photo");
-                java.nio.file.Files.copy(source.toPath(),out);
-            }
-            cv.clear();cv.put("is_pending",0);
-            if(resolver.update(uri,cv,null,null)!=1)throw new IOException("Publish failed");
-            return uri.toString();
-        }catch(IOException|RuntimeException ex){
-            // Retain the row for reconciliation if publication succeeded before an error.
-            throw ex;
-        }
+        final Uri pending=uri;
+        CaptureQueue.copyVerified(source,resolver.openOutputStream(pending,"wt"),
+            ()->resolver.openInputStream(pending));
+        cv.clear();cv.put("is_pending",0);
+        if(resolver.update(pending,cv,null,null)!=1)throw new IOException("Publish failed");
+        return pending.toString();
     }
 }

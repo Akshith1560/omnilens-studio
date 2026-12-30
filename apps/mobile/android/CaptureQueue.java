@@ -25,6 +25,32 @@ final class CaptureQueue {
         }
     }
 
+    interface ReadBack { InputStream open() throws IOException; }
+
+    static void copyVerified(File source,OutputStream destination,ReadBack readBack)throws IOException{
+        if(destination==null)throw new IOException("Cannot open photo");
+        try(OutputStream out=destination){
+            Files.copy(source.toPath(),out);
+            out.flush();
+            if(out instanceof FileOutputStream)((FileOutputStream)out).getFD().sync();
+        }
+        if(!identical(source,readBack.open()))throw new IOException("Saved JPEG differs from capture");
+    }
+
+    static File legacyCopy(File source,File folder)throws IOException{
+        File file=new File(folder,source.getName());
+        if(Files.exists(file.toPath(),LinkOption.NOFOLLOW_LINKS)){
+            if(Files.isRegularFile(file.toPath(),LinkOption.NOFOLLOW_LINKS)
+                    &&identical(source,new FileInputStream(file)))return file;
+            throw new IOException("Existing photo differs from staged capture");
+        }
+        File temp=new File(folder,source.getName()+".part");
+        copyVerified(source,new FileOutputStream(temp),()->new FileInputStream(temp));
+        // The sibling paths share a filesystem. Do not replace a destination on retry.
+        Files.move(temp.toPath(),file.toPath());
+        return file;
+    }
+
     interface Sink { String publish(File source) throws IOException; }
 
     static synchronized File[] pending(File folder)throws IOException{

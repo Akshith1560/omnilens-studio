@@ -69,6 +69,43 @@ public class CaptureQueueTest {
         assert "saved".equals(CaptureQueue.recover(dir,first.getName(),restore));
         assert CaptureQueue.pending(dir).length==0;
         Files.delete(partial.toPath());Files.delete(other.toPath());
+        File output=Files.createTempDirectory(dir.toPath(),"pictures").toFile();
+        for(int failure=0;failure<4;failure++){
+            final int mode=failure;
+            try{
+                CaptureQueue.save(dir,photo,file->{
+                    ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                    CaptureQueue.copyVerified(file,bytes,()->{
+                        if(mode==0)return null;
+                        if(mode==1)throw new IOException("read unavailable");
+                        byte[] copy=bytes.toByteArray();
+                        if(mode==2)copy[copy.length-1]^=1;
+                        if(mode==3)copy=Arrays.copyOf(copy,copy.length-1);
+                        return new ByteArrayInputStream(copy);
+                    });
+                    throw new AssertionError("Published before verification");
+                });
+                throw new AssertionError("Dropped failed save");
+            }catch(IOException expected){}
+            File[] staged=CaptureQueue.pending(dir);
+            assert staged.length==1&&Arrays.equals(Files.readAllBytes(staged[0].toPath()),photo);
+            File destination=new File(output,staged[0].getName());
+            Files.write(destination.toPath(),original);
+            CaptureQueue.Sink legacy=file->CaptureQueue.legacyCopy(file,output).getPath();
+            try{
+                CaptureQueue.recover(dir,staged[0].getName(),legacy);
+                throw new AssertionError("Replaced existing photo");
+            }catch(IOException expected){}
+            assert Arrays.equals(Files.readAllBytes(destination.toPath()),original);
+            Files.delete(destination.toPath());
+            if(mode%2==0)Files.write(destination.toPath(),photo);
+            assert destination.getPath().equals(CaptureQueue.recover(dir,staged[0].getName(),legacy));
+            assert Arrays.equals(Files.readAllBytes(destination.toPath()),photo);
+            assert CaptureQueue.pending(dir).length==0;
+            Files.delete(destination.toPath());
+        }
+        Files.delete(output.toPath());
+        System.out.println("Verified writes passed: absent, unreadable, altered and short readback, staged retention, collision and retry");
         System.out.println("Selective recovery passed: blocked first photo, exact second photo, stale selection and unrelated files");
         System.out.println("Reconciliation passed: unavailable, truncated, extended, altered and fragmented input");
         System.out.println("Capture recovery passed: process halt, partial file, storage failure, byte equality and cleanup");

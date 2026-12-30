@@ -163,3 +163,7 @@ Added a final JPEG queue check on camera close, per-request ownership and a time
 ## Phase 7 ongoing — Android 0.30 local test
 
 Added selective staged JPEG recovery. ARM64 debug build passed with ten deprecation warnings. JVM tests passed blocked first save, exact second-photo recovery, stale selection, unrelated file exclusion, interrupted writes, process halt and reconciliation. All verify-android.sh regressions passed. V3 signer matches 0.29. ZIP integrity and 16 KB alignment passed. Physical MediaStore, prior crashes, live Pinterest, Maestro and Xcode remain unverified. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.31 local test
+
+Added byte verification before MediaStore publication and Android 9 same-name file reconciliation. ARM64 debug build passed with ten deprecation warnings. JVM tests passed absent, unreadable, altered and truncated readback, staged retention, collision protection and successful retry. All verify-android.sh regressions passed, including selective recovery and process interruption. V3 signer matches 0.30. ZIP integrity and 16 KB alignment passed. Android provider behavior, save latency, prior crashes, live imports, Maestro and Xcode remain unverified. No public release or OTA refresh.
