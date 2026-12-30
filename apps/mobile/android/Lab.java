@@ -74,6 +74,7 @@ public final class Lab extends Activity {
     }
     public void onCreate(Bundle state){
         super.onCreate(state);
+        if(state!=null)retry=ExportQueue.restore(exportDir(),state.getString("exportRetry"));
         pendingExport=(Bitmap)getLastNonConfigurationInstance();
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff0e1014);
         root.setOnApplyWindowInsetsListener((v,i)->{
@@ -202,6 +203,10 @@ public final class Lab extends Activity {
     }
     private static final String[] formats={"PNG","JPEG","WebP"};
     private java.io.File retry;
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(retry!=null)state.putString("exportRetry",retry.getName());
+    }
     private java.io.File exportDir(){return new java.io.File(getNoBackupFilesDir(),"exports");}
     private void recoverExports(){
         lock(true,"Checking exports…");
@@ -409,7 +414,7 @@ public final class Lab extends Activity {
         }
         if(req>=20){
             java.io.File file=retry;retry=null;
-            if(file==null||data.getData()==null){status.setText("Retry interrupted • check Pending exports");return;}
+            if(file==null||ExportQueue.format(file)!=req-20||data.getData()==null){status.setText("Retry interrupted • check Pending exports");return;}
             lock(true,"Retrying export…");
             worker.execute(()->deliver(file,data.getData(),formats[ExportQueue.format(file)]));
             return;

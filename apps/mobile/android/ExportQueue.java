@@ -13,6 +13,11 @@ final class ExportQueue {
             if(file.getName().endsWith("."+extensions[i]))return i;
         return -1;
     }
+    // Restore only a generated basename. Delivery checks existence and rejects symlinks.
+    static File restore(File dir,String name){
+        if(name==null||!name.matches("edit-[0-9]+-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}[.](png|jpg|webp)"))return null;
+        return new File(dir,name);
+    }
     static synchronized File[] pending(File dir)throws IOException{
         Files.createDirectories(dir.toPath());
         File[] files=dir.listFiles();

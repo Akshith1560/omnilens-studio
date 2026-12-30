@@ -175,3 +175,7 @@ Streaming readback verification for PNG, JPEG and WebP exports. ARM64 debug buil
 ## Phase 7 ongoing — Android 0.33 local test
 
 Added private staged PNG, JPEG and WebP export retries. ARM64 debug build passed with ten deprecation warnings. JVM tests passed process halt and restart, partial cleanup, three format identifiers, unavailable and mismatched output, byte-exact retry and discard. All verify-android.sh regressions passed. V3 signer matches 0.32. ZIP integrity and 16 KB alignment passed. Device storage, codecs, provider behavior, prior crashes, live imports, Maestro and Xcode remain unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.34 local test
+
+Saved pending export retry selection across Activity recreation and checked picker format on return. ARM64 debug build passed with 10 warnings. verify-android.sh passed including JVM restoration of generated filenames across all three extensions and rejection of six invalid inputs. ZIP and native alignment passed, v3 signer matches 0.33. Android lifecycle and prior crashes still need device tests. No release or OTA refresh.

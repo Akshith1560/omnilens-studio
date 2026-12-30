@@ -15,6 +15,14 @@ public class ExportQueueTest {
         }
         File[] pending=ExportQueue.pending(folder);
         assert pending.length==1&&folder.list().length==1;
+        String saved=pending[0].getName();
+        assert pending[0].equals(ExportQueue.restore(folder,saved));
+        for(String invalid:new String[]{null,"",saved+".part","../"+saved,"edit-1/../../"+saved,"edit-other.png"})
+            assert ExportQueue.restore(folder,invalid)==null;
+        for(int fmt=0;fmt<3;fmt++){
+            File restored=ExportQueue.restore(folder,saved.replace(".png","."+ExportQueue.extensions[fmt]));
+            assert ExportQueue.format(restored)==fmt;
+        }
         for(int i=0;i<3;i++){
             File f=i==0?pending[0]:ExportQueue.stage(folder,i,out->{out.write(data);return true;});
             assert ExportQueue.format(f)==i;
