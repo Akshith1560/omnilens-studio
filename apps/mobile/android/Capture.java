@@ -199,7 +199,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     }
     private void overlayMenu(){
         guide.cancel();
-        String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Split compare",guide.mirrored()?"Undo mirror":"Mirror reference","Clear overlay",guide.locked()?"Unlock position":"Lock position","Reset position","AI silhouette"}:
+        String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Split compare",guide.mirrored()?"Undo mirror":"Mirror reference","Clear overlay",guide.locked()?"Unlock position":"Lock position","Reset position","AI silhouette","Outline color"}:
             new String[]{"Gallery","Paste Pinterest link"};
         android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle("Camera overlay")
             .setNeutralButton("Ratio • "+FrameWindow.LABELS[guide.window.preset],(button,which)->
@@ -234,6 +234,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 guide.toggleLock();
                 Toast.makeText(this,guide.locked()?"Reference position locked":"Pinch to resize • twist to rotate • drag to pan",Toast.LENGTH_SHORT).show();
             }else if(index==9)guide.resetFrame();
+            else if(index==11)guide.chooseInk(this,imports);
             else guide.style(this,index==10?4:index-2,imports);
         }).setNegativeButton("Done",null).show();
     }

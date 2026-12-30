@@ -9,6 +9,19 @@ public class SmartOutlineTest {
         return p;
     }
     public static void main(String[] args){
+        for(int preset=0;preset<SmartOutline.labels.length;preset++){
+            int[] lines=new int[15];
+            lines[5]=SmartOutline.INK;
+            SmartOutline.paint(lines,5,preset);
+            assert (lines[5]>>>24)==255;
+            for(int i=0;i<lines.length;i++){
+                if(i==5)continue;
+                boolean border=preset==5&&(i==0||i==6||i==10);
+                assert lines[i]==(border?0xff000000:0);
+            }
+            if(preset==5)assert lines[5]==0xffffffff;
+        }
+        System.out.println("Six outline presets passed, including border isolation at row edges");
         int[] mask=new int[1024*768];
         Arrays.fill(mask,0xff000000);
         assert SmartOutline.silhouette(mask,1024,768)==0;

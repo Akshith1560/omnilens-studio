@@ -6,6 +6,23 @@ import java.util.Arrays;
 final class SmartOutline {
     static final int INK=0xff65ffec;
 
+    static final String[] labels={"Turquoise","White","Black","Yellow","Magenta","White with black border"};
+    private static final int[] colors={INK,0xffffffff,0xff000000,0xffffdd00,0xffff45c8,0xffffffff};
+    static void paint(int[] pixels,int width,int preset){
+        if(preset==0)return;
+        int color=colors[preset];
+        if(preset==5){
+            // Check the original turquoise only. Border pixels cannot seed a second pass.
+            for(int i=0;i<pixels.length;i++){
+                if(pixels[i]!=0)continue;
+                if((i%width!=0&&pixels[i-1]==INK)||(i%width!=width-1&&pixels[i+1]==INK)
+                    ||(i>=width&&pixels[i-width]==INK)||(i+width<pixels.length&&pixels[i+width]==INK))
+                    pixels[i]=0xff000000;
+            }
+        }
+        for(int i=0;i<pixels.length;i++)if(pixels[i]==INK)pixels[i]=color;
+    }
+
     // Trace only transitions inside the image, avoiding a frame around cropped people.
     static int silhouette(int[] mask,int w,int h){
         if(w<1||h<1||w>1024||h>1024||mask.length!=w*h)

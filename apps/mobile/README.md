@@ -119,3 +119,7 @@ After choosing a destination, Studio stages the encoded image in private app sto
 ## Android 0.40 AI silhouette
 
 Load a reference from Gallery or a public Pinterest link under Camera → Overlay. Select AI silhouette to trace the person in turquoise while leaving the live view visible. Adjust opacity in Overlay. If the model cannot isolate a boundary, the photo remains visible. The framing coach still compares the full reference.
+
+## Android 0.41 camera guide colors
+
+After loading a reference, select Camera → Overlay → Outline color. Choose turquoise, white, black, yellow, magenta or white with a black border. The color applies to Outline and AI silhouette for the current camera session. Changing it while AI silhouette is active reruns segmentation. Increase overlay opacity for more contrast.

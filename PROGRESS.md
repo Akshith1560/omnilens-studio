@@ -203,3 +203,7 @@ Added four camera split reference directions. ARM64 debug build passed with 11 w
 ## Phase 7 ongoing — Android 0.40 local test
 
 Added AI silhouette and moved person cutout composition off the UI thread. ARM64 debug build completed with 11 warnings. verify-android.sh reached final export queue pass. Synthetic solid, empty, threshold, cropped edge and vertical mask tests passed. APK version 40, V3 signature, ZIP and native alignment verified. Signer matches 0.39. No device verification, publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.41 local test
+
+Added six line presets for Outline and AI silhouette. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0, including synthetic transparency and border isolation checks across all six presets. APK version 41, V3 signature, ZIP integrity and native alignment verified. Signer matches 0.40. Camera UI and earlier crashes remain unverified. No publication or OTA refresh.

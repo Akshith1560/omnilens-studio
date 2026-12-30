@@ -167,7 +167,17 @@ final class Guide implements SensorEventListener {
     }
     private Bitmap photo;
     private NativeJob job;
-    private int styleVersion;
+    private int styleVersion,ink,activeStyle;
+    void chooseInk(Activity owner,java.util.concurrent.Executor imports){
+        new android.app.AlertDialog.Builder(owner).setTitle("Outline and silhouette color")
+            .setSingleChoiceItems(SmartOutline.labels,ink,(dialog,index)->{
+                dialog.dismiss();
+                if(index==ink)return;
+                ink=index;
+                if(activeStyle==1||activeStyle==4)style(owner,activeStyle,imports);
+                else Toast.makeText(owner,"Color set for Outline and AI silhouette",Toast.LENGTH_SHORT).show();
+            }).setNegativeButton("Cancel",null).show();
+    }
     void closeJob(){styleVersion++;if(job!=null){job.close();job=null;}}
     void opacity(int value){overlay.opacity(value);}
     int opacity(){return overlay.opacity();}
@@ -200,6 +210,8 @@ final class Guide implements SensorEventListener {
     void style(Activity owner,int index,java.util.concurrent.Executor imports){
         if(photo==null)return;
         closeJob();
+        activeStyle=index;
+        int preset=ink;
         overlay.split(index==3);
         overlay.setImageBitmap(photo);
         if(index==3){
@@ -216,8 +228,10 @@ final class Guide implements SensorEventListener {
                     int w=reference.getWidth(),h=reference.getHeight();
                     int[] pixels=new int[w*h];
                     reference.getPixels(pixels,0,w,0,0,w,h);
-                    if(SmartOutline.draw(pixels,w,h)>0)
+                    if(SmartOutline.draw(pixels,w,h)>0){
+                        SmartOutline.paint(pixels,w,preset);
                         outline=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                    }
                 }catch(RuntimeException|OutOfMemoryError error){
                     android.util.Log.w("OmniLens","Outline unavailable",error);
                 }
@@ -248,8 +262,10 @@ final class Guide implements SensorEventListener {
                         Bitmap scaled=Bitmap.createScaledBitmap(mask,w,h,true);
                         int[] pixels=new int[w*h];
                         scaled.getPixels(pixels,0,w,0,0,w,h);
-                        if(SmartOutline.silhouette(pixels,w,h)>0)
+                        if(SmartOutline.silhouette(pixels,w,h)>0){
+                            SmartOutline.paint(pixels,w,preset);
                             guide=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                        }
                     }else guide=Portrait.apply(reference,mask,1);
                 }catch(RuntimeException|OutOfMemoryError error){
                     android.util.Log.w("OmniLens","Person guide unavailable",error);
@@ -265,7 +281,7 @@ final class Guide implements SensorEventListener {
         job.start();
     }
     void set(Bitmap reference){
-        closeJob();overlay.frame.reset();overlay.locked=false;overlay.adjusting=false;photo=reference;overlay.split(false);overlay.mirror(false);
+        closeJob();activeStyle=0;overlay.frame.reset();overlay.locked=false;overlay.adjusting=false;photo=reference;overlay.split(false);overlay.mirror(false);
         silence();cancel();score="";hud.setText("");target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
         scoreReference(reference);
