@@ -171,6 +171,14 @@ final class Guide implements SensorEventListener {
     void closeJob(){styleVersion++;if(job!=null){job.close();job=null;}}
     void opacity(int value){overlay.opacity(value);}
     int opacity(){return overlay.opacity();}
+    void compare(Activity owner,java.util.concurrent.Executor imports){
+        new android.app.AlertDialog.Builder(owner).setTitle("Show reference on")
+            .setSingleChoiceItems(new String[]{"Left","Right","Top","Bottom"},overlay.side.ordinal(),(dialog,index)->{
+                dialog.dismiss();
+                overlay.side=OverlayGeometry.Side.values()[index];
+                style(owner,3,imports);
+            }).setNegativeButton("Cancel",null).show();
+    }
     boolean split(){return overlay.split();}
     boolean mirrored(){return overlay.mirrored();}
     boolean locked(){return overlay.locked;}
@@ -195,7 +203,7 @@ final class Guide implements SensorEventListener {
         overlay.split(index==3);
         overlay.setImageBitmap(photo);
         if(index==3){
-            Toast.makeText(owner,"Drag across the viewfinder to compare",Toast.LENGTH_SHORT).show();
+            Toast.makeText(owner,overlay.side.horizontal?"Drag up or down to compare":"Drag left or right to compare",Toast.LENGTH_SHORT).show();
             return;
         }
         if(index==0)return;

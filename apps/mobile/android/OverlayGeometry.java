@@ -1,6 +1,20 @@
 package studio.omnilens.engine;
 
 final class OverlayGeometry {
+    enum Side {
+        LEFT(false,false), RIGHT(false,true), TOP(true,false), BOTTOM(true,true);
+        final boolean horizontal,reverse;
+        Side(boolean horizontal,boolean reverse){this.horizontal=horizontal;this.reverse=reverse;}
+        float position(float x,float y,int w,int h){
+            return horizontal?fraction(y,h):fraction(x,w);
+        }
+        void bounds(float position,int w,int h,float[] rect){
+            rect[0]=!horizontal&&reverse?w*position:0;
+            rect[1]=horizontal&&reverse?h*position:0;
+            rect[2]=!horizontal&&!reverse?w*position:w;
+            rect[3]=horizontal&&!reverse?h*position:h;
+        }
+    }
     float scale=1,x,y,degrees;
     void rotate(float delta){
         degrees=(float)Math.IEEEremainder(degrees+delta,360);

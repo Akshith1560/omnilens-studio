@@ -227,7 +227,8 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setMessage("Paste a Pin or i.pinimg.com image URL. Only the reference is downloaded. For private pins, use Gallery.")
                     .setView(link).setNegativeButton("Cancel",null)
                     .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
-            }else if(index==6)guide.mirror();
+            }else if(index==5)guide.compare(this,imports);
+            else if(index==6)guide.mirror();
             else if(index==7){importGeneration++;look=null;guide.set(null);}
             else if(index==8){
                 guide.toggleLock();

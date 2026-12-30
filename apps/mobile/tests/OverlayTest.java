@@ -9,6 +9,20 @@ public class OverlayTest {
         assert OverlayGeometry.fraction(-1,300)==0;
         assert OverlayGeometry.fraction(301,300)==1;
         assert OverlayGeometry.fraction(1,0)==.5f;
+        float[][] expectedBounds={{0,0,90,640},{90,0,360,640},{0,0,360,480},{0,480,360,640}};
+        float[] rect=new float[4];
+        for(OverlayGeometry.Side side:OverlayGeometry.Side.values()){
+            side.bounds(side.position(90,480,360,640),360,640,rect);
+            assert java.util.Arrays.equals(rect,expectedBounds[side.ordinal()]);
+            for(int i=-1;i<=101;i++){
+                float t=side.position(i*4,i*7,400,700);
+                side.bounds(t,400,700,rect);
+                float area=(rect[2]-rect[0])*(rect[3]-rect[1]);
+                float part=Math.max(0,Math.min(100,i))/100f;
+                assert Math.abs(area-280000*(side.reverse?1-part:part))<1;
+            }
+        }
+        System.out.println("Four reference sides passed at 103 drag positions each");
         OverlayGeometry frame=new OverlayGeometry();
         frame.rotate(-358);
         assert frame.degrees==2;

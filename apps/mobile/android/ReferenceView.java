@@ -9,6 +9,8 @@ import android.widget.ImageView;
 final class ReferenceView extends ImageView {
     private final Paint divider=new Paint();
     private boolean split,mirrored;
+    OverlayGeometry.Side side=OverlayGeometry.Side.LEFT;
+    private final float[] clip=new float[4];
     private float fraction=.5f;
     private int opacity=32;
 
@@ -48,13 +50,19 @@ final class ReferenceView extends ImageView {
         if(mirrored)canvas.scale(-1,1,w/2f,0);
     }
     @Override protected void onDraw(Canvas canvas){
-        float edge=getWidth()*fraction;
+        float edge=(side.horizontal?getHeight():getWidth())*fraction;
         int state=canvas.save();
-        if(split)canvas.clipRect(0,0,edge,getHeight());
+        if(split){
+            side.bounds(fraction,getWidth(),getHeight(),clip);
+            canvas.clipRect(clip[0],clip[1],clip[2],clip[3]);
+        }
         transform(canvas,getWidth(),getHeight());
         super.onDraw(canvas);
         canvas.restoreToCount(state);
-        if(split)canvas.drawLine(edge,0,edge,getHeight(),divider);
+        if(split){
+            if(side.horizontal)canvas.drawLine(0,edge,getWidth(),edge,divider);
+            else canvas.drawLine(edge,0,edge,getHeight(),divider);
+        }
     }
     @Override public boolean onTouchEvent(MotionEvent event){
         if(getDrawable()==null||getWidth()==0||getHeight()==0)return false;
@@ -85,7 +93,7 @@ final class ReferenceView extends ImageView {
             return true;
         }
         if(event.getActionMasked()!=MotionEvent.ACTION_CANCEL){
-            fraction=OverlayGeometry.fraction(event.getX(),getWidth());
+            fraction=side.position(event.getX(),event.getY(),getWidth(),getHeight());
             invalidate();
         }
         return true;

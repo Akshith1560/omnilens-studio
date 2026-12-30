@@ -16,7 +16,7 @@ Select **Photo overlay**, **Outline** or **AI person only**. Reopen Overlay to c
 
 ### Android 0.11 overlay controls
 
-After loading a reference, choose **Camera → Overlay → Split compare**. Drag sideways across the viewfinder to reveal more of the reference on the left or the live scene on the right. Split starts halfway and uses full opacity. Choose Photo overlay, Outline or AI person only to restore the previous opacity.
+After loading a reference, choose **Camera → Overlay → Split compare**. In 0.39 choose Left, Right, Top or Bottom for the reference. Drag sideways for Left or Right, or vertically for Top or Bottom. The opposite side shows the live camera. Split starts halfway and uses full opacity. Choose Photo overlay, Outline or AI person only to restore the previous opacity.
 
 **Mirror reference** flips the guide and its scoring target horizontally. **Undo mirror** reverses it. Loading a new reference resets both split and mirror. The coach uses the full target even when the divider hides part of it. These controls do not change the camera JPEG.
 

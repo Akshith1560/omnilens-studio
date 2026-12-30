@@ -195,3 +195,7 @@ Removed redundant import render and guarded photo delivery after editor closure.
 ## Phase 7 ongoing — Android 0.38 local test
 
 Added Cyanotype, Ember, Violet dusk and Silver print gradient maps and live strength preview on the original photo. ARM64 debug build passed with 11 warnings. verify-android.sh passed including 12 filters, alpha, zero intensity, Cyanotype anchors and interpolation, strip parity and recovery tests. ZIP integrity and native alignment passed. V3 signer matches 0.37. Device UI and prior crashes unverified. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.39 local test
+
+Added four camera split reference directions. ARM64 debug build passed with 11 warnings. verify-android.sh passed, including 103 positions per side (412 total), asymmetric clip rectangles, zoom and recovery checks. ZIP integrity and native alignment passed. V3 signer matches 0.38. Physical camera interaction and prior crashes remain unverified. No publication or OTA refresh.
