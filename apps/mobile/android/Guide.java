@@ -167,6 +167,7 @@ final class Guide implements SensorEventListener {
     }
     private Bitmap photo;
     private NativeJob job;
+    private final ReferenceMask<Bitmap> personMask=new ReferenceMask<>();
     private int styleVersion,ink,activeStyle;
     void chooseInk(Activity owner,java.util.concurrent.Executor imports){
         new android.app.AlertDialog.Builder(owner).setTitle("Outline and silhouette color")
@@ -244,6 +245,12 @@ final class Guide implements SensorEventListener {
             });
             return;
         }
+        Bitmap cached=personMask.get();
+        if(cached!=null){
+            renderPerson(owner,imports,cached,index,preset);
+            return;
+        }
+        long selection=personMask.selection();
         Toast.makeText(owner,"Finding the person on device…",Toast.LENGTH_SHORT).show();
         job=new NativeJob(owner,photo,data->{
             job=null;
@@ -252,36 +259,39 @@ final class Guide implements SensorEventListener {
                 Toast.makeText(owner,NativeFailure.describe(false,data.getString("failure")),Toast.LENGTH_LONG).show();
                 return;
             }
-            int version=styleVersion;
-            Bitmap reference=photo;
-            imports.execute(()->{
-                Bitmap guide=null;
-                try{
-                    if(index==4){
-                        int w=reference.getWidth(),h=reference.getHeight();
-                        Bitmap scaled=Bitmap.createScaledBitmap(mask,w,h,true);
-                        int[] pixels=new int[w*h];
-                        scaled.getPixels(pixels,0,w,0,0,w,h);
-                        if(SmartOutline.silhouette(pixels,w,h)>0){
-                            SmartOutline.paint(pixels,w,preset);
-                            guide=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
-                        }
-                    }else guide=Portrait.apply(reference,mask,1);
-                }catch(RuntimeException|OutOfMemoryError error){
-                    android.util.Log.w("OmniLens","Person guide unavailable",error);
-                }
-                Bitmap result=guide;
-                main.post(()->{
-                    if(version!=styleVersion||owner.isDestroyed()||owner.isFinishing())return;
-                    if(result!=null)overlay.setImageBitmap(result);
-                    else Toast.makeText(owner,"Person guide unavailable • showing photo",Toast.LENGTH_SHORT).show();
-                });
-            });
+            if(personMask.accept(selection,mask))renderPerson(owner,imports,mask,index,preset);
         });
         job.start();
     }
+    private void renderPerson(Activity owner,java.util.concurrent.Executor imports,Bitmap mask,int index,int preset){
+        int version=styleVersion;
+        Bitmap reference=photo;
+        imports.execute(()->{
+            Bitmap guide=null;
+            try{
+                if(index==4){
+                    int w=reference.getWidth(),h=reference.getHeight();
+                    Bitmap scaled=Bitmap.createScaledBitmap(mask,w,h,true);
+                    int[] pixels=new int[w*h];
+                    scaled.getPixels(pixels,0,w,0,0,w,h);
+                    if(SmartOutline.silhouette(pixels,w,h)>0){
+                        SmartOutline.paint(pixels,w,preset);
+                        guide=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                    }
+                }else guide=Portrait.apply(reference,mask,1);
+            }catch(RuntimeException|OutOfMemoryError error){
+                android.util.Log.w("OmniLens","Person guide unavailable",error);
+            }
+            Bitmap result=guide;
+            main.post(()->{
+                if(version!=styleVersion||owner.isDestroyed()||owner.isFinishing())return;
+                if(result!=null)overlay.setImageBitmap(result);
+                else Toast.makeText(owner,"Person guide unavailable • showing photo",Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
     void set(Bitmap reference){
-        closeJob();activeStyle=0;overlay.frame.reset();overlay.locked=false;overlay.adjusting=false;photo=reference;overlay.split(false);overlay.mirror(false);
+        closeJob();personMask.reset();activeStyle=0;overlay.frame.reset();overlay.locked=false;overlay.adjusting=false;photo=reference;overlay.split(false);overlay.mirror(false);
         silence();cancel();score="";hud.setText("");target=null;overlay.setImageBitmap(reference);
         if(reference==null)return;
         scoreReference(reference);

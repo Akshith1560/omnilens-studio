@@ -9,6 +9,19 @@ public class SmartOutlineTest {
         return p;
     }
     public static void main(String[] args){
+        ReferenceMask<Object> cache=new ReferenceMask<>();
+        long first=cache.selection();
+        Object original=new Object(),next=new Object();
+        assert cache.get()==null&&!cache.accept(first,null);
+        assert cache.accept(first,original);
+        for(int i=0;i<6;i++)assert cache.get()==original;
+        cache.reset();
+        assert cache.get()==null&&!cache.accept(first,original);
+        assert cache.accept(cache.selection(),next);
+        assert !cache.accept(first,original)&&cache.get()==next;
+        cache.reset();
+        assert cache.get()==null;
+        System.out.println("Reference mask passed: reuse, null retry, replacement, stale reply and clear");
         for(int preset=0;preset<SmartOutline.labels.length;preset++){
             int[] lines=new int[15];
             lines[5]=SmartOutline.INK;
