@@ -4,15 +4,16 @@ import java.util.Arrays;
 import java.util.Random;
 
 public class StripRendererTest {
-    static void compare(int w,int h){
+    static void compare(int w,int h){compare(w,h,3);}
+    static void compare(int w,int h,int filter){
         int[] pixels=new Random(22).ints(w*h).toArray();
         int[] expected=pixels.clone();
         double[] src=ReferenceLook.profile(pixels);
         ReferenceLook look=new ReferenceLook(src,new double[]{50,10,4,25,15,20});
-        EditHistory.State state=new EditHistory.State(new int[]{62,60,15,85},3,45,62,0,null);
+        EditHistory.State state=new EditHistory.State(new int[]{62,60,15,85},filter,45,62,0,null);
         PreviewPixels.edit(expected,w,12*.06f,60/50f,15/100f,85/100f);
         look.apply(expected,62);
-        Filters.apply(expected,3,45);
+        Filters.apply(expected,filter,45);
         StripRenderer.render(new StripRenderer.Rows(){
             public void read(int[] a,int y,int n){System.arraycopy(pixels,y*w,a,0,n*w);}
             public void write(int[] a,int start,int y,int n){System.arraycopy(a,start,pixels,y*w,n*w);}
@@ -41,6 +42,7 @@ public class StripRendererTest {
             assert (sample[1]&255)==Math.round(73*f+255*(1-f));
         }
         System.out.println("JPEG white matte passed: 65,536 combinations, strip isolation and WebP memory gates");
+        for(int i=9;i<=12;i++)compare(257,193,i);
         compare(4096,65);
         compare(1024,512);
         compare(1,256);

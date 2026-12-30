@@ -191,3 +191,7 @@ Separated portrait subject detection failures from service, library, transfer, p
 ## Phase 7 ongoing — Android 0.37 local test
 
 Removed redundant import render and guarded photo delivery after editor closure. Retry decode once after OutOfMemoryError. ARM64 debug build passed with 11 warnings. verify-android.sh passed including simulated memory failure, repeated failure and I/O error for photos and color references. ZIP integrity and native alignment passed. V3 signer matches 0.36. Actual Android memory pressure and crashes remain unverified. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.38 local test
+
+Added Cyanotype, Ember, Violet dusk and Silver print gradient maps and live strength preview on the original photo. ARM64 debug build passed with 11 warnings. verify-android.sh passed including 12 filters, alpha, zero intensity, Cyanotype anchors and interpolation, strip parity and recovery tests. ZIP integrity and native alignment passed. V3 signer matches 0.37. Device UI and prior crashes unverified. No publication or OTA refresh.

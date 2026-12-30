@@ -403,15 +403,43 @@ public final class Lab extends Activity {
             if(index==0){filter=0;render();return;}
             SeekBar bar=new SeekBar(this);
             bar.setMax(100);bar.setProgress(index==filter?strength:100);
+            LinearLayout panel=new LinearLayout(this);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            Runnable refresh=null;
+            try{
+                int w=source.getWidth(),h=source.getHeight();
+                float scale=Math.min(1f,320f/Math.max(w,h));
+                int tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
+                Bitmap thumb=Bitmap.createScaledBitmap(source,tw,th,true);
+                int[] sample=new int[tw*th],pixels=new int[tw*th];
+                thumb.getPixels(sample,0,tw,0,0,tw,th);
+                Bitmap output=Bitmap.createBitmap(tw,th,Bitmap.Config.ARGB_8888);
+                ImageView image=new ImageView(this);
+                image.setImageBitmap(output);
+                panel.addView(image,-1,dp(150));
+                panel.addView(label("Filter on original photo",13,Color.WHITE));
+                refresh=()->{
+                    System.arraycopy(sample,0,pixels,0,sample.length);
+                    Filters.apply(pixels,index,bar.getProgress());
+                    output.setPixels(pixels,0,tw,0,0,tw,th);
+                    image.invalidate();
+                };
+                refresh.run();
+            }catch(OutOfMemoryError exhausted){
+                panel.removeAllViews();
+                panel.addView(label("Low memory • preview unavailable",13,Color.WHITE));
+            }
+            final Runnable update=refresh;
+            panel.addView(bar);
             android.app.AlertDialog amount=new android.app.AlertDialog.Builder(this)
-                .setTitle(Filters.names[index]+" • "+bar.getProgress()+"%").setView(bar)
+                .setTitle(Filters.names[index]+" • "+bar.getProgress()+"%").setView(panel)
                 .setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,i)->{
                     filter=index;strength=bar.getProgress();render();
                 }).show();
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
                 public void onStartTrackingTouch(SeekBar b){}
                 public void onStopTrackingTouch(SeekBar b){}
-                public void onProgressChanged(SeekBar b,int n,boolean user){amount.setTitle(Filters.names[index]+" • "+n+"%");}
+                public void onProgressChanged(SeekBar b,int n,boolean user){amount.setTitle(Filters.names[index]+" • "+n+"%");if(update!=null)update.run();}
             });
         }).show();
     }

@@ -77,6 +77,12 @@ public class OverlayTest {
             assert looks.add(pixels[0]);
             if(i==4)assert (pixels[0]&255)==(pixels[0]>>16&255);
         }
+        int[] ramp={0x42000000,0x42808080,0x42ffffff};
+        Filters.apply(ramp,9,100);
+        assert java.util.Arrays.equals(ramp,new int[]{0x42031731,0x42287e9b,0x42e9fff9});
+        int[] mid={0xff404040};
+        Filters.apply(mid,9,50);
+        assert mid[0]==0xff2b4553 : Integer.toHexString(mid[0]);
         int[] half={0xff646464};
         Filters.apply(half,8,50);
         assert half[0]==0xff74695b;
@@ -93,6 +99,6 @@ public class OverlayTest {
         }
         try{PinImage.preview("<meta property='og:image' content='https://example.org/a'>");throw new AssertionError();}
         catch(IOException expected){}
-        System.out.println("8 filters, identity, alpha, intensity, Pin metadata and URL restrictions passed");
+        System.out.println("12 filters, identity, alpha, intensity, Pin metadata and URL restrictions passed");
     }
 }
