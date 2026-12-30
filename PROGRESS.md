@@ -167,3 +167,7 @@ Added selective staged JPEG recovery. ARM64 debug build passed with ten deprecat
 ## Phase 7 ongoing — Android 0.31 local test
 
 Added byte verification before MediaStore publication and Android 9 same-name file reconciliation. ARM64 debug build passed with ten deprecation warnings. JVM tests passed absent, unreadable, altered and truncated readback, staged retention, collision protection and successful retry. All verify-android.sh regressions passed, including selective recovery and process interruption. V3 signer matches 0.30. ZIP integrity and 16 KB alignment passed. Android provider behavior, save latency, prior crashes, live imports, Maestro and Xcode remain unverified. No public release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.32 local test
+
+Streaming readback verification for PNG, JPEG and WebP exports. ARM64 debug build passed with ten deprecation warnings. JVM checks passed fragmented reads, altered, truncated, extended, unavailable and empty streams, encoding failure and close failure. All verify-android.sh regressions passed. V3 signer matches 0.31. ZIP integrity and 16 KB alignment passed. Android document providers, save latency, prior crashes, live imports, Maestro and Xcode remain unverified. No public release or OTA refresh.

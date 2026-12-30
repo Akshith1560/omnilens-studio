@@ -107,3 +107,7 @@ Camera → Pro → Recover pending JPEG lists staged photos by time and file siz
 ### Android 0.31 verified capture writes
 
 Before publishing a new camera JPEG, Studio rereads the destination and compares it byte for byte with the staged capture. If verification fails, use Camera → Pro → Recover pending JPEG to retry. On Android 9 an existing same-name file is reused only if its bytes match. This check adds one readback per save and applies to camera JPEGs only.
+
+### Android 0.32 export verification
+
+Studio compares SHA-256 digests of the encoded output and the file reopened after closing the writer. “Saved and verified” confirms matching bytes at that point. It does not confirm cloud sync or visual quality. If the provider denies readback, open the file in Files to check it. If bytes differ or the write fails, retry in a new file. Keep the editor open until you confirm the export. Unlike staged camera captures, failed edits are not queued for automatic recovery.

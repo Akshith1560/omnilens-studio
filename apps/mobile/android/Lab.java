@@ -8,7 +8,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import java.nio.ByteBuffer;
-import java.io.OutputStream;
 import java.util.concurrent.*;
 
 public final class Lab extends Activity {
@@ -300,10 +299,14 @@ public final class Lab extends Activity {
         }
         Bitmap.CompressFormat format=index==0?Bitmap.CompressFormat.PNG:index==1?Bitmap.CompressFormat.JPEG:
             android.os.Build.VERSION.SDK_INT>=30?Bitmap.CompressFormat.WEBP_LOSSY:Bitmap.CompressFormat.WEBP;
-        try(OutputStream stream=getContentResolver().openOutputStream(uri,"wt")){
-            if(stream==null||!image.compress(format,index==0?100:95,stream))throw new java.io.IOException();
-        }
-        String msg=formats[index]+" saved • "+image.getWidth()+" × "+image.getHeight();
+        Bitmap output=image;
+        ExportCheck.Result check=ExportCheck.save(getContentResolver().openOutputStream(uri,"wt"),
+            stream->output.compress(format,index==0?100:95,stream),
+            ()->getContentResolver().openInputStream(uri));
+        String msg=check==ExportCheck.Result.VERIFIED?
+            formats[index]+" saved and verified • "+output.getWidth()+" × "+output.getHeight():
+            check==ExportCheck.Result.DIFFERENT?"Export differs • retry in a new file":
+            "Export written • reopen in Files to check";
         runOnUiThread(()->{lock(false,msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
     }
     private int filter,strength=100;
@@ -397,7 +400,7 @@ public final class Lab extends Activity {
                         if(reference!=null)Toast.makeText(this,"Tap Match colors to try the camera reference",Toast.LENGTH_LONG).show();
                     });
                 }else exportImage(req-10,data.getData());
-            }catch(Exception|OutOfMemoryError e){runOnUiThread(()->lock(false,"Could not open or save this file"));}
+            }catch(Exception|OutOfMemoryError e){runOnUiThread(()->lock(false,req>=10?"Export failed • retry in a new file":"Could not open this photo"));}
         });
     }
     protected void onDestroy(){if(pending!=null)pending.close();worker.shutdown();super.onDestroy();}
