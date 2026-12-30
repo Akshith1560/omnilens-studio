@@ -234,8 +234,33 @@ final class Guide implements SensorEventListener {
         job=new NativeJob(owner,photo,data->{
             job=null;
             Bitmap mask=data.getParcelable("mask");
-            if(mask==null){Toast.makeText(owner,"No person mask available • showing photo",Toast.LENGTH_LONG).show();return;}
-            overlay.setImageBitmap(Portrait.apply(photo,mask,1));
+            if(mask==null){
+                Toast.makeText(owner,NativeFailure.describe(false,data.getString("failure")),Toast.LENGTH_LONG).show();
+                return;
+            }
+            int version=styleVersion;
+            Bitmap reference=photo;
+            imports.execute(()->{
+                Bitmap guide=null;
+                try{
+                    if(index==4){
+                        int w=reference.getWidth(),h=reference.getHeight();
+                        Bitmap scaled=Bitmap.createScaledBitmap(mask,w,h,true);
+                        int[] pixels=new int[w*h];
+                        scaled.getPixels(pixels,0,w,0,0,w,h);
+                        if(SmartOutline.silhouette(pixels,w,h)>0)
+                            guide=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                    }else guide=Portrait.apply(reference,mask,1);
+                }catch(RuntimeException|OutOfMemoryError error){
+                    android.util.Log.w("OmniLens","Person guide unavailable",error);
+                }
+                Bitmap result=guide;
+                main.post(()->{
+                    if(version!=styleVersion||owner.isDestroyed()||owner.isFinishing())return;
+                    if(result!=null)overlay.setImageBitmap(result);
+                    else Toast.makeText(owner,"Person guide unavailable • showing photo",Toast.LENGTH_SHORT).show();
+                });
+            });
         });
         job.start();
     }

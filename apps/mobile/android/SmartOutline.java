@@ -6,6 +6,23 @@ import java.util.Arrays;
 final class SmartOutline {
     static final int INK=0xff65ffec;
 
+    // Trace only transitions inside the image, avoiding a frame around cropped people.
+    static int silhouette(int[] mask,int w,int h){
+        if(w<1||h<1||w>1024||h>1024||mask.length!=w*h)
+            throw new IllegalArgumentException("Invalid mask dimensions");
+        boolean[] person=new boolean[mask.length];
+        for(int i=0;i<mask.length;i++)person[i]=(mask[i]>>>24)>=128;
+        int count=0;
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int i=y*w+x;
+            boolean edge=(x>0&&person[i]!=person[i-1])||(x+1<w&&person[i]!=person[i+1])
+                ||(y>0&&person[i]!=person[i-w])||(y+1<h&&person[i]!=person[i+w]);
+            mask[i]=edge?INK:0;
+            if(edge)count++;
+        }
+        return count;
+    }
+
     static int draw(int[] pixels,int w,int h){
         if(w<1||h<1||w>1024||h>1024||pixels.length!=w*h)
             throw new IllegalArgumentException("Invalid reference dimensions");

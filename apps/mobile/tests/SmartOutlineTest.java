@@ -9,6 +9,19 @@ public class SmartOutlineTest {
         return p;
     }
     public static void main(String[] args){
+        int[] mask=new int[1024*768];
+        Arrays.fill(mask,0xff000000);
+        assert SmartOutline.silhouette(mask,1024,768)==0;
+        assert SmartOutline.silhouette(mask,1024,768)==0;
+        for(int y=0;y<768;y++)for(int x=0;x<1024;x++)
+            mask[y*1024+x]=x<512?0x7fffffff:0x80000000;
+        assert SmartOutline.silhouette(mask,1024,768)==1536;
+        for(int i=0;i<mask.length;i++)
+            assert mask[i]==(i%1024==511||i%1024==512?SmartOutline.INK:0);
+        int[] row={0,0,-1,-1};
+        assert SmartOutline.silhouette(row,1,4)==2;
+        assert Arrays.equals(row,new int[]{0,SmartOutline.INK,SmartOutline.INK,0});
+        System.out.println("Silhouette passed: solid, empty, threshold, cropped edges and vertical transitions");
         int[] p=step(1024,1024,255);
         assert SmartOutline.draw(p,1024,1024)==1020;
         for(int y=2;y<1022;y++)assert p[y*1024+511]==SmartOutline.INK;
