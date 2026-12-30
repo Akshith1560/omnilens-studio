@@ -297,3 +297,13 @@ form input {
   65% { transform:translateX(-2px) scale(1.15); }
   to { transform:none; }
 }
+
+@media (max-width: 420px) {
+  article { grid-template-columns: minmax(0, 1fr); }
+  nav, footer { flex-wrap: wrap; min-width: 0; }
+  nav span, footer span { overflow-wrap: anywhere; }
+}
+@media (max-width: 980px) {
+  header { height: auto; flex-wrap: wrap; padding-block: 10px; }
+  .tools { min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+}

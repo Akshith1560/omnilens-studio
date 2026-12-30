@@ -1,4 +1,5 @@
 "use client";
+import DeviceProfile from "./DeviceProfile";
 import { useEffect, useState, useRef } from "react";
 import {
   type Edit,
@@ -219,6 +220,7 @@ export default function Studio() {
           <i>◉</i> OmniLens <small>STUDIO</small>
         </strong>
         <div className="tools">
+          <DeviceProfile />
           <button onClick={() => picker.current?.click()}>Open</button>
           <input
             hidden
