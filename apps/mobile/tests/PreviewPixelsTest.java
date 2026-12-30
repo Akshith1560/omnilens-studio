@@ -1,6 +1,9 @@
 package studio.omnilens.engine;
 public class PreviewPixelsTest {
     public static void main(String[] args){
+        assert PreviewPixels.divider(-10,100,500)==100;
+        assert PreviewPixels.divider(320.5f,100,500)==320.5f;
+        assert PreviewPixels.divider(800,100,500)==500;
         int[] image=new java.util.Random(42).ints(1600*1600).toArray();
         int[] copy=image.clone();
         PreviewPixels.edit(copy,1600,0,1,0,0);

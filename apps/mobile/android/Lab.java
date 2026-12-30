@@ -85,8 +85,47 @@ public final class Lab extends Activity {
         undo=button(header,"Undo",false,v->travel(false));
         redo=button(header,"Redo",false,v->travel(true));
         button(header,"Match colors",false,v->matchMenu());
-        preview=new ImageView(this);preview.setBackgroundColor(Color.BLACK);
-        preview.setContentDescription("Processed image preview");
+        preview=new ImageView(this){
+            final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
+            final RectF photo=new RectF();
+            float touch;
+            boolean dragging;
+            CharSequence previous;
+            @Override public boolean onTouchEvent(MotionEvent e){
+                int action=e.getActionMasked();
+                if(action==MotionEvent.ACTION_DOWN){
+                    if(busy||source==result||getTag()!=null)return false;
+                    previous=status.getText();
+                    dragging=true;
+                    status.setText("Left • Original     Right • Edited");
+                }
+                if(!dragging)return false;
+                touch=e.getX();
+                if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+                    dragging=false;
+                    if(!busy&&"Left • Original     Right • Edited".contentEquals(status.getText()))
+                        status.setText(previous);
+                }
+                invalidate();
+                return true;
+            }
+            @Override protected void onDraw(Canvas canvas){
+                super.onDraw(canvas);
+                if(!dragging||busy||getTag()!=null||getDrawable()==null)return;
+                photo.set(getDrawable().getBounds());
+                getImageMatrix().mapRect(photo);
+                float x=PreviewPixels.divider(touch,photo.left,photo.right);
+                int saved=canvas.save();
+                canvas.clipRect(photo.left,photo.top,x,photo.bottom);
+                canvas.drawColor(Color.BLACK);
+                canvas.drawBitmap(source,null,photo,paint);
+                canvas.restoreToCount(saved);
+                paint.setColor(Color.WHITE);
+                paint.setStrokeWidth(dp(2));
+                canvas.drawLine(x,photo.top,x,photo.bottom,paint);
+            }
+        };preview.setBackgroundColor(Color.BLACK);
+        preview.setContentDescription("Edited preview. Drag to compare with original.");
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(preview,new LinearLayout.LayoutParams(-1,0,1));
         status=label("Select a photo or adjust the test chart",13,0xffc5ced9);root.addView(status,-1,dp(38));
@@ -399,7 +438,7 @@ public final class Lab extends Activity {
                 Bitmap edited=portrait==0?output:Portrait.apply(output,mask,portrait);
                 runOnUiThread(()->{
                     result=edited;preview.setImageBitmap(result);history.commit(recipe());historyMove=0;
-                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Edited • "+(match>0?"Match "+match+"% • ":"")+Filters.names[filter]+" • "+w+" × "+h);
+                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Drag to compare • "+(match>0?"Match "+match+"% • ":"")+Filters.names[filter]+" • "+w+" × "+h);
                 });
             }catch(RuntimeException|OutOfMemoryError error){
                 runOnUiThread(()->{rollback("Edit failed • previous preview retained");});
@@ -443,7 +482,7 @@ public final class Lab extends Activity {
                         });
                         return;
                     }
-                    Bitmap flat=b.copy(Bitmap.Config.ARGB_8888,false);
+                    Bitmap flat=b.getConfig()==Bitmap.Config.ARGB_8888?b:b.copy(Bitmap.Config.ARGB_8888,false);
                     if(flat==null)throw new java.io.IOException();
                     runOnUiThread(()->{
                         originalUri=data.getData();originalWidth=dimensions[0];originalHeight=dimensions[1];

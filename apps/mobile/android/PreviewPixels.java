@@ -1,6 +1,9 @@
 package studio.omnilens.engine;
 
 final class PreviewPixels {
+    static float divider(float touch,float left,float right){
+        return Math.max(left,Math.min(touch,right));
+    }
     private static int channel(float x) {
         return Math.max(0,Math.min(255,Math.round(x)));
     }
