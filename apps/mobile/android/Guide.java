@@ -179,7 +179,7 @@ final class Guide implements SensorEventListener {
                 else Toast.makeText(owner,"Color set for Outline and AI silhouette",Toast.LENGTH_SHORT).show();
             }).setNegativeButton("Cancel",null).show();
     }
-    void closeJob(){styleVersion++;if(job!=null){job.close();job=null;}}
+    void closeJob(){styleVersion++;if(job!=null){personMask.cancel();job.close();job=null;}}
     void opacity(int value){overlay.opacity(value);}
     int opacity(){return overlay.opacity();}
     void compare(Activity owner,java.util.concurrent.Executor imports){
@@ -210,8 +210,9 @@ final class Guide implements SensorEventListener {
     boolean loaded(){return photo!=null;}
     void style(Activity owner,int index,java.util.concurrent.Executor imports){
         if(photo==null)return;
-        closeJob();
         activeStyle=index;
+        if(personMask.retarget(index,ink))return;
+        closeJob();
         int preset=ink;
         overlay.split(index==3);
         overlay.setImageBitmap(photo);
@@ -250,16 +251,16 @@ final class Guide implements SensorEventListener {
             renderPerson(owner,imports,cached,index,preset);
             return;
         }
-        long selection=personMask.selection();
+        long selection=personMask.start();
         Toast.makeText(owner,"Finding the person on device…",Toast.LENGTH_SHORT).show();
         job=new NativeJob(owner,photo,data->{
             job=null;
             Bitmap mask=data.getParcelable("mask");
-            if(mask==null){
+            if(personMask.accept(selection,mask)){
+                renderPerson(owner,imports,mask,personMask.style(),personMask.ink());
+            }else if(mask==null){
                 Toast.makeText(owner,NativeFailure.describe(false,data.getString("failure")),Toast.LENGTH_LONG).show();
-                return;
             }
-            if(personMask.accept(selection,mask))renderPerson(owner,imports,mask,index,preset);
         });
         job.start();
     }

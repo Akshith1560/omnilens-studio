@@ -10,18 +10,30 @@ public class SmartOutlineTest {
     }
     public static void main(String[] args){
         ReferenceMask<Object> cache=new ReferenceMask<>();
-        long first=cache.selection();
+        assert !cache.retarget(2,0);
+        long failed=cache.start();
         Object original=new Object(),next=new Object();
-        assert cache.get()==null&&!cache.accept(first,null);
+        assert cache.get()==null&&!cache.accept(failed,null);
+        assert !cache.retarget(4,1);
+        long first=cache.start();
+        for(int i=0;i<100;i++)assert cache.retarget(i%2==0?2:4,i%6);
+        assert cache.style()==4&&cache.ink()==3;
         assert cache.accept(first,original);
         for(int i=0;i<6;i++)assert cache.get()==original;
         cache.reset();
         assert cache.get()==null&&!cache.accept(first,original);
-        assert cache.accept(cache.selection(),next);
+        long cancelled=cache.start();
+        assert !cache.retarget(3,0);
+        cache.cancel();
+        long current=cache.start();
+        assert !cache.accept(cancelled,original);
+        assert cache.retarget(2,5);
+        assert cache.accept(current,next);
+        assert !cache.accept(current,original);
         assert !cache.accept(first,original)&&cache.get()==next;
         cache.reset();
         assert cache.get()==null;
-        System.out.println("Reference mask passed: reuse, null retry, replacement, stale reply and clear");
+        System.out.println("Reference mask passed: 100 pending switches, cancellation, duplicate delivery, reuse, null retry, replacement, stale reply and clear");
         for(int preset=0;preset<SmartOutline.labels.length;preset++){
             int[] lines=new int[15];
             lines[5]=SmartOutline.INK;

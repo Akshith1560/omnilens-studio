@@ -123,3 +123,5 @@ Load a reference from Gallery or a public Pinterest link under Camera → Overla
 ## Android 0.41 camera guide colors
 
 After loading a reference, select Camera → Overlay → Outline color. Choose turquoise, white, black, yellow, magenta or white with a black border. The color applies to Outline and AI silhouette for the current camera session. Starting in 0.42, AI silhouette and AI person only reuse one successful person mask in memory. Selecting or clearing a reference drops the mask. A failed detection can be retried. Increase overlay opacity for more contrast.
+
+In Android 0.43, switching between AI person only and AI silhouette during detection keeps the current request running. The latest style and silhouette color apply when detection finishes. Switching to a non-AI guide cancels the pending request.

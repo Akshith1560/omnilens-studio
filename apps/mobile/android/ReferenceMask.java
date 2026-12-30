@@ -4,12 +4,27 @@ package studio.omnilens.engine;
 final class ReferenceMask<T> {
     private long generation;
     private T mask;
+    private boolean pending;
+    private int style,ink;
 
-    long selection(){return generation;}
+    // A pending detection is independent of the requested presentation.
+    boolean retarget(int nextStyle,int nextInk){
+        if(nextStyle!=2&&nextStyle!=4)return false;
+        style=nextStyle;
+        ink=nextInk;
+        return pending;
+    }
+    int style(){return style;}
+    int ink(){return ink;}
+    long start(){pending=true;return ++generation;}
+    void cancel(){pending=false;generation++;}
+
     T get(){return mask;}
-    void reset(){generation++;mask=null;}
+    void reset(){cancel();mask=null;}
     boolean accept(long request,T result){
-        if(request!=generation||result==null)return false;
+        if(request!=generation||!pending)return false;
+        pending=false;
+        if(result==null)return false;
         mask=result;
         return true;
     }
