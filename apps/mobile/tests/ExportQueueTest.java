@@ -1,0 +1,36 @@
+package studio.omnilens.engine;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class ExportQueueTest {
+    public static void main(String[] args)throws Exception{
+        File folder=new File(args[0]);
+        byte[] data=new byte[80003];
+        new Random(33).nextBytes(data);
+        if(args.length>1){
+            ExportQueue.stage(folder,0,out->{out.write(data);return true;});
+            ExportQueue.stage(folder,1,out->{out.write(1);Runtime.getRuntime().halt(42);return true;});
+            throw new AssertionError();
+        }
+        File[] pending=ExportQueue.pending(folder);
+        assert pending.length==1&&folder.list().length==1;
+        for(int i=0;i<3;i++){
+            File f=i==0?pending[0]:ExportQueue.stage(folder,i,out->{out.write(data);return true;});
+            assert ExportQueue.format(f)==i;
+            try{
+                ExportQueue.deliver(f,()->{throw new IOException();},()->null);
+                throw new AssertionError();
+            }catch(IOException expected){}
+            assert ExportQueue.deliver(f,ByteArrayOutputStream::new,()->null)==ExportCheck.Result.UNREADABLE;
+            assert ExportQueue.deliver(f,ByteArrayOutputStream::new,()->new ByteArrayInputStream(new byte[]{1}))==ExportCheck.Result.DIFFERENT;
+            assert Arrays.equals(data,Files.readAllBytes(f.toPath()));
+            ByteArrayOutputStream target=new ByteArrayOutputStream();
+            assert ExportQueue.deliver(f,()->target,()->new ByteArrayInputStream(target.toByteArray()))==ExportCheck.Result.VERIFIED;
+            assert !f.exists()&&Arrays.equals(data,target.toByteArray());
+        }
+        File file=ExportQueue.stage(folder,0,out->{out.write(data);return true;});
+        assert ExportQueue.discard(file)&&!file.exists();
+        System.out.println("Export queue passed: process halt, partial cleanup, three formats, unavailable and mismatched output, exact retry and discard");
+    }
+}

@@ -201,16 +201,64 @@ public final class Lab extends Activity {
         });
     }
     private static final String[] formats={"PNG","JPEG","WebP"};
+    private java.io.File retry;
+    private java.io.File exportDir(){return new java.io.File(getNoBackupFilesDir(),"exports");}
+    private void recoverExports(){
+        lock(true,"Checking exports…");
+        worker.execute(()->{
+            try{
+                java.io.File[] files=ExportQueue.pending(exportDir());
+                String[] labels=new String[files.length];
+                java.text.DateFormat date=java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.SHORT,java.text.DateFormat.MEDIUM);
+                for(int i=0;i<files.length;i++)labels[i]=(i+1)+". "+formats[ExportQueue.format(files[i])]+" • "+
+                    date.format(new java.util.Date(files[i].lastModified()))+" • "+
+                    android.text.format.Formatter.formatFileSize(this,files[i].length());
+                runOnUiThread(()->{
+                    if(isFinishing()||isDestroyed())return;
+                    lock(false,files.length==0?"No pending exports":"Select a recovery copy");
+                    if(files.length==0)return;
+                    new android.app.AlertDialog.Builder(this).setTitle("Pending exports")
+                        .setItems(labels,(d,i)->new android.app.AlertDialog.Builder(this)
+                            .setTitle(labels[i]).setMessage("Check Files first. An unverified save may already exist. Discard removes only this private copy.")
+                            .setPositiveButton("Save again",(dialog,which)->{
+                                retry=files[i];pickOutput(ExportQueue.format(retry),20);
+                            }).setNegativeButton("Cancel",null)
+                            .setNeutralButton("Discard",(dialog,which)->{
+                                lock(true,"Removing copy…");
+                                worker.execute(()->{
+                                    boolean removed=ExportQueue.discard(files[i]);
+                                    runOnUiThread(()->lock(false,removed?"Recovery copy removed":"Copy unavailable"));
+                                });
+                            }).show()).show();
+                });
+            }catch(java.io.IOException e){runOnUiThread(()->lock(false,"Could not list pending exports"));}
+        });
+    }
+    private void deliver(java.io.File file,android.net.Uri uri,String description){
+        String message;
+        try{
+            ExportCheck.Result check=ExportQueue.deliver(file,()->getContentResolver().openOutputStream(uri,"wt"),
+                ()->getContentResolver().openInputStream(uri));
+            message=check==ExportCheck.Result.VERIFIED?description+" • saved and verified":
+                check==ExportCheck.Result.DIFFERENT?"File differs • Export → Pending exports":
+                "Unverified • check Files or Export → Pending exports";
+        }catch(Exception error){message="Save failed • Export → Pending exports";}
+        String msg=message;
+        runOnUiThread(()->{lock(false,msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
+    }
     private Bitmap pendingExport;
     @Override public Object onRetainNonConfigurationInstance(){return pendingExport;}
     private android.net.Uri originalUri;
     private int originalWidth,originalHeight;
     private void chooseOutput(int format,Bitmap image){
-        pendingExport=image;
+        pendingExport=image;pickOutput(format,10);
+    }
+    private void pickOutput(int format,int base){
         String[] types={"image/png","image/jpeg","image/webp"};
         String[] ends={"png","jpg","webp"};
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
-            .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),10+format);
+            .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),base+format);
     }
     private static PortraitStrip.Map mapOf(Bitmap bitmap){
         int w=bitmap.getWidth(),h=bitmap.getHeight();
@@ -286,6 +334,7 @@ public final class Lab extends Activity {
         String title="Export edits";
         if(larger&&!full)title=portrait!=0&&mask==null?"Preview only • no mask":"Preview only • source exceeds size limit";
         new android.app.AlertDialog.Builder(this).setTitle(title)
+            .setNeutralButton("Pending exports",(dialog,which)->recoverExports())
             .setItems(options,(d,i)->{if(i>=3)largeExport(i-3);else chooseOutput(i,result);}).show();
     }
     private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
@@ -300,14 +349,8 @@ public final class Lab extends Activity {
         Bitmap.CompressFormat format=index==0?Bitmap.CompressFormat.PNG:index==1?Bitmap.CompressFormat.JPEG:
             android.os.Build.VERSION.SDK_INT>=30?Bitmap.CompressFormat.WEBP_LOSSY:Bitmap.CompressFormat.WEBP;
         Bitmap output=image;
-        ExportCheck.Result check=ExportCheck.save(getContentResolver().openOutputStream(uri,"wt"),
-            stream->output.compress(format,index==0?100:95,stream),
-            ()->getContentResolver().openInputStream(uri));
-        String msg=check==ExportCheck.Result.VERIFIED?
-            formats[index]+" saved and verified • "+output.getWidth()+" × "+output.getHeight():
-            check==ExportCheck.Result.DIFFERENT?"Export differs • retry in a new file":
-            "Export written • reopen in Files to check";
-        runOnUiThread(()->{lock(false,msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
+        java.io.File file=ExportQueue.stage(exportDir(),index,stream->output.compress(format,index==0?100:95,stream));
+        deliver(file,uri,formats[index]+" "+output.getWidth()+" × "+output.getHeight());
     }
     private int filter,strength=100;
     private void filters(){
@@ -361,7 +404,14 @@ public final class Lab extends Activity {
     protected void onActivityResult(int req,int code,Intent data){
         super.onActivityResult(req,code,data);
         if(code!=RESULT_OK||data==null){
-            if(req>=10){pendingExport=null;status.setText("Export cancelled");}
+            if(req>=10){pendingExport=null;retry=null;status.setText("Export cancelled");}
+            return;
+        }
+        if(req>=20){
+            java.io.File file=retry;retry=null;
+            if(file==null||data.getData()==null){status.setText("Retry interrupted • check Pending exports");return;}
+            lock(true,"Retrying export…");
+            worker.execute(()->deliver(file,data.getData(),formats[ExportQueue.format(file)]));
             return;
         }
         if(req>=10&&pendingExport==null){status.setText("Export interrupted • reopen your photo");return;}
