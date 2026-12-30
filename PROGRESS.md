@@ -159,3 +159,7 @@ Pinned Auto shot now checks fresh angle alignment throughout the framing hold. A
 ## Phase 7 ongoing — Android 0.29 local test
 
 Added a final JPEG queue check on camera close, per-request ownership and a timeout that restarts the camera if no image arrives. ARM64 debug build passed with ten deprecation warnings. JVM checks passed 1,000 request cycles, stale callback rejection, duplicate completion, 15–45 s deadlines, capture recovery and reconciliation. All verify-android.sh regressions passed. V3 signer matches 0.28. ZIP and 16 KB alignment passed. Device interruption timing, earlier crashes, live Pinterest, Maestro and Xcode remain unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.30 local test
+
+Added selective staged JPEG recovery. ARM64 debug build passed with ten deprecation warnings. JVM tests passed blocked first save, exact second-photo recovery, stale selection, unrelated file exclusion, interrupted writes, process halt and reconciliation. All verify-android.sh regressions passed. V3 signer matches 0.29. ZIP integrity and 16 KB alignment passed. Physical MediaStore, prior crashes, live Pinterest, Maestro and Xcode remain unverified. No publication or OTA refresh.

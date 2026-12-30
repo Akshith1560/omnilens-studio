@@ -47,6 +47,29 @@ public class CaptureQueueTest {
             return "existing";
         }));
         assert dir.list().length==0;
+        File first=new File(dir,"OmniLens_1.jpg"),second=new File(dir,"OmniLens_2.jpg");
+        Files.write(second.toPath(),photo);
+        Files.write(first.toPath(),original);
+        File partial=new File(dir,"OmniLens_3.part");
+        Files.write(partial.toPath(),original);
+        File other=new File(dir,"other.jpg");
+        Files.write(other.toPath(),original);
+        assert Arrays.equals(CaptureQueue.pending(dir),new File[]{first,second});
+        try{
+            CaptureQueue.recover(dir,first.getName(),file->{throw new IOException("blocked");});
+            throw new AssertionError();
+        }catch(IOException expected){assert expected.getMessage().equals("blocked");}
+        assert "second".equals(CaptureQueue.recover(dir,second.getName(),file->{
+            assert Arrays.equals(photo,Files.readAllBytes(file.toPath()));
+            return "second";
+        }));
+        assert !second.exists()&&first.exists()&&partial.exists()&&other.exists();
+        for(String name:new String[]{second.getName(),"../OmniLens_1.jpg","other.jpg",partial.getName()})
+            assert CaptureQueue.recover(dir,name,file->{throw new AssertionError();})==null;
+        assert "saved".equals(CaptureQueue.recover(dir,first.getName(),restore));
+        assert CaptureQueue.pending(dir).length==0;
+        Files.delete(partial.toPath());Files.delete(other.toPath());
+        System.out.println("Selective recovery passed: blocked first photo, exact second photo, stale selection and unrelated files");
         System.out.println("Reconciliation passed: unavailable, truncated, extended, altered and fragmented input");
         System.out.println("Capture recovery passed: process halt, partial file, storage failure, byte equality and cleanup");
     }

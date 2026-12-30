@@ -27,6 +27,23 @@ final class CaptureQueue {
 
     interface Sink { String publish(File source) throws IOException; }
 
+    static synchronized File[] pending(File folder)throws IOException{
+        Files.createDirectories(folder.toPath());
+        File[] files=folder.listFiles(file->file.getName().startsWith("OmniLens_")
+            &&file.getName().endsWith(".jpg")&&Files.isRegularFile(file.toPath(),LinkOption.NOFOLLOW_LINKS));
+        if(files==null)throw new IOException("Cannot list staged photos");
+        Arrays.sort(files);
+        return files;
+    }
+
+    // Recheck membership after the picker returns. Never substitute another file.
+    static synchronized String recover(File folder,String name,Sink sink)throws IOException{
+        for(File file:pending(folder)){
+            if(file.getName().equals(name))return publish(file,sink);
+        }
+        return null;
+    }
+
     // Serialize recovery and new writes across activity recreations.
     static synchronized String save(File folder, byte[] jpeg, Sink sink) throws IOException {
         Files.createDirectories(folder.toPath());
@@ -34,9 +51,8 @@ final class CaptureQueue {
         if(stale!=null) for(File f:stale) Files.deleteIfExists(f.toPath());
         File ready;
         if(jpeg==null){
-            File[] pending=folder.listFiles((dir,name)->name.startsWith("OmniLens_")&&name.endsWith(".jpg"));
-            if(pending==null||pending.length==0)return null;
-            Arrays.sort(pending);
+            File[] pending=pending(folder);
+            if(pending.length==0)return null;
             ready=pending[0];
         }else{
             if(jpeg.length==0)throw new IOException("Empty capture");
@@ -49,6 +65,10 @@ final class CaptureQueue {
             }
             Files.move(temp.toPath(),ready.toPath(),StandardCopyOption.ATOMIC_MOVE);
         }
+        return publish(ready,sink);
+    }
+
+    private static String publish(File ready,Sink sink)throws IOException{
         String location=sink.publish(ready);
         if(location==null||location.isEmpty())throw new IOException("Missing destination");
         Files.delete(ready.toPath());

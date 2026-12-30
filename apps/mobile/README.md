@@ -99,3 +99,7 @@ Load a reference, optionally pin the desired camera angle under Pro, then tap Au
 ### Android 0.29 capture interruptions
 
 When the camera closes, Studio checks once for an already queued JPEG before releasing the reader. If no photo has arrived, a capture interrupted by backgrounding can still be lost. Wait for saving to finish. A missing camera response triggers a preview restart after 15 seconds plus the requested manual exposure duration. No automatic retake occurs. Pro → Recover pending JPEG remains available for staged files.
+
+### Android 0.30 selective recovery
+
+Camera → Pro → Recover pending JPEG lists staged photos by time and file size. Choose one to retry its save. Failed and unselected items remain staged. If the chosen photo has already been recovered, no other photo is substituted. Partial files and captures lost before staging cannot be recovered this way.

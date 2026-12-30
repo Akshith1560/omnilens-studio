@@ -139,7 +139,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             }
             if(item==9){guide.toggleMeter();return;}
             if(item==8){guide.toggleVoice();return;}
-            if(item==7){save(null);return;}
+            if(item==7){chooseRecovery();return;}
             if(item==6){importGeneration++;look=null;guide.set(null);return;}
             if(item==1){
                 int[] af=caps.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
@@ -523,17 +523,46 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         }
         if(!awaiting.finish())return;
         clearDeadline();
-        save(bytes);
+        save(bytes,null);
     }
-    private void save(byte[] bytes){
+    private File captureFolder(){return new File(getNoBackupFilesDir(),"captures");}
+    private void chooseRecovery(){
+        info.setText("Checking pending photos…");
+        io.execute(()->{
+            try{
+                File[] files=CaptureQueue.pending(captureFolder());
+                String[] labels=new String[files.length];
+                java.text.DateFormat date=java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.SHORT,java.text.DateFormat.MEDIUM);
+                for(int i=0;i<files.length;i++){
+                    File file=files[i];
+                    labels[i]=(i+1)+". "+date.format(new Date(file.lastModified()))+" • "+
+                        android.text.format.Formatter.formatFileSize(this,file.length());
+                }
+                ui.post(()->{
+                    if(!active||taking||isFinishing()||isDestroyed())return;
+                    if(files.length==0){info.setText("No pending photos");return;}
+                    info.setText("Pending photos • "+files.length);
+                    new android.app.AlertDialog.Builder(this).setTitle("Recover a JPEG")
+                        .setItems(labels,(d,index)->{
+                            if(active&&!taking)save(null,files[index].getName());
+                        }).setNegativeButton("Cancel",null).show();
+                });
+            }catch(IOException error){
+                ui.post(()->info.setText("Could not list pending photos"));
+            }
+        });
+    }
+    private void save(byte[] bytes,String name){
         double[] selected=bytes==null?null:look;
         taking=saving=true;
         info.setText(bytes==null?"Checking pending photos…":"Saving original…");
         io.execute(()->{
             try{
-                String location=CaptureQueue.save(new File(getNoBackupFilesDir(),"captures"),bytes,this::publish);
+                String location=name==null?CaptureQueue.save(captureFolder(),bytes,this::publish):
+                    CaptureQueue.recover(captureFolder(),name,this::publish);
                 ui.post(()->{
-                    if(location==null){saving=taking=false;open();info.setText("No pending photos");return;}
+                    if(location==null){saving=taking=false;open();info.setText("Selected photo no longer pending");return;}
                     setResult(RESULT_OK,new Intent().putExtra("original",location).putExtra("look",selected));finish();
                 });
             }catch(Exception ex){
