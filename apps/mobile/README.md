@@ -137,3 +137,7 @@ Android 0.47 accepts a pasted caption with one public HTTPS Pin link under Camer
 ### Android 0.48 device regression checks
 
 With the 0.48 test APK installed and the phone cool, run `maestro test apps/mobile/tests/native-jobs.yaml`. It launches the built-in chart, records the 4K result, expects the portrait worker to report no person, then checks that Noir and the export dialog still work. A displayed median confirms completion only. Inspect the screenshot for the hardware timing gate (<16.6 ms). A timeout, thermal warning or worker error requires investigation. Repeat portrait with a real person and verify an exported file manually. The separate camera flow takes a photograph.
+
+### Android 0.49 exit history
+
+After an unexpected quit, reopen Diagnostics → Recent app exits on Android 11+. Check the timestamp, process, reason and last reported task. Android may omit or rate-limit task updates. A label can be stale. The app supplies only a fixed operation token, with no photo, filename or URL. Older builds may lack labels.

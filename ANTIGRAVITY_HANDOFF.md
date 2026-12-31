@@ -105,3 +105,7 @@ Phase 7 remains open. Run a fresh web production build with sufficient disk spac
 ## 0.48 follow-up on integration/android-0.48
 
 Fresh production web build and Playwright gate now passed. APK unchanged, SHA-256 47fbd4109535b1803f28a36e6a03384a174cf6cf39d6c1e8bd58d382b6417dc1. Next run maestro test apps/mobile/tests/native-jobs.yaml on a cool Redmi and inspect omnilens-4k-result. The test checks worker completion, not timing compliance. Run the four other flows and manual checks above. No adb, Maestro or Xcode in this workspace. Real camera, photo import, 4K and portrait exits still unverified. Phase 7 open. Signed updater absent. Keep license review before redistribution. About 90 MB free after moving webpack cache.
+
+## Android 0.49 local test
+
+/workspace/OmniLens-Studio-0.49.apk (code 49, SHA-256 7cf668c6eb2820f5754b82037ebda45fba7d73000f3d111271a81234445a792b). Continue on integration/android-0.48. On Redmi run native-jobs.yaml and repeat photo open, portrait, 4K and export checks. After unexpected exits inspect Diagnostics → Recent app exits for task, process, timestamp and reason. Labels can be missing or stale and cannot prove cause. JVM tests cover token handling only. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent. License review still required before redistribution. About 75 MB free.

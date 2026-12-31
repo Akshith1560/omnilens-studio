@@ -17,6 +17,7 @@ public final class NativeWorker extends Service {
             Bundle data=new Bundle();
             try{
                 Bitmap image=request.getData().getParcelable("image");
+                ExitReport.mark(this,image==null?ExitTask.BENCHMARK:ExitTask.PORTRAIT);
                 if(image==null){
                     System.loadLibrary("core_engine");
                     data.putDouble("ms",Lab.process(null,0,0,0,0,0,0));
@@ -28,7 +29,7 @@ public final class NativeWorker extends Service {
                     e instanceof LinkageError?NativeFailure.LIBRARY:NativeFailure.PROCESS;
                 data.putString("failure",reason.name());
                 android.util.Log.e("OmniLens","Native task failed",e);
-            }
+            }finally{ExitReport.mark(this,null);}
             response.setData(data);
             try{request.replyTo.send(response);}catch(RemoteException ignored){}
             return true;

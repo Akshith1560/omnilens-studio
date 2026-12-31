@@ -239,3 +239,7 @@ Local integration/android-0.48 merge 338331a includes Android 29a702a and origin
 ## Phase 7 ongoing — 0.48 integration verification
 
 No runtime changes. Reverified the existing 0.48 APK with verify-android.sh (exit 0), including new manifest package/version comparison. The isolated comparison rejected 0.47. Updated three stale Maestro flows and added native-jobs.yaml. Five YAML files parsed successfully, no device execution. Fresh Next 16.5.3 production webpack build passed, 3/3 static pages. Chromium Playwright with MODELS=/tmp passed RAW → WebGPU → depth → cutout → type → PNG, 1/1 in 56.593 s. Generated webpack cache moved to temporary storage. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.49 local test
+
+Added Android 11+ exit task labels for 4K, portrait segmentation, opening photos, camera captures, color references and image export. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including six bounded tokens, unknown data rejection and editor routing. Version 49, ZIP, dependency notices, native alignment and V3 signer matching 0.48 verified. Device exit history and previous crashes unverified. No publication or OTA refresh.

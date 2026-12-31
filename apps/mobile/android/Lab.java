@@ -491,6 +491,7 @@ public final class Lab extends Activity {
         if(data.getData()==null)return;
         lock(true,req>=10?"Saving…":"Opening…");
         worker.execute(()->{
+            ExitReport.mark(this,ExitTask.editor(req));
             try{
                 if(req<10){
                     int[] dimensions=new int[2];
@@ -530,6 +531,7 @@ public final class Lab extends Activity {
             }catch(OutOfMemoryError e){
                 runOnUiThread(()->lock(false,req>=10?"Low memory • retry export":"Low memory • try a smaller photo"));
             }catch(Exception e){runOnUiThread(()->lock(false,req>=10?"Export failed • retry in a new file":"Could not open this photo"));}
+            finally{ExitReport.mark(this,null);}
         });
     }
     protected void onDestroy(){if(pending!=null)pending.close();worker.shutdown();super.onDestroy();}
