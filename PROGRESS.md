@@ -231,3 +231,7 @@ Bounded overlapping camera reference decodes and recycled obsolete results. ARM6
 ## Phase 7 ongoing — Android 0.47 local test
 
 Added captioned Pinterest paste and preview metadata fallback. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including multiline share text, malformed and ambiguous links, unsupported preview hosts, fallback and Open Graph priority. APK version 47, V3 signer matching 0.46, ZIP integrity and native alignment verified. No live provider or device verification, release or OTA refresh.
+
+## Phase 7 ongoing — integrated 0.48 test build
+
+Local integration/android-0.48 merge 338331a includes Android 29a702a and origin/main f06544a (39 local and 9 incoming commits). Both ancestors verified. No main branch rewritten. ARM64 debug build completed with 11 warnings. verify-android.sh exited 0 including both packaged license texts and dependency notice assertions, ZIP, native alignment and recovery tests. V3 signer matches 0.47. Web ESLint, TypeScript and WINDROSE syntax passed. Chromium on localhost passed four worlds, keyboard wrap and kit addition. Studio Playwright initially failed its console check on a 404. Added public/favicon.ico, confirmed HTTP 200 and reran with MODELS=/tmp on the existing Next production build. RAW → WebGPU → depth → cutout → type → PNG passed 1/1 in 32.896 s. No fresh Next build or device verification. No publication or signed OTA refresh.
