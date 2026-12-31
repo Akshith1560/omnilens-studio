@@ -30,16 +30,19 @@ final class StripRenderer {
         int[] sliders=state.sliders;
         int rows=Math.max(1,262144/width);
         int[] previous=new int[width];
+        int[] input=new int[Math.min(height,rows+2)*width];
+        // Sharpening needs unmodified neighbors. Point operations can run in place.
+        int[] pixels=sliders[3]==0?input:new int[input.length];
         for(int y=0;y<height;y+=rows){
             int n=Math.min(rows,height-y);
             int top=y==0?0:1,bottom=y+n==height?0:1;
-            int[] pixels=new int[(top+n+bottom)*width];
-            image.read(pixels,y-top,top+n+bottom);
-            if(top!=0)System.arraycopy(previous,0,pixels,0,width);
-            System.arraycopy(pixels,(top+n-1)*width,previous,0,width);
-            PreviewPixels.edit(pixels,width,(sliders[0]-50)*.06f,sliders[1]/50f,sliders[2]/100f,sliders[3]/100f);
-            if(look!=null)look.apply(pixels,state.match);
-            Filters.apply(pixels,state.filter,state.strength);
+            int length=(top+n+bottom)*width;
+            image.read(input,y-top,top+n+bottom);
+            if(top!=0)System.arraycopy(previous,0,input,0,width);
+            System.arraycopy(input,(top+n-1)*width,previous,0,width);
+            PreviewPixels.edit(input,pixels,length,width,(sliders[0]-50)*.06f,sliders[1]/50f,sliders[2]/100f,sliders[3]/100f);
+            if(look!=null)look.apply(pixels,state.match,length);
+            Filters.apply(pixels,state.filter,state.strength,length);
             image.write(pixels,top*width,y,n);
         }
     }

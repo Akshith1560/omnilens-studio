@@ -61,9 +61,12 @@ final class ReferenceLook {
         return (a[i]*(1-u)+a[i+1]*u)*(1-v)+(a[i+N]*(1-u)+a[i+N+1]*u)*v;
     }
     void apply(int[] pixels,int percent){
+        apply(pixels,percent,pixels.length);
+    }
+    void apply(int[] pixels,int percent,int length){
         if(percent<=0)return;
         float mix=Math.min(100,percent)/100f;
-        for(int i=0;i<pixels.length;i++){
+        for(int i=0;i<length;i++){
             int p=pixels[i],r=p>>16&255,g=p>>8&255,b=p&255;
             int base=(r>>4)+N*((g>>4)+N*(b>>4));
             float u=weight(r),v=weight(g),w=weight(b);

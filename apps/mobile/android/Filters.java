@@ -21,10 +21,13 @@ final class Filters {
     }
     static int channel(float value){return Math.max(0,Math.min(255,Math.round(value)));}
     static void apply(int[] pixels,int index,int strength){
+        apply(pixels,index,strength,pixels.length);
+    }
+    static void apply(int[] pixels,int index,int strength,int length){
         if(index==0||strength==0)return;
         if(index>=looks.length){
             int[] ramp=gradients[index-looks.length];
-            for(int i=0;i<pixels.length;i++){
+            for(int i=0;i<length;i++){
                 int p=pixels[i],r=p>>16&255,g=p>>8&255,b=p&255;
                 float y=(2126*r+7152*g+722*b)/10000f;
                 int j=y<128?0:1;
@@ -37,7 +40,7 @@ final class Filters {
         }
         float[] t=looks[index];
         float mix=strength/100f;
-        for(int i=0;i<pixels.length;i++){
+        for(int i=0;i<length;i++){
             int p=pixels[i],r=p>>16&255,g=p>>8&255,b=p&255;
             float y=.2126f*r+.7152f*g+.0722f*b;
             float base=(y-128)*t[1]+128+t[2],s=t[0]*t[1];

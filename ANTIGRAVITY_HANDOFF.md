@@ -117,3 +117,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.51 local test
 
 /workspace/OmniLens-Studio-0.51.apk (code 51, SHA-256 4bdf66abef583fd73b928d5141934fd11623df3754c7defe05cdb4224ce43dd3). Continue on integration/android-0.48. On Redmi combine a filter and detail with all portrait modes. Compare preview and export edges, alpha, blur, undo and repeated mode changes. Measure memory and latency. JVM tests use arrays and do not cover Android bitmap rounding or real inference. Repeat native-jobs.yaml and prior import and export checks. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent. License review pending before redistribution. About 46 MB free.
+
+## Android 0.52 local test
+
+/workspace/OmniLens-Studio-0.52.apk (code 52, SHA-256 45abe9143c032ca35a771a67d689186ee316493c3667a88b2af79c704e79b013). Continue on integration/android-0.48. On Redmi check repeated Detail and color edits with source-size export. Inspect strip seams and bottom edges and profile allocation and latency. JVM array tests cannot confirm Android memory behavior. Repeat portrait, photo open, 4K and native-jobs.yaml checks. No adb, Maestro or Xcode. Phase 7 open, signed updater absent. Review licensing before redistribution. About 31 MB free, stage in /dev/shm.

@@ -251,3 +251,7 @@ Added numeric build codes to exit task summaries and displayed available Android
 ## Phase 7 ongoing — Android 0.51 local test
 
 Editor preview uses strip rendering for adjustments and portrait effects on a single output bitmap. ARM64 debug build passed with 11 warnings. Corrected a duplicate test variable and reran verify-android.sh successfully. JVM filtered color pop matched the full-frame calculation at all 2,560,000 pixels. Largest individual row buffer was 264,000 ints. Existing portrait suite passed 3,151,872 output pixels. Version 51, ZIP, notices, alignment and V3 signer matching 0.50 verified. No phone memory or crash verification, publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.52 local test
+
+Reused strip buffers per adjustment render in preview and source-size export. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests verified buffer identity and exact full-frame parity at 4096×129 with Detail at 0 and 100, including a one-row tail. 3840×2160 parity and the 1600 square portrait test passed. APK version 52, ZIP, notices, native alignment and V3 signer matching 0.51 verified. No device profiling, publication or OTA refresh.

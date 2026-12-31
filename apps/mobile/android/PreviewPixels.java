@@ -17,12 +17,14 @@ final class PreviewPixels {
         return Math.max(0,Math.min(255,Math.round(x)));
     }
     static void edit(int[] pixels,int width,float ev,float saturation,float film,float detail) {
+        edit(detail==0?pixels:pixels.clone(),pixels,pixels.length,width,ev,saturation,film,detail);
+    }
+    static void edit(int[] src,int[] pixels,int length,int width,float ev,float saturation,float film,float detail){
         float gain=(float)Math.pow(2,ev/2.2);
-        int[] src=detail==0?pixels:pixels.clone();
-        for(int i=0;i<src.length;i++){
+        for(int i=0;i<length;i++){
             int p=src[i];
             float r=(p>>16)&255,g=(p>>8)&255,b=p&255;
-            if(detail>0 && i>=width && i+width<src.length && i%width>0 && i%width<width-1){
+            if(detail>0 && i>=width && i+width<length && i%width>0 && i%width<width-1){
                 int l=src[i-1],h=src[i+1],u=src[i-width],d=src[i+width];
                 r+=detail*(r-average(l,h,u,d,16));
                 g+=detail*(g-average(l,h,u,d,8));
