@@ -25,6 +25,12 @@ public class ExitTaskTest {
         System.out.println("Exit history passed: legacy and versioned tasks, invalid summaries and memory units");
         assert ExitTask.describe(null).isEmpty();
         assert ExitTask.describe("content://gallery/private.jpg".getBytes()).isEmpty();
+        String empty=ExitTask.report(0,28,"History unavailable",null);
+        assert empty.equals("OmniLens Studio • Android API 28\n\nRecent app exits\nHistory unavailable");
+        String report=ExitTask.report(64,35,"Native crash","No result recorded");
+        assert report.contains("Android API 35 • Installed build 64");
+        assert report.endsWith("Recent app exits\nNative crash\n\nLast 4K attempt\nNo result recorded");
+        System.out.println("Diagnostic text passed: missing history, build metadata and interrupted 4K attempt");
         assert ExitTask.editor(1)==ExitTask.PHOTO;
         assert ExitTask.editor(3)==ExitTask.CAMERA;
         assert ExitTask.editor(4)==ExitTask.COLOR;

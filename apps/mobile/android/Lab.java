@@ -219,12 +219,18 @@ public final class Lab extends Activity {
                 if(index==0){runNative(true);return;}
                 lock(true,"Checking Android exit history…");
                 worker.execute(()->{
-                    String report=ExitReport.read(this);
+                    String report=ExitReport.report(this,last);
                     runOnUiThread(()->{
                         if(isDestroyed()||isFinishing())return;
-                        lock(false,"Exit history stays on this device");
+                        lock(false,"Review the report before sharing");
                         new android.app.AlertDialog.Builder(this).setTitle("Recent app exits")
-                            .setMessage(report).setPositiveButton("Done",null).show();
+                            .setMessage(report).setPositiveButton("Done",null)
+                            .setNeutralButton("Share text",(d,w)->{
+                                Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT,report);
+                                try{startActivity(Intent.createChooser(send,"Share diagnostics"));}
+                                catch(RuntimeException unavailable){status.setText("Sharing unavailable on this device");}
+                            }).show();
                     });
                 });
             }).show();

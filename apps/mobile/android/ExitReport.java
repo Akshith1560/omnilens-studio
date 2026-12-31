@@ -28,6 +28,9 @@ final class ExitReport {
             // Android may rate-limit summaries. Diagnostics must never stop an edit.
         }
     }
+    static String report(Context context,String last){
+        return ExitTask.report(build(context),Build.VERSION.SDK_INT,read(context),last);
+    }
     static String read(Context context){
         if(Build.VERSION.SDK_INT<30)return "Android 11 or later is required for exit history.";
         try{
@@ -35,8 +38,6 @@ final class ExitReport {
             if(manager==null)return "Android exit history is unavailable.";
             DateFormat time=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT);
             StringBuilder report=new StringBuilder();
-            long installed=build(context);
-            if(installed>0)report.append("Installed build ").append(installed).append("\n\n");
             int count=0;
             for(ApplicationExitInfo e:manager.getHistoricalProcessExitReasons(context.getPackageName(),0,32)){
                 String reason;

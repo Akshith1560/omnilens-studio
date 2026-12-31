@@ -163,3 +163,7 @@ For an unverified save, open Export → Pending exports, select the recovery cop
 ### Android 0.56 recovery previews
 
 Select a pending export to see a thumbnail and dimensions when available. Save again and Check saved file remain available if thumbnail decoding fails. Discard asks for confirmation. Keep retains the private copy. Discard never removes an external save.
+
+### Android 0.64 diagnostics
+
+Open Studio diagnostics → Recent app exits to review the installed build, Android API level, available exit records and last 4K attempt. Android versions before 11 lack exit history. Review timestamps before choosing Share text. The system chooser receives the displayed text only. Close the report with Done to keep it local.

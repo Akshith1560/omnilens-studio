@@ -299,3 +299,7 @@ Studio diagnostics retains the last 4K callback result locally. ARM64 debug buil
 ## Phase 7 ongoing — Android 0.63 local test
 
 Record 4K start time and clear previous timing in one background preference commit before binding. Studio diagnostics now offers Last 4K attempt. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including five JVM summary states (empty, legacy, interrupted, completed, skipped). Verified version 63, ZIP integrity, notices, native alignment and V3 signer matching 0.62. Process death and UI persistence require device verification. No release or OTA.
+
+## Phase 7 ongoing — Android 0.64 local test
+
+Recent app exits combines build and Android API metadata, available exit history and the last 4K attempt. Share text opens the Android chooser on request. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including missing history, build metadata and interrupted attempt formatting. Verified version 64, ZIP integrity, notices, native alignment and V3 signer matching 0.63. Android chooser and crash behavior remain unverified. No release or OTA.

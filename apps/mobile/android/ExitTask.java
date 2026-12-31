@@ -19,6 +19,12 @@ enum ExitTask {
         if(build<=0)return summary();
         return ("omnilens-v2/"+build+"/"+name()).getBytes(StandardCharsets.US_ASCII);
     }
+    static String report(long build,int api,String history,String last){
+        String header="OmniLens Studio • Android API "+api;
+        if(build>0)header+=" • Installed build "+build;
+        return header+"\n\nRecent app exits\n"+history+
+            (last==null?"":"\n\nLast 4K attempt\n"+last);
+    }
     static String memory(long pssKiB){
         if(pssKiB<=0)return "";
         return " • Last PSS "+(pssKiB<1024?"<1":Long.toString(pssKiB/1024))+" MiB";
