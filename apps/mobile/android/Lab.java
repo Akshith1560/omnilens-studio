@@ -281,6 +281,9 @@ public final class Lab extends Activity {
         worker.execute(()->{
             try{
                 java.io.File[] files=ExportQueue.pending(exportDir());
+                long bytes=0;
+                for(java.io.File file:files)bytes+=file.length();
+                String total=android.text.format.Formatter.formatFileSize(this,bytes);
                 String[] labels=new String[files.length];
                 java.text.DateFormat date=java.text.DateFormat.getDateTimeInstance(
                     java.text.DateFormat.SHORT,java.text.DateFormat.MEDIUM);
@@ -291,7 +294,7 @@ public final class Lab extends Activity {
                     if(isFinishing()||isDestroyed())return;
                     lock(false,files.length==0?"No pending exports":"Select a recovery copy");
                     if(files.length==0)return;
-                    new android.app.AlertDialog.Builder(this).setTitle("Pending exports")
+                    new android.app.AlertDialog.Builder(this).setTitle("Pending exports • "+total)
                         .setItems(labels,(d,i)->previewPending(files[i],labels[i])).show();
                 });
             }catch(java.io.IOException e){runOnUiThread(()->lock(false,"Could not list pending exports"));}
@@ -383,7 +386,7 @@ public final class Lab extends Activity {
             message=check==ExportCheck.Result.VERIFIED?description+" • saved and verified":
                 check==ExportCheck.Result.DIFFERENT?"File differs • Export → Pending exports":
                 "Unverified • check Files or Export → Pending exports";
-        }catch(Exception error){message="Save failed • Export → Pending exports";}
+        }catch(Exception error){message="Save failed • retry elsewhere via Export → Pending exports";}
         String msg=message;
         runOnUiThread(()->{lock(false,msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
     }
@@ -401,8 +404,11 @@ public final class Lab extends Activity {
                     lock(false,"Choose where to save "+formats[format]);
                     pickOutput(format,10);
                 });
-            }catch(Exception|OutOfMemoryError error){
-                runOnUiThread(()->lock(false,"Encoding failed • check free space or try a smaller export"));
+            }catch(OutOfMemoryError error){
+                runOnUiThread(()->lock(false,"Low memory • try a smaller export"));
+            }catch(Exception error){
+                String free=android.text.format.Formatter.formatFileSize(this,getNoBackupFilesDir().getUsableSpace());
+                runOnUiThread(()->lock(false,"Encoding failed • "+free+" available locally • try a smaller export"));
             }finally{ExitReport.mark(this,null);}
         });
     }

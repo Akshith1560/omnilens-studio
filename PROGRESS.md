@@ -275,3 +275,7 @@ Added on-demand recovery thumbnails, dimensions and discard confirmation. ARM64 
 ## Phase 7 ongoing — Android 0.57 local test
 
 Stage encoded exports before opening the system picker and restore the staged filename instead of retaining a rendered bitmap. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests covered all four encoding IDs, fresh cancellation, retry and check retention, mismatched requests and queue restart. Version 57, ZIP, license notices, native alignment and V3 signer matching 0.56 verified. Android picker lifecycle and memory behavior unverified. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.58 local test
+
+Pending exports shows total recovery size. Encoding errors distinguish low memory and report usable local storage on other failures. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including partial staging cleanup after IOException or encoder refusal and byte-identical recovery after simulated mid-write failure for four format IDs. Verified version 58, ZIP integrity, notices, native alignment and V3 signer matching 0.57. Device behavior remains unverified. No release or OTA.

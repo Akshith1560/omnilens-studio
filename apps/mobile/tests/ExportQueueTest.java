@@ -23,6 +23,18 @@ public class ExportQueueTest {
         }
         File[] pending=ExportQueue.pending(folder);
         assert pending.length==1&&folder.list().length==1;
+        for(boolean throwsError:new boolean[]{false,true}){
+            try{
+                ExportQueue.stage(folder,0,out->{
+                    out.write(data,0,100);
+                    if(throwsError)throw new IOException("Storage full");
+                    return false;
+                });
+                throw new AssertionError();
+            }catch(IOException expected){}
+            assert folder.list().length==1&&Arrays.equals(data,Files.readAllBytes(pending[0].toPath()));
+        }
+        System.out.println("Partial staging cleanup passed for IOException and encoder refusal");
         String saved=pending[0].getName();
         assert pending[0].equals(ExportQueue.restore(folder,saved));
         for(String invalid:new String[]{null,"",saved+".part","../"+saved,"edit-1/../../"+saved,"edit-other.png"})
@@ -49,6 +61,16 @@ public class ExportQueueTest {
                 ExportQueue.deliver(f,()->{throw new IOException();},()->null);
                 throw new AssertionError();
             }catch(IOException expected){}
+            try{
+                ExportQueue.deliver(f,()->new OutputStream(){
+                    int written;
+                    public void write(int value)throws IOException{
+                        if(++written>100)throw new IOException("Destination full");
+                    }
+                },()->{throw new AssertionError();});
+                throw new AssertionError();
+            }catch(IOException expected){}
+            assert Arrays.equals(data,Files.readAllBytes(f.toPath()));
             assert ExportQueue.deliver(f,ByteArrayOutputStream::new,()->null)==ExportCheck.Result.UNREADABLE;
             assert ExportQueue.deliver(f,ByteArrayOutputStream::new,()->new ByteArrayInputStream(new byte[]{1}))==ExportCheck.Result.DIFFERENT;
             assert Arrays.equals(data,Files.readAllBytes(f.toPath()));
