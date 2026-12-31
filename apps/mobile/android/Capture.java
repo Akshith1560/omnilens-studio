@@ -249,9 +249,9 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         referenceMenu=dialog.setItems(items,(d,index)->{
             if(index==0)startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),44);
             else if(index==1){
-                EditText link=new EditText(this);link.setSingleLine();link.setHint("https://pin.it/…");
+                EditText link=new EditText(this);link.setMaxLines(4);link.setHint("https://pin.it/…");
                 new android.app.AlertDialog.Builder(this).setTitle("Public Pinterest link")
-                    .setMessage("Paste a Pin or i.pinimg.com image URL. Only the reference is downloaded. For private pins, use Gallery.")
+                    .setMessage("Paste a share message with one public Pin link or an i.pinimg.com image URL. For private pins, use Gallery.")
                     .setView(link).setNegativeButton("Cancel",null)
                     .setPositiveButton("Load",(v,i)->loadGuide(null,link.getText().toString())).show();
             }else if(index==5)guide.compare(this,imports);

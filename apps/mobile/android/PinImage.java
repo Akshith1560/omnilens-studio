@@ -9,25 +9,41 @@ import java.util.regex.*;
 
 final class PinImage {
     static URI check(String text) throws IOException {
-        URI u=URI.create(text.trim());
+        URI u;
+        try{u=URI.create(text.trim());}
+        catch(IllegalArgumentException invalid){throw new IOException("Invalid link",invalid);}
         String h=u.getHost();
         if(!"https".equalsIgnoreCase(u.getScheme())||h==null||u.getUserInfo()!=null||
            u.getPort()!=-1||!(h.equals("pin.it")||h.equals("pinterest.com")||
            h.endsWith(".pinterest.com")||h.equals("i.pinimg.com")))throw new IOException("Unsupported link");
         return u;
     }
+    static URI sharedLink(String text)throws IOException{
+        if(text.length()>16384)throw new IOException("Share message too long");
+        Matcher links=Pattern.compile("(?i)(?:^|[\\s(<])https?://[^\\s>]+").matcher(text);
+        if(!links.find())throw new IOException("Missing Pin link");
+        String link=links.group().replaceFirst("^[\\s(<]","").replaceFirst("[.,!;)]++$","");
+        if(links.find())throw new IOException("Paste one link");
+        return check(link);
+    }
     static URI preview(String html) throws IOException {
         Matcher tags=Pattern.compile("(?is)<meta\\s+[^>]{1,4096}>").matcher(html);
-        Pattern key=Pattern.compile("(?i)\\s(?:property|name)\\s*=\\s*[\"']og:image[\"']");
+        Pattern key=Pattern.compile("(?i)\\s(?:property|name)\\s*=\\s*[\"'](og:image(?::secure_url|:url)?|twitter:image(?::src)?)[\"']");
         Pattern value=Pattern.compile("(?i)\\scontent\\s*=\\s*[\"']([^\"']+)[\"']");
+        URI fallback=null;
         while(tags.find()){
             String tag=tags.group();
             Matcher src=value.matcher(tag);
-            if(key.matcher(tag).find()&&src.find()){
-                URI u=check(src.group(1).replace("&amp;","&"));
-                if(u.getHost().equals("i.pinimg.com"))return u;
-            }
+            Matcher type=key.matcher(tag);
+            if(!type.find()||!src.find())continue;
+            URI u;
+            try{u=check(src.group(1).replace("&amp;","&"));}
+            catch(IOException unsupported){continue;}
+            if(!u.getHost().equals("i.pinimg.com"))continue;
+            if(type.group(1).regionMatches(true,0,"og:",0,3))return u;
+            if(fallback==null)fallback=u;
         }
+        if(fallback!=null)return fallback;
         throw new IOException("No public preview");
     }
     static byte[] read(InputStream input,int limit,BooleanSupplier cancelled) throws IOException {
@@ -42,7 +58,7 @@ final class PinImage {
         throw new InterruptedIOException("Import cancelled");
     }
     static byte[] fetch(String text,BooleanSupplier cancelled) throws IOException {
-        URI uri=check(text);
+        URI uri=sharedLink(text);
         for(int hop=0;hop<7;hop++){
             if(cancelled.getAsBoolean())throw new InterruptedIOException();
             HttpsURLConnection c=(HttpsURLConnection)uri.toURL().openConnection();

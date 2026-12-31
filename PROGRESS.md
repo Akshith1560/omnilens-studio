@@ -227,3 +227,7 @@ Separated camera imports from guide rendering with two import workers and one pe
 ## Phase 7 ongoing — Android 0.46 local test
 
 Bounded overlapping camera reference decodes and recycled obsolete results. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including simulated overlapping decodes, 512 and 384 pixel retries, cancellation, repeated failure and restored 1024 pixel limit. Verified version 46, V3 signer matching 0.45, ZIP integrity and native alignment. Actual Android memory use and previous crashes unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.47 local test
+
+Added captioned Pinterest paste and preview metadata fallback. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including multiline share text, malformed and ambiguous links, unsupported preview hosts, fallback and Open Graph priority. APK version 47, V3 signer matching 0.46, ZIP integrity and native alignment verified. No live provider or device verification, release or OTA refresh.

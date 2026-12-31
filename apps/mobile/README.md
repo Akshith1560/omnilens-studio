@@ -131,3 +131,5 @@ In Android 0.44 reopen Camera → Overlay while a Gallery or Pinterest reference
 Android 0.45 separates reference loading from guide rendering. One blocked import can be bypassed. If both import workers are blocked, only the latest pending selection waits for a free worker.
 
 Android 0.46 caps a camera reference at 1024 pixels on its long edge, or 768 if another decode is still running. A decoder memory error triggers one half-size retry unless cancelled. Pinterest retries reuse downloaded bytes. The limit applies only to reference images and leaves camera JPEG dimensions unchanged.
+
+Android 0.47 accepts a pasted caption with one public HTTPS Pin link under Camera → Overlay → Paste Pinterest link. Use a single link per message. Preview selection prefers Open Graph images and falls back to Twitter Card images hosted on i.pinimg.com. For private pins use Gallery.

@@ -115,6 +115,20 @@ public class OverlayTest {
         System.out.println("Reference reads passed: pre-cancel, mid-stream cancel, exact limit and overflow");
         assert PinImage.check("https://pin.it/abc").getHost().equals("pin.it");
         assert PinImage.check("https://www.pinterest.com/pin/123/").getPath().equals("/pin/123/");
+        assert PinImage.sharedLink("Take a look! 📌\nhttps://pin.it/abc").getPath().equals("/abc");
+        assert PinImage.sharedLink("Photo (https://www.pinterest.com/pin/123/).").getPath().equals("/pin/123/");
+        for(String invalid:new String[]{"https://pin.it/a https://pin.it/b","No link","http://pin.it/a",
+                "https://other.example/?url=https://pin.it/a","https://pin.it/%zz"}){
+            try{PinImage.sharedLink(invalid);throw new AssertionError(invalid);}catch(IOException expected){}
+        }
+        String fallback="<meta name='twitter:image' content='https://i.pinimg.com/f.jpg'>";
+        String invalidTag="<meta property='og:image' content='https://outside.example/a'>";
+        assert PinImage.preview(invalidTag+fallback).getPath().equals("/f.jpg");
+        for(String key:new String[]{"og:image","og:image:secure_url","og:image:url"}){
+            String preferred="<meta content='https://i.pinimg.com/p.jpg' property='"+key+"'>";
+            assert PinImage.preview(fallback+invalidTag+preferred).getPath().equals("/p.jpg");
+        }
+        System.out.println("Pin share text, ambiguous links, preview fallback and priority passed");
         String url="https://i.pinimg.com/123.jpg?a=1&amp;b=2";
         for(String tag:new String[]{"<meta property='og:image' content='"+url+"'>",
             "<META content=\""+url+"\" property=\"og:image\"/>"}){
