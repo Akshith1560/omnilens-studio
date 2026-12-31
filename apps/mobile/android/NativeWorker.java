@@ -19,8 +19,17 @@ public final class NativeWorker extends Service {
                 Bitmap image=request.getData().getParcelable("image");
                 ExitReport.mark(this,image==null?ExitTask.BENCHMARK:ExitTask.PORTRAIT);
                 if(image==null){
-                    System.loadLibrary("core_engine");
-                    data.putDouble("ms",Lab.process(null,0,0,0,0,0,0));
+                    android.app.ActivityManager manager=getSystemService(android.app.ActivityManager.class);
+                    android.app.ActivityManager.MemoryInfo memory=new android.app.ActivityManager.MemoryInfo();
+                    if(manager!=null)manager.getMemoryInfo(memory);
+                    if(manager==null){
+                        data.putString("failure",NativeFailure.START.name());
+                    }else if(!NativeFailure.benchmarkFits(memory.lowMemory,memory.availMem,memory.threshold)){
+                        data.putString("failure",NativeFailure.MEMORY.name());
+                    }else{
+                        System.loadLibrary("core_engine");
+                        data.putDouble("ms",Lab.process(null,0,0,0,0,0,0));
+                    }
                 }else data.putParcelable("mask",Portrait.mask(this,image));
             }catch(Portrait.InvalidModel e){
                 data.putString("failure",NativeFailure.MODEL.name());

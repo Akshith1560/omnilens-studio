@@ -10,6 +10,15 @@ public class NativeFailureTest {
         assert NativeFailure.describe(false,"unknown").equals("Portrait • Processing failed");
         for(double ms:new double[]{0,-1,Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY})
             assert !NativeFailure.validTime(ms);
+        long reserve=512L*1024*1024,limit=reserve+431308800L;
+        assert NativeFailure.benchmarkFits(false,limit,reserve);
+        assert !NativeFailure.benchmarkFits(false,limit-1,reserve);
+        assert !NativeFailure.benchmarkFits(true,Long.MAX_VALUE,reserve);
+        assert !NativeFailure.benchmarkFits(false,0,reserve);
+        assert !NativeFailure.benchmarkFits(false,limit,-1);
+        assert !NativeFailure.benchmarkFits(false,Long.MAX_VALUE,Long.MAX_VALUE-1);
+        assert NativeFailure.benchmarkFits(false,8L<<30,reserve);
+        System.out.println("4K memory preflight passed: 7 boundary and pressure cases");
         assert NativeFailure.validTime(16.6);
         assert NativeFailure.validTensor(new int[]{1,256,256,3},3);
         assert NativeFailure.validTensor(new int[]{1,256,256,1},1);

@@ -29,5 +29,11 @@ enum NativeFailure {
         if(!Float.isFinite(confidence))return -1;
         return Math.max(0,Math.min(255,Math.round(confidence*255)));
     }
+    // Rust measure() holds float RGBA on CPU and GPU plus packed output.
+    // Reserve one more float frame for upload staging on shared-memory GPUs.
+    static final long BENCHMARK_BYTES=3840L*2160*(16+16+4+16);
+    static boolean benchmarkFits(boolean lowMemory,long available,long threshold){
+        return !lowMemory&&threshold>=0&&available>=threshold&&available-threshold>=BENCHMARK_BYTES;
+    }
     static boolean validTime(double ms){return ms>0&&Double.isFinite(ms);}
 }

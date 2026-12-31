@@ -153,3 +153,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.60 local test
 
 /workspace/OmniLens-Studio-0.60.apk (code 60, SHA-256 5e5c6cba10595be924231126d67642d7414bdc0526b3e84fb9e9dee9a65e73a4). Continue on integration/android-0.48. After 0.59 preview memory changes, 0.60 adds portrait model checks. Packaged tensor metadata and JVM failure tests passed. On Redmi repeat AI Portrait on a clear selfie and a landscape, check live reference masking, then Open Photo, 4K Test and PNG readback. Collect exit diagnostics if the editor or worker stops. No adb, Maestro or Xcode here. Phase 7 remains open. Signed updater absent and redistribution license review pending. Only 9 MB free before archiving, reclaim generated cache space before rebuilding.
+
+## Android 0.61 local test
+
+/workspace/OmniLens-Studio-0.61.apk (code 61, SHA-256 5a20dea5792ba1a79eda7737d175aa4e29391988d4c525195b27081c61e74e36). Continue on integration/android-0.48. After 0.60 portrait validation, the 4K worker now checks memory before JNI. The 411 MiB estimate excludes driver overhead. On Redmi compare a normal 4K run with a low-memory skip, check Recent app exits and confirm editing still works. Retest AI Portrait, Open Photo and PNG readback. Phase 7 open. No adb, Maestro or Xcode. Signed updater absent and redistribution review pending. Moved generated Rust cache and two stale Android staging directories to /dev/shm/omni61-cache.srwpXe. About 100 MB free.
