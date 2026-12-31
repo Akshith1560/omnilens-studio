@@ -198,8 +198,13 @@ public final class Lab extends Activity {
         }catch(RuntimeException|OutOfMemoryError error){return "Codec check unavailable";}
     }
     private void diagnostics(){
-        String last=getPreferences(MODE_PRIVATE).getString("lastBenchmark",null);
-        new android.app.AlertDialog.Builder(this).setTitle(last==null?"Studio diagnostics":"Studio diagnostics\nLast result • "+last)
+        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
+        String last=NativeFailure.attemptSummary(prefs.getLong("benchmarkStarted",0),prefs.getString("lastBenchmark",null));
+        android.app.AlertDialog.Builder menu=new android.app.AlertDialog.Builder(this).setTitle("Studio diagnostics");
+        if(last!=null)menu.setNeutralButton("Last 4K attempt",(d,w)->
+            new android.app.AlertDialog.Builder(this).setTitle("Last 4K attempt")
+                .setMessage(last).setPositiveButton("Done",null).show());
+        menu
             .setItems(android.os.Build.VERSION.SDK_INT>=30?
                 new String[]{"Run 4K test","Recent app exits","Test lossless exports"}:
                 new String[]{"Run 4K test","Recent app exits"},(dialog,index)->{
@@ -231,6 +236,19 @@ public final class Lab extends Activity {
             return;
         }
         lock(true,benchmark?"Testing 4K GPU performance…":"Looking for a person…");
+        if(!benchmark){startNative(false);return;}
+        // Persist before binding so a process exit cannot expose the previous timing as current.
+        worker.execute(()->{
+            boolean recorded=getPreferences(MODE_PRIVATE).edit().remove("lastBenchmark")
+                .putLong("benchmarkStarted",System.currentTimeMillis()).commit();
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing())return;
+                if(!recorded){lock(false,"4K • Could not save test status • check storage");return;}
+                startNative(true);
+            });
+        });
+    }
+    private void startNative(boolean benchmark){
         pending=new NativeJob(this,benchmark?null:source,data->{
             pending=null;
             if(benchmark){

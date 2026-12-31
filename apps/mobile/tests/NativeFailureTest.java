@@ -30,6 +30,12 @@ public class NativeFailureTest {
         assert NativeFailure.benchmarkResult(16.6,null).endsWith("Over budget");
         assert NativeFailure.benchmarkResult(17,null).endsWith("Over budget");
         System.out.println("4K reporting passed: JNI codes, missing timing, service failures and strict budget");
+        assert NativeFailure.attemptSummary(0,null)==null;
+        assert NativeFailure.attemptSummary(0,"Pass").contains("time unknown");
+        assert NativeFailure.attemptSummary(1000,null).contains("Recent app exits");
+        assert NativeFailure.attemptSummary(1000,"Pass").endsWith("\nPass");
+        assert NativeFailure.attemptSummary(1000,"Low memory").endsWith("\nLow memory");
+        System.out.println("4K attempt summary passed: empty, legacy, interrupted, completed and skipped");
         assert NativeFailure.validTime(16.6);
         assert NativeFailure.validTensor(new int[]{1,256,256,3},3);
         assert NativeFailure.validTensor(new int[]{1,256,256,1},1);

@@ -161,3 +161,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.62 local test
 
 /workspace/OmniLens-Studio-0.62.apk (code 62, SHA-256 042b618221f0308d1d96d4c6b2f0a72b170d63ce3d487fdcec3df20c4e77c0b4). Continue on integration/android-0.48. The 0.61 memory guard remains. Run 4K on Redmi, reopen Studio diagnostics after relaunch and compare the last result with the status line. Check readability at large font sizes. If the editor exits before the callback, the saved result may be older. Consult Recent app exits. Repeat AI Portrait, Open Photo and PNG readback. Phase 7 remains open. No adb, Maestro or Xcode here. Signed updater absent, redistribution license review pending. About 86 MB free.
+
+## Android 0.63 local test
+
+/workspace/OmniLens-Studio-0.63.apk (code 63, SHA-256 d3c60b86e6b8876dd4ab2728f3a7d7d69eb43e50e597c00395b32fc0c96e9d3f). Continue on integration/android-0.48. On Redmi upgrade from 0.62 and check the old result says time unknown. After a completed run, interrupt a second benchmark and relaunch. Studio diagnostics → Last 4K attempt should show the new timestamp and no result if no callback arrived. Compare Recent app exits. Retry and check the result after relaunch at large font sizes. Repeat AI Portrait, Open Photo and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent, redistribution review pending. About 71 MB free.

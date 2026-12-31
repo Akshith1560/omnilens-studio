@@ -295,3 +295,7 @@ Before loading the GPU engine the worker checks Android lowMemory and requires 4
 ## Phase 7 ongoing — Android 0.62 local test
 
 Studio diagnostics retains the last 4K callback result locally. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including JNI errors -1/-2/-6, invalid timings, all nine service failure codes and the strict 16.6 ms boundary. Verified code 62, ZIP integrity, notices, native alignment and V3 signer matching 0.61. UI persistence and GPU behavior require device checks. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.63 local test
+
+Record 4K start time and clear previous timing in one background preference commit before binding. Studio diagnostics now offers Last 4K attempt. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including five JVM summary states (empty, legacy, interrupted, completed, skipped). Verified version 63, ZIP integrity, notices, native alignment and V3 signer matching 0.62. Process death and UI persistence require device verification. No release or OTA.

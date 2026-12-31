@@ -35,6 +35,12 @@ enum NativeFailure {
     static boolean benchmarkFits(boolean lowMemory,long available,long threshold){
         return !lowMemory&&threshold>=0&&available>=threshold&&available-threshold>=BENCHMARK_BYTES;
     }
+    static String attemptSummary(long started,String result){
+        if(started<=0)return result==null?null:"Earlier result • time unknown\n"+result;
+        String time=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,
+            java.text.DateFormat.MEDIUM).format(new java.util.Date(started));
+        return time+"\n"+(result==null?"No result recorded • check Recent app exits":result);
+    }
     static String benchmarkResult(double ms,String failure){
         if(failure!=null)return describe(true,failure);
         // Only the null-buffer JNI benchmark path returns these status codes.
