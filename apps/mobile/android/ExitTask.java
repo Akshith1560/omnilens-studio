@@ -3,7 +3,7 @@ package studio.omnilens.engine;
 import java.util.Arrays;
 import java.nio.charset.StandardCharsets;
 
-// Only fixed tokens are sent to Android or displayed from its exit history.
+// Only known task labels and numeric build codes are displayed from Android summaries.
 enum ExitTask {
     BENCHMARK("4K test"), PORTRAIT("Portrait segmentation"), PHOTO("Open photo"),
     CAMERA("Open camera capture"), COLOR("Open color reference"), EXPORT("Export image");
@@ -15,9 +15,23 @@ enum ExitTask {
         token=("omnilens-v1/"+name()).getBytes(StandardCharsets.US_ASCII);
     }
     byte[] summary(){return token.clone();}
+    byte[] summary(long build){
+        if(build<=0)return summary();
+        return ("omnilens-v2/"+build+"/"+name()).getBytes(StandardCharsets.US_ASCII);
+    }
+    static String memory(long pssKiB){
+        if(pssKiB<=0)return "";
+        return " • Last PSS "+(pssKiB<1024?"<1":Long.toString(pssKiB/1024))+" MiB";
+    }
     static String describe(byte[] summary){
+        if(summary==null||summary.length>128)return "";
         for(ExitTask task:values())if(Arrays.equals(summary,task.token))return task.label;
-        return "";
+        String[] fields=new String(summary,StandardCharsets.US_ASCII).split("/",-1);
+        if(fields.length!=3||!fields[0].equals("omnilens-v2")||!fields[1].matches("[1-9][0-9]{0,18}"))return "";
+        try{
+            long build=Long.parseLong(fields[1]);
+            return valueOf(fields[2]).label+" (build "+build+")";
+        }catch(IllegalArgumentException invalid){return "";}
     }
     static ExitTask editor(int request){
         if(request>=10)return EXPORT;

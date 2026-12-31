@@ -109,3 +109,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.49 local test
 
 /workspace/OmniLens-Studio-0.49.apk (code 49, SHA-256 7cf668c6eb2820f5754b82037ebda45fba7d73000f3d111271a81234445a792b). Continue on integration/android-0.48. On Redmi run native-jobs.yaml and repeat photo open, portrait, 4K and export checks. After unexpected exits inspect Diagnostics → Recent app exits for task, process, timestamp and reason. Labels can be missing or stale and cannot prove cause. JVM tests cover token handling only. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent. License review still required before redistribution. About 75 MB free.
+
+## Android 0.50 local test
+
+/workspace/OmniLens-Studio-0.50.apk (code 50, SHA-256 230b7b7de119ea3359cbca8d2a7d6c0ddc5d9184f92148cd427e8a963d6080cc). Continue on integration/android-0.48. On Redmi upgrade from 0.49, run native-jobs.yaml and repeat photo open, portrait, 4K and export checks. Compare installed and task builds in Diagnostics → Recent app exits. Legacy records may lack build tags. Last PSS is sampled, not peak usage. JVM tests cover formatting only. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent. License review pending before redistribution. About 60 MB free.

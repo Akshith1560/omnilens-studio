@@ -243,3 +243,7 @@ No runtime changes. Reverified the existing 0.48 APK with verify-android.sh (exi
 ## Phase 7 ongoing — Android 0.49 local test
 
 Added Android 11+ exit task labels for 4K, portrait segmentation, opening photos, camera captures, color references and image export. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including six bounded tokens, unknown data rejection and editor routing. Version 49, ZIP, dependency notices, native alignment and V3 signer matching 0.48 verified. Device exit history and previous crashes unverified. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.50 local test
+
+Added numeric build codes to exit task summaries and displayed available Android PSS samples. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including legacy and versioned task decoding, malformed input rejection and memory unit tests. APK version 50, ZIP, dependency notices, native alignment and V3 signer matching 0.49 verified. No physical crash verification, publication or OTA refresh.

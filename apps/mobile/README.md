@@ -140,4 +140,6 @@ With the 0.48 test APK installed and the phone cool, run `maestro test apps/mobi
 
 ### Android 0.49 exit history
 
-After an unexpected quit, reopen Diagnostics → Recent app exits on Android 11+. Check the timestamp, process, reason and last reported task. Android may omit or rate-limit task updates. A label can be stale. The app supplies only a fixed operation token, with no photo, filename or URL. Older builds may lack labels.
+After an unexpected quit, reopen Diagnostics → Recent app exits on Android 11+. Check the timestamp, process, reason and last reported task. Android may omit or rate-limit task updates. A label can be stale. The app supplies a fixed operation token and, starting in 0.50, a numeric build code when available. It includes no photo, filename or URL. Older builds may lack labels.
+
+In 0.50 compare Installed build with the build beside each reported task. Last PSS is the most recent Android memory sample for that process, including its proportional share of shared memory. It can predate the exit and does not indicate peak usage. Missing samples are omitted.
