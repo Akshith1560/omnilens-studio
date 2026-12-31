@@ -5,6 +5,14 @@ import java.util.*;
 
 public class ExportQueueTest {
     public static void main(String[] args)throws Exception{
+        assert ExportQueue.previewSample(-1,10)==0&&ExportQueue.previewSample(1,0)==0;
+        for(int edge:new int[]{1,319,320,321,640,641,1600,4096,16384,Integer.MAX_VALUE}){
+            int sample=ExportQueue.previewSample(edge,1);
+            assert sample==ExportQueue.previewSample(1,edge);
+            assert Integer.bitCount(sample)==1&&320L*sample>=edge;
+            assert sample==1||160L*sample<edge;
+        }
+        System.out.println("Recovery thumbnail sampling passed: invalid bounds, 10 edge sizes and both orientations");
         File folder=new File(args[0]);
         byte[] data=new byte[80003];
         new Random(33).nextBytes(data);

@@ -133,3 +133,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.55 local test
 
 /workspace/OmniLens-Studio-0.55.apk (code 55, SHA-256 e182ea876497bdf36062ee2eebf4d5f9a98a8ef719e90968d7f49a15a1b829ec). Continue on integration/android-0.48. On Redmi use Export → Pending exports → select copy → Check saved file. Verify picker cancellation, rotation, mismatch, exact match and delayed cloud reads. Confirm only an exact match clears the selected private copy during checking. Repeat lossless and native job flows and prior crash checks. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent, redistribution license review pending. About 32 MB free.
+
+## Android 0.56 local test
+
+/workspace/OmniLens-Studio-0.56.apk (code 56, SHA-256 27aa2517f99ef214fd2d698460b2c172764daf914dbc4569bbbfccf3e061d805). Continue on integration/android-0.48. On Redmi select similar pending exports, verify thumbnails and dimensions, test Keep and confirmed discard using disposable copies and verify external saves remain intact. Check unreadable preview fallback, retry, saved file comparison and earlier crash cases. JVM tests cover sampling math only for thumbnails. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent, license review pending before redistribution. About 17 MB free, reclaim generated cache space before rebuilding.

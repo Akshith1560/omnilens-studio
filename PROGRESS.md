@@ -267,3 +267,7 @@ Added an in-memory PNG and lossless WebP diagnostic sharing the Android export e
 ## Phase 7 ongoing — Android 0.55 local test
 
 Added read-only comparison of a selected saved file against a pending export using two 32 KiB buffers. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. Synthetic tests passed altered, truncated, extended, unavailable, failed-close and fragmented matching streams for all four encoding choices. APK version 55, ZIP, notices, native alignment and V3 signer matching 0.54 verified. Device and storage providers unverified. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.56 local test
+
+Added on-demand recovery thumbnails, dimensions and discard confirmation. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including invalid bounds, 10 edge sizes in both orientations, and all four export recovery paths. Version 56, ZIP, license notices, native alignment and V3 signer matching 0.55 verified. Actual thumbnail rendering and dialogs remain untested on Android. No publication or OTA refresh.

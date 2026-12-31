@@ -293,29 +293,77 @@ public final class Lab extends Activity {
                     lock(false,files.length==0?"No pending exports":"Select a recovery copy");
                     if(files.length==0)return;
                     new android.app.AlertDialog.Builder(this).setTitle("Pending exports")
-                        .setItems(labels,(d,i)->new android.app.AlertDialog.Builder(this)
-                            .setTitle(labels[i]).setMessage("Check an existing save without rewriting it. An exact match removes the private copy. Discard removes it without checking.")
-                            .setPositiveButton("Save again",(dialog,which)->{
-                                retry=files[i];pickOutput(ExportQueue.format(retry),20);
-                            }).setNegativeButton("Check saved file",(dialog,which)->{
-                                retry=files[i];
-                                try{
-                                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),30+ExportQueue.format(retry));
-                                }catch(android.content.ActivityNotFoundException unavailable){
-                                    retry=null;status.setText("File picker unavailable");
-                                }
-                            })
-                            .setNeutralButton("Discard",(dialog,which)->{
-                                lock(true,"Removing copy…");
-                                worker.execute(()->{
-                                    boolean removed=ExportQueue.discard(files[i]);
-                                    runOnUiThread(()->lock(false,removed?"Recovery copy removed":"Copy unavailable"));
-                                });
-                            }).show()).show();
+                        .setItems(labels,(d,i)->previewPending(files[i],labels[i])).show();
                 });
             }catch(java.io.IOException e){runOnUiThread(()->lock(false,"Could not list pending exports"));}
         });
+    }
+    private void previewPending(java.io.File file,String label){
+        lock(true,"Loading recovery preview…");
+        worker.execute(()->{
+            Bitmap thumb=null;
+            String size="";
+            try{
+                BitmapFactory.Options options=new BitmapFactory.Options();
+                options.inJustDecodeBounds=true;
+                BitmapFactory.decodeFile(file.getPath(),options);
+                int sample=ExportQueue.previewSample(options.outWidth,options.outHeight);
+                if(sample>0){
+                    size=options.outWidth+" × "+options.outHeight;
+                    options.inJustDecodeBounds=false;
+                    options.inSampleSize=sample;
+                    options.inScaled=false;
+                    thumb=BitmapFactory.decodeFile(file.getPath(),options);
+                }
+            }catch(RuntimeException|OutOfMemoryError unavailable){
+                // A missing thumbnail must not prevent byte-for-byte recovery.
+            }
+            Bitmap image=thumb;
+            String dimensions=size;
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                lock(false,"Pending export");
+                android.app.AlertDialog.Builder choice=new android.app.AlertDialog.Builder(this)
+                    .setTitle(label).setMessage((image==null?"Preview unavailable • ":"")+dimensions+
+                        "\nAn exact match with a saved file removes only this recovery copy.");
+                if(image!=null){
+                    ImageView view=new ImageView(this);
+                    view.setImageBitmap(image);
+                    view.setAdjustViewBounds(true);
+                    view.setMaxHeight(dp(170));
+                    view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    view.setContentDescription("Pending export preview");
+                    choice.setView(view);
+                }
+                choice
+                    .setPositiveButton("Save again",(dialog,which)->{
+                        retry=file;pickOutput(ExportQueue.format(retry),20);
+                    }).setNegativeButton("Check saved file",(dialog,which)->{
+                        retry=file;
+                        try{
+                            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),30+ExportQueue.format(retry));
+                        }catch(android.content.ActivityNotFoundException unavailable){
+                            retry=null;status.setText("File picker unavailable");
+                        }
+                    })
+                    .setNeutralButton("Discard",(dialog,which)->confirmDiscard(file,label)).show();
+            });
+        });
+    }
+    private void confirmDiscard(java.io.File file,String label){
+        new android.app.AlertDialog.Builder(this).setTitle("Discard recovery copy?")
+            .setMessage(label+"\nThis cannot be undone. Files saved outside Studio will stay in place.")
+            .setNegativeButton("Keep",null)
+            .setPositiveButton("Discard",(dialog,which)->{
+                lock(true,"Removing copy…");
+                worker.execute(()->{
+                    boolean removed=ExportQueue.discard(file);
+                    runOnUiThread(()->{
+                        if(!isDestroyed()&&!isFinishing())lock(false,removed?"Recovery copy removed":"Copy unavailable");
+                    });
+                });
+            }).show();
     }
     private void checkSaved(java.io.File file,android.net.Uri uri){
         String message;

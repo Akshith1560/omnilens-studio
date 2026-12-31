@@ -159,3 +159,7 @@ On Android 11+ open Diagnostics → Test lossless exports. The app encodes and d
 ### Android 0.55 saved file checks
 
 For an unverified save, open Export → Pending exports, select the recovery copy, tap Check saved file and select the existing image. The app reads the file without changing it. An exact byte match removes the private recovery copy. A mismatch or read failure keeps it. Re-encoded copies may look identical and still differ.
+
+### Android 0.56 recovery previews
+
+Select a pending export to see a thumbnail and dimensions when available. Save again and Check saved file remain available if thumbnail decoding fails. Discard asks for confirmation. Keep retains the private copy. Discard never removes an external save.

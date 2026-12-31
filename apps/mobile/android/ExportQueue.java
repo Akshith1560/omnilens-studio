@@ -18,6 +18,13 @@ final class ExportQueue {
         }
         return items;
     }
+    // Power-of-two sampling keeps the decoded thumbnail within 320 px on both axes.
+    static int previewSample(int width,int height){
+        if(width<=0||height<=0)return 0;
+        int edge=Math.max(width,height),sample=1;
+        while(edge>320L*sample)sample*=2;
+        return sample;
+    }
     interface Destination { OutputStream open() throws IOException; }
 
     static int format(File file){
