@@ -1,0 +1,11 @@
+appId: studio.omnilens.engine
+---
+# Android 11+ only. Uses a generated chart without accessing storage.
+- launchApp
+- tapOn: Diagnostics
+- tapOn: Test lossless exports
+- extendedWaitUntil:
+    visible: "PNG and lossless WebP passed.*"
+    timeout: 15000
+- tapOn: Export
+- assertVisible: "WebP lossless.*"

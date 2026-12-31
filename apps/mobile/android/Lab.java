@@ -178,9 +178,39 @@ public final class Lab extends Activity {
         for(SeekBar bar:sliders)bar.setEnabled(!value);
     }
     private NativeJob pending;
+    private static String checkCodecs(){
+        try{
+            int w=CodecProbe.WIDTH,h=CodecProbe.HEIGHT;
+            Bitmap chart=Bitmap.createBitmap(CodecProbe.pattern(),w,h,Bitmap.Config.ARGB_8888);
+            int[] original=new int[w*h],actual=new int[w*h];
+            chart.getPixels(original,0,w,0,0,w,h);
+            for(int index:new int[]{0,3}){
+                java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+                if(!encode(chart,index,bytes))return formats[index]+" encoding failed";
+                byte[] data=bytes.toByteArray();
+                Bitmap decoded=BitmapFactory.decodeByteArray(data,0,data.length);
+                if(decoded==null)return formats[index]+" decoding failed";
+                if(decoded.getWidth()!=w||decoded.getHeight()!=h)return formats[index]+" dimensions changed";
+                decoded.getPixels(actual,0,w,0,0,w,h);
+                int changes=CodecProbe.differences(original,actual,w,h);
+                if(changes!=0)return formats[index]+" • "+changes+" pixels changed";
+            }
+            return "PNG and lossless WebP passed • 33,024 pixels each";
+        }catch(RuntimeException|OutOfMemoryError error){return "Codec check unavailable";}
+    }
     private void diagnostics(){
         new android.app.AlertDialog.Builder(this).setTitle("Studio diagnostics")
-            .setItems(new String[]{"Run 4K test","Recent app exits"},(dialog,index)->{
+            .setItems(android.os.Build.VERSION.SDK_INT>=30?
+                new String[]{"Run 4K test","Recent app exits","Test lossless exports"}:
+                new String[]{"Run 4K test","Recent app exits"},(dialog,index)->{
+                if(index==2){
+                    lock(true,"Testing PNG and lossless WebP…");
+                    worker.execute(()->{
+                        String message=checkCodecs();
+                        runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())lock(false,message);});
+                    });
+                    return;
+                }
                 if(index==0){runNative(true);return;}
                 lock(true,"Checking Android exit history…");
                 worker.execute(()->{
@@ -376,6 +406,12 @@ public final class Lab extends Activity {
             .setNeutralButton("Pending exports",(dialog,which)->recoverExports())
             .setItems(options,(d,i)->{if(i>=count)largeExport(i-count);else chooseOutput(i,result);}).show();
     }
+    private static boolean encode(Bitmap image,int index,java.io.OutputStream stream){
+        Bitmap.CompressFormat format=index==0?Bitmap.CompressFormat.PNG:index==1?Bitmap.CompressFormat.JPEG:
+            android.os.Build.VERSION.SDK_INT<30?Bitmap.CompressFormat.WEBP:
+            index==3?Bitmap.CompressFormat.WEBP_LOSSLESS:Bitmap.CompressFormat.WEBP_LOSSY;
+        return image.compress(format,index==0?100:95,stream);
+    }
     private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
         Bitmap image=pendingExport;
         pendingExport=null;
@@ -385,11 +421,8 @@ public final class Lab extends Activity {
             image=Bitmap.createBitmap(original.getWidth(),original.getHeight(),Bitmap.Config.ARGB_8888);
             Canvas c=new Canvas(image);c.drawColor(Color.WHITE);c.drawBitmap(original,0,0,null);
         }
-        Bitmap.CompressFormat format=index==0?Bitmap.CompressFormat.PNG:index==1?Bitmap.CompressFormat.JPEG:
-            android.os.Build.VERSION.SDK_INT<30?Bitmap.CompressFormat.WEBP:
-            index==3?Bitmap.CompressFormat.WEBP_LOSSLESS:Bitmap.CompressFormat.WEBP_LOSSY;
         Bitmap output=image;
-        java.io.File file=ExportQueue.stage(exportDir(),index,stream->output.compress(format,index==0?100:95,stream));
+        java.io.File file=ExportQueue.stage(exportDir(),index,stream->encode(output,index,stream));
         deliver(file,uri,formats[index]+" "+output.getWidth()+" × "+output.getHeight());
     }
     private int filter,strength=100;

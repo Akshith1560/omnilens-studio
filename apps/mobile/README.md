@@ -151,3 +151,7 @@ Editor filters and portrait effects now process strips of one mutable preview co
 ### Android 0.53 WebP export
 
 On Android 11 or later choose WebP lossless to avoid additional lossy compression of the rendered pixels. Choose the source-size entry when available to retain source dimensions. Preview export keeps the displayed dimensions. Both WebP modes use .webp and appear separately under Pending exports. Android 9 and 10 retain lossy WebP and can use PNG for lossless output.
+
+### Android 0.54 lossless diagnostic
+
+On Android 11+ open Diagnostics → Test lossless exports. The app encodes and decodes a generated 256 × 129 chart in memory using the same PNG and WebP lossless encoder settings as Export. It checks dimensions, alpha and visible RGB against the Android bitmap. Fully transparent RGB is ignored. This does not test file providers or large images. Run maestro test apps/mobile/tests/lossless.yaml on a compatible phone.

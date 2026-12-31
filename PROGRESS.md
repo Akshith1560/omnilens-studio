@@ -259,3 +259,7 @@ Reused strip buffers per adjustment render in preview and source-size export. AR
 ## Phase 7 ongoing — Android 0.53 local test
 
 Added Android 11+ lossless WebP for preview and eligible source-size exports. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests covered SDK 28, 29, 30 and 35 menus, restoration, byte-exact retry and discard across four encoding choices using synthetic bytes. APK version 53, ZIP, license notices, alignment and V3 signer matching 0.52 verified. Actual codec and device tests pending. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.54 local test
+
+Added an in-memory PNG and lossless WebP diagnostic sharing the Android export encoder. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM comparator covered 256 alpha levels, hidden RGB, visible changes and dimension mismatches. Parsed six Maestro steps without device execution. Version 54, ZIP, notices, native alignment and V3 signer matching 0.53 verified. No Android codec results, publication or OTA refresh.
