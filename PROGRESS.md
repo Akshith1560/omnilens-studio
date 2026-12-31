@@ -303,3 +303,7 @@ Record 4K start time and clear previous timing in one background preference comm
 ## Phase 7 ongoing — Android 0.64 local test
 
 Recent app exits combines build and Android API metadata, available exit history and the last 4K attempt. Share text opens the Android chooser on request. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including missing history, build metadata and interrupted attempt formatting. Verified version 64, ZIP integrity, notices, native alignment and V3 signer matching 0.63. Android chooser and crash behavior remain unverified. No release or OTA.
+
+## Phase 7 ongoing — Android 0.65 local test
+
+Skip zero-strength filter processing and compare rendered preview bitmaps on the worker. Show original explains unchanged previews. Active edits include filter strength and portrait mode. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including zero-strength, portrait-only and combined recipe summaries. Verified version 65, ZIP integrity, notices, native alignment and V3 signer matching 0.64. Bitmap equality, accessibility and UI behavior need Android testing. No release or OTA.

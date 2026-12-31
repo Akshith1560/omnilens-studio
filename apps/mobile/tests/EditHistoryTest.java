@@ -5,6 +5,14 @@ public class EditHistoryTest {
         return new EditHistory.State(new int[]{i,50,0,0},2,80,60,1,new double[]{i,1,2,3,4,5});
     }
     public static void main(String[] args){
+        int[] defaults={50,50,0,0};
+        EditHistory.State zero=new EditHistory.State(defaults,2,0,0,0,null);
+        assert !zero.adjustsColor(defaults)&&zero.summary(defaults).isEmpty();
+        EditHistory.State blur=new EditHistory.State(defaults,0,100,0,2,null);
+        assert !blur.adjustsColor(defaults)&&blur.summary(defaults).equals("Background blur");
+        assert state(5).adjustsColor(defaults);
+        assert state(5).summary(defaults).equals("Adjustments • Match 60% • Glacier 80% • Cutout");
+        System.out.println("Edit summaries passed: zero strength, portrait only and combined edits");
         EditHistory history=new EditHistory();
         history.start(state(0));
         assert !history.canUndo()&&!history.canRedo();

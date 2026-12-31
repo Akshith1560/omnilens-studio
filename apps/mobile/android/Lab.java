@@ -47,6 +47,7 @@ public final class Lab extends Activity {
     private Button compare;
     private void showEdit(){
         preview.setTag(null);compare.setText("Show original");
+        preview.setContentDescription("Edited preview. Drag to compare with original.");
     }
     private ImageView preview;
     private LinearLayout root;
@@ -147,10 +148,15 @@ public final class Lab extends Activity {
         }
         LinearLayout controls=row();
         compare=button(controls,"Show original",false,v->{
+            if(source==result){
+                status.setText("No visible edits • try Filters or adjust a slider");
+                return;
+            }
             boolean original=preview.getTag()==null;
             preview.setImageBitmap(original?source:result);preview.setTag(original?Boolean.TRUE:null);
             compare.setText(original?"Show edits":"Show original");
-            status.setText(source==result?"Edited preview unchanged • adjust a slider":original?"Original preview • Export saves edits":"Edited preview • original file unchanged");
+            preview.setContentDescription(original?"Original preview. Tap Show edits to return.":"Edited preview. Drag to compare with original.");
+            status.setText(original?"Original preview • Export saves edits":"Edited preview • original file unchanged");
         });
         button(controls,"Reset",false,v->{
             match=0;filter=0;portrait=0;showEdit();for(int i=0;i<4;i++)sliders[i].setProgress(defaults[i]);render();
@@ -593,7 +599,7 @@ public final class Lab extends Activity {
         worker.execute(()->{
             try{
                 int w=input.getWidth(),h=input.getHeight();
-                boolean adjust=edits.match>0||edits.filter!=0||!java.util.Arrays.equals(edits.sliders,defaults);
+                boolean adjust=edits.adjustsColor(defaults);
                 Bitmap edited=adjust||edits.portrait!=0?input.copy(Bitmap.Config.ARGB_8888,true):input;
                 if(edited==null)throw new IllegalStateException("Preview allocation failed");
                 StripRenderer.Rows rows=new StripRenderer.Rows(){
@@ -612,9 +618,10 @@ public final class Lab extends Activity {
                     edited.setHasAlpha(true);
                     PortraitStrip.apply(rows,w,h,edits.portrait,mapOf(person),blur,false);
                 }
+                boolean unchanged=edited==input||edited.sameAs(input);
                 runOnUiThread(()->{
-                    result=edited;preview.setImageBitmap(result);history.commit(edits);historyMove=0;
-                    lock(false,result==source?"Edited preview unchanged • adjust a slider":"Drag to compare • "+(match>0?"Match "+match+"% • ":"")+Filters.names[filter]+" • "+w+" × "+h);
+                    result=unchanged?input:edited;preview.setImageBitmap(result);history.commit(edits);historyMove=0;
+                    lock(false,unchanged?"No visible edits • try Filters or adjust a slider":"Drag to compare • "+edits.summary(defaults)+" • "+w+" × "+h);
                 });
             }catch(RuntimeException|OutOfMemoryError error){
                 runOnUiThread(()->{rollback("Edit failed • previous preview retained");});

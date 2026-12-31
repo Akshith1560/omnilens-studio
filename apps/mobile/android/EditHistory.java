@@ -14,6 +14,17 @@ final class EditHistory {
             this.match=match;this.portrait=portrait;
             this.reference=reference==null?null:reference.clone();
         }
+        boolean adjustsColor(int[] defaults){
+            return match>0||(filter!=0&&strength>0)||!Arrays.equals(sliders,defaults);
+        }
+        String summary(int[] defaults){
+            ArrayList<String> parts=new ArrayList<>();
+            if(!Arrays.equals(sliders,defaults))parts.add("Adjustments");
+            if(match>0)parts.add("Match "+match+"%");
+            if(filter!=0&&strength>0)parts.add(Filters.names[filter]+" "+strength+"%");
+            if(portrait!=0)parts.add(new String[]{"","Cutout","Background blur","Color pop"}[portrait]);
+            return String.join(" • ",parts);
+        }
         boolean same(State other){
             return Arrays.equals(sliders,other.sliders)&&filter==other.filter&&strength==other.strength
                 &&match==other.match&&portrait==other.portrait&&Arrays.equals(reference,other.reference);

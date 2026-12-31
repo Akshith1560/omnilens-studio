@@ -169,3 +169,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.64 local test
 
 /workspace/OmniLens-Studio-0.64.apk (code 64, SHA-256 39f556516c2405b7fcf28b55b6923161bf0baef93f0f8f1150c7933a9775c218). Continue on integration/android-0.48. After 0.63 attempt tracking, check Studio diagnostics → Recent app exits on Redmi. Verify Share text opens the chooser, cancel and confirm editing resumes. Compare the preview with a local draft. Repeat 4K, AI Portrait, Open Photo and PNG readback. Match timestamps and build numbers before attributing failures. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending. About 56 MB free.
+
+## Android 0.65 local test
+
+/workspace/OmniLens-Studio-0.65.apk (code 65, SHA-256 a72e9eda092f5288739edab64934acf439da4d41b9ec927844200f5d1ef2a4c4). Continue on integration/android-0.48. On Redmi try Show original before editing and after applying Glacier at 0%. Check unchanged guidance, then apply 80%, drag across the preview, toggle original and export PNG while viewing the original. Verify saved edits, undo, redo and TalkBack labels. Repeat 4K, AI Portrait and Open Photo. Use 0.64 diagnostic sharing if needed. Phase 7 open. No adb, Maestro or Xcode. Signed updater absent and redistribution review pending. About 42 MB free.
