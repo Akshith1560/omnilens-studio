@@ -73,6 +73,16 @@ public class ExportQueueTest {
             assert !staged.exists();
         }
         System.out.println("Saved export comparison passed for four encodings: changed, short, extra, missing, close error and fragmented match");
+        for(int i=0;i<4;i++){
+            File fresh=ExportQueue.stage(folder,i,out->{out.write(data);return true;});
+            File restored=ExportQueue.restore(folder,fresh.getName());
+            assert !ExportQueue.cancelNew(restored,20+i);
+            assert !ExportQueue.cancelNew(restored,30+i);
+            assert !ExportQueue.cancelNew(restored,10+(i+1)%4);
+            assert Arrays.equals(data,Files.readAllBytes(fresh.toPath()));
+            assert ExportQueue.cancelNew(restored,10+i)&&!fresh.exists();
+        }
+        System.out.println("Picker cancellation passed: restored fresh copy removed, retry and check retained");
         File file=ExportQueue.stage(folder,0,out->{out.write(data);return true;});
         assert ExportQueue.discard(file)&&!file.exists();
         System.out.println("Export queue passed: process halt, partial cleanup, four encoding choices and SDK menus, unavailable and mismatched output, exact retry and discard");

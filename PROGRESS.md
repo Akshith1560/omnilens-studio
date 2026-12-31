@@ -271,3 +271,7 @@ Added read-only comparison of a selected saved file against a pending export usi
 ## Phase 7 ongoing — Android 0.56 local test
 
 Added on-demand recovery thumbnails, dimensions and discard confirmation. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including invalid bounds, 10 edge sizes in both orientations, and all four export recovery paths. Version 56, ZIP, license notices, native alignment and V3 signer matching 0.55 verified. Actual thumbnail rendering and dialogs remain untested on Android. No publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.57 local test
+
+Stage encoded exports before opening the system picker and restore the staged filename instead of retaining a rendered bitmap. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests covered all four encoding IDs, fresh cancellation, retry and check retention, mismatched requests and queue restart. Version 57, ZIP, license notices, native alignment and V3 signer matching 0.56 verified. Android picker lifecycle and memory behavior unverified. No publication or OTA refresh.

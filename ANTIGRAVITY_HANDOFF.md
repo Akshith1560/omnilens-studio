@@ -137,3 +137,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.56 local test
 
 /workspace/OmniLens-Studio-0.56.apk (code 56, SHA-256 27aa2517f99ef214fd2d698460b2c172764daf914dbc4569bbbfccf3e061d805). Continue on integration/android-0.48. On Redmi select similar pending exports, verify thumbnails and dimensions, test Keep and confirmed discard using disposable copies and verify external saves remain intact. Check unreadable preview fallback, retry, saved file comparison and earlier crash cases. JVM tests cover sampling math only for thumbnails. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent, license review pending before redistribution. About 17 MB free, reclaim generated cache space before rebuilding.
+
+## Android 0.57 local test
+
+/workspace/OmniLens-Studio-0.57.apk (code 57, SHA-256 ff6bcf9592e27f3977cb765dfcd31d65d5c0fff75ca19160e1e9c00be1fce638). Continue on integration/android-0.48. On Redmi test process recreation while the save picker is open, fresh cancel, retry cancel, full storage and verified delivery across preview and source sizes. Check Pending exports after interruption. Completed files can be recovered, not editable sessions. Repeat previous crash and codec flows. No adb, Maestro or Xcode. Phase 7 open, signed updater absent, license review pending before redistribution. About 54 MB free after moving generated host core-engine cache to temporary storage.

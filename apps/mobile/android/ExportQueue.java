@@ -93,5 +93,9 @@ final class ExportQueue {
         Files.delete(file.toPath());
         return ExportCheck.Result.VERIFIED;
     }
+    static synchronized boolean cancelNew(File file,int request){
+        return file!=null&&request>=10&&request<10+extensions.length
+            &&format(file)==request-10&&file.delete();
+    }
     static synchronized boolean discard(File file){return file.delete();}
 }

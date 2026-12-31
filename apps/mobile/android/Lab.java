@@ -75,7 +75,6 @@ public final class Lab extends Activity {
     public void onCreate(Bundle state){
         super.onCreate(state);
         if(state!=null)retry=ExportQueue.restore(exportDir(),state.getString("exportRetry"));
-        pendingExport=(Bitmap)getLastNonConfigurationInstance();
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff0e1014);
         root.setOnApplyWindowInsetsListener((v,i)->{
             v.setPadding(dp(14),i.getSystemWindowInsetTop()+dp(6),dp(14),i.getSystemWindowInsetBottom()+dp(8));return i;
@@ -388,18 +387,35 @@ public final class Lab extends Activity {
         String msg=message;
         runOnUiThread(()->{lock(false,msg);Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});
     }
-    private Bitmap pendingExport;
-    @Override public Object onRetainNonConfigurationInstance(){return pendingExport;}
     private android.net.Uri originalUri;
     private int originalWidth,originalHeight;
     private void chooseOutput(int format,Bitmap image){
-        pendingExport=image;pickOutput(format,10);
+        lock(true,"Encoding "+formats[format]+"…");
+        worker.execute(()->{
+            ExitReport.mark(this,ExitTask.EXPORT);
+            try{
+                java.io.File staged=stageImage(format,image);
+                runOnUiThread(()->{
+                    if(isFinishing()||isDestroyed())return;
+                    retry=staged;
+                    lock(false,"Choose where to save "+formats[format]);
+                    pickOutput(format,10);
+                });
+            }catch(Exception|OutOfMemoryError error){
+                runOnUiThread(()->lock(false,"Encoding failed • check free space or try a smaller export"));
+            }finally{ExitReport.mark(this,null);}
+        });
     }
     private void pickOutput(int format,int base){
         String[] types={"image/png","image/jpeg","image/webp","image/webp"};
         String[] ends={"png","jpg","webp","webp"};
-        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
-            .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),base+format);
+        try{
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
+                .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),base+format);
+        }catch(android.content.ActivityNotFoundException unavailable){
+            retry=null;
+            status.setText("Picker unavailable • copy kept in Pending exports");
+        }
     }
     private static PortraitStrip.Map mapOf(Bitmap bitmap){
         int w=bitmap.getWidth(),h=bitmap.getHeight();
@@ -479,9 +495,7 @@ public final class Lab extends Activity {
             index==3?Bitmap.CompressFormat.WEBP_LOSSLESS:Bitmap.CompressFormat.WEBP_LOSSY;
         return image.compress(format,index==0?100:95,stream);
     }
-    private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
-        Bitmap image=pendingExport;
-        pendingExport=null;
+    private java.io.File stageImage(int index,Bitmap image)throws java.io.IOException{
         if(image==null)throw new java.io.IOException("Export was interrupted");
         if(index==1&&image.hasAlpha()){
             Bitmap original=image;
@@ -489,8 +503,7 @@ public final class Lab extends Activity {
             Canvas c=new Canvas(image);c.drawColor(Color.WHITE);c.drawBitmap(original,0,0,null);
         }
         Bitmap output=image;
-        java.io.File file=ExportQueue.stage(exportDir(),index,stream->encode(output,index,stream));
-        deliver(file,uri,formats[index]+" "+output.getWidth()+" × "+output.getHeight());
+        return ExportQueue.stage(exportDir(),index,stream->encode(output,index,stream));
     }
     private int filter,strength=100;
     private void filters(){
@@ -579,67 +592,79 @@ public final class Lab extends Activity {
     protected void onActivityResult(int req,int code,Intent data){
         super.onActivityResult(req,code,data);
         if(code!=RESULT_OK||data==null){
-            if(req>=10){pendingExport=null;retry=null;status.setText("Export cancelled");}
+            if(req>=10){
+                java.io.File file=retry;retry=null;
+                if(req<20&&code==RESULT_CANCELED&&file!=null){
+                    lock(true,"Cancelling export…");
+                    worker.execute(()->{
+                        boolean removed=ExportQueue.cancelNew(file,req);
+                        runOnUiThread(()->lock(false,removed?"Export cancelled":"Check Pending exports"));
+                    });
+                }else status.setText("Save or check stopped • review Pending exports");
+            }
             return;
         }
-        if(req>=20){
+        if(req>=10){
             java.io.File file=retry;retry=null;
-            boolean checking=req>=30;
-            if(file==null||ExportQueue.format(file)!=req-(checking?30:20)||data.getData()==null){status.setText("Retry interrupted • check Pending exports");return;}
-            if(checking){
+            int base=req>=30?30:req>=20?20:10;
+            if(file==null||ExportQueue.format(file)!=req-base||data.getData()==null){
+                status.setText("Interrupted • check Pending exports");return;
+            }
+            if(base==30){
                 lock(true,"Comparing saved file…");
                 worker.execute(()->checkSaved(file,data.getData()));
                 return;
             }
-            lock(true,"Retrying export…");
-            worker.execute(()->deliver(file,data.getData(),formats[ExportQueue.format(file)]));
+            lock(true,base==10?"Saving…":"Retrying export…");
+            worker.execute(()->{
+                ExitReport.mark(this,ExitTask.EXPORT);
+                try{deliver(file,data.getData(),formats[ExportQueue.format(file)]);}
+                finally{ExitReport.mark(this,null);}
+            });
             return;
         }
-        if(req>=10&&pendingExport==null){status.setText("Export interrupted • reopen your photo");return;}
         if(req==3&&data.getStringExtra("original")!=null)data.setData(android.net.Uri.parse(data.getStringExtra("original")));
         if(data.getData()==null)return;
-        lock(true,req>=10?"Saving…":"Opening…");
+        lock(true,"Opening…");
         worker.execute(()->{
             ExitReport.mark(this,ExitTask.editor(req));
             try{
-                if(req<10){
-                    int[] dimensions=new int[2];
-                    Bitmap flat=PreviewPixels.open(req==4,limit->{
-                        Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
-                            d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-                            d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
-                            int w=info.getSize().getWidth(),h=info.getSize().getHeight();
-                            dimensions[0]=w;dimensions[1]=h;
-                            double scale=Math.min(1,(double)limit/Math.max(w,h));
-                            d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
-                        });
-                        if(req==4||b.getConfig()==Bitmap.Config.ARGB_8888)return b;
-                        Bitmap converted=b.copy(Bitmap.Config.ARGB_8888,false);
-                        if(converted==null)throw new java.io.IOException();
-                        return converted;
+                int[] dimensions=new int[2];
+                Bitmap flat=PreviewPixels.open(req==4,limit->{
+                    Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
+                        d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                        d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
+                        int w=info.getSize().getWidth(),h=info.getSize().getHeight();
+                        dimensions[0]=w;dimensions[1]=h;
+                        double scale=Math.min(1,(double)limit/Math.max(w,h));
+                        d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                     });
-                    if(req==4){
-                        double[] candidate=LookSample.extract(flat);
-                        runOnUiThread(()->{
-                            lock(false,candidate==null?"No visible colors in reference":"Reference ready");
-                            if(candidate!=null&&!isDestroyed()&&!isFinishing())matchAmount(candidate);
-                        });
-                        return;
-                    }
+                    if(req==4||b.getConfig()==Bitmap.Config.ARGB_8888)return b;
+                    Bitmap converted=b.copy(Bitmap.Config.ARGB_8888,false);
+                    if(converted==null)throw new java.io.IOException();
+                    return converted;
+                });
+                if(req==4){
+                    double[] candidate=LookSample.extract(flat);
                     runOnUiThread(()->{
-                        if(isDestroyed()||isFinishing())return;
-                        originalUri=data.getData();originalWidth=dimensions[0];originalHeight=dimensions[1];
-                        mask=null;portrait=0;match=0;reference=req==3?data.getDoubleArrayExtra("look"):null;
-                        filter=0;strength=100;
-                        for(int i=0;i<sliders.length;i++)sliders[i].setProgress(defaults[i]);
-                        history.start(recipe());showEdit();source=result=flat;preview.setImageBitmap(flat);
-                        lock(false,"Preview "+flat.getWidth()+" × "+flat.getHeight()+" • choose a filter or adjust a slider");
-                        if(reference!=null)Toast.makeText(this,"Tap Match colors to try the camera reference",Toast.LENGTH_LONG).show();
+                        lock(false,candidate==null?"No visible colors in reference":"Reference ready");
+                        if(candidate!=null&&!isDestroyed()&&!isFinishing())matchAmount(candidate);
                     });
-                }else exportImage(req-10,data.getData());
+                    return;
+                }
+                runOnUiThread(()->{
+                    if(isDestroyed()||isFinishing())return;
+                    originalUri=data.getData();originalWidth=dimensions[0];originalHeight=dimensions[1];
+                    mask=null;portrait=0;match=0;reference=req==3?data.getDoubleArrayExtra("look"):null;
+                    filter=0;strength=100;
+                    for(int i=0;i<sliders.length;i++)sliders[i].setProgress(defaults[i]);
+                    history.start(recipe());showEdit();source=result=flat;preview.setImageBitmap(flat);
+                    lock(false,"Preview "+flat.getWidth()+" × "+flat.getHeight()+" • choose a filter or adjust a slider");
+                    if(reference!=null)Toast.makeText(this,"Tap Match colors to try the camera reference",Toast.LENGTH_LONG).show();
+                });
             }catch(OutOfMemoryError e){
-                runOnUiThread(()->lock(false,req>=10?"Low memory • retry export":"Low memory • try a smaller photo"));
-            }catch(Exception e){runOnUiThread(()->lock(false,req>=10?"Export failed • retry in a new file":"Could not open this photo"));}
+                runOnUiThread(()->lock(false,"Low memory • try a smaller photo"));
+            }catch(Exception e){runOnUiThread(()->lock(false,"Could not open this photo"));}
             finally{ExitReport.mark(this,null);}
         });
     }

@@ -114,7 +114,7 @@ Studio compares SHA-256 digests of the encoded output and the file reopened afte
 
 ### Android 0.33 pending exports
 
-After choosing a destination, Studio stages the encoded image in private app storage. If verification fails or the provider cannot be read, check Files before retrying to avoid duplicates. In Export → Pending exports choose a copy by format, time and size. Save again selects a new destination without re-encoding. Discard removes only that private copy. Verified exports are removed from the queue. Staging requires space for the encoded file. Interruptions before staging completes cannot be recovered, and clearing app data removes pending copies. The queue preserves exported images, not editable sessions.
+Starting in 0.57, Studio stages the encoded image in private app storage before opening the save picker. Cancelling a new save removes its temporary copy. Cancelling Save again or Check saved file preserves the existing recovery copy. If verification fails or the provider cannot be read, check Files before retrying to avoid duplicates. In Export → Pending exports choose a copy by format, time and size. Save again selects a new destination without re-encoding. Discard removes only that private copy. Verified exports are removed from the queue. Staging requires space for the encoded file. Interruptions before staging completes cannot be recovered, and clearing app data removes pending copies. The queue preserves exported images, not editable sessions.
 
 ## Android 0.40 AI silhouette
 
