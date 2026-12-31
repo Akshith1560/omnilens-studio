@@ -636,7 +636,11 @@ public final class Lab extends Activity {
             ExitReport.mark(this,ExitTask.editor(req));
             try{
                 int[] dimensions=new int[2];
-                Bitmap flat=PreviewPixels.open(req==4,limit->{
+                android.app.ActivityManager manager=getSystemService(android.app.ActivityManager.class);
+                android.app.ActivityManager.MemoryInfo memory=new android.app.ActivityManager.MemoryInfo();
+                if(manager!=null)manager.getMemoryInfo(memory);
+                boolean constrained=memory.lowMemory||(manager!=null&&manager.isLowRamDevice());
+                Bitmap flat=PreviewPixels.open(req==4,constrained,limit->{
                     Bitmap b=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),data.getData()),(d,info,s)->{
                         d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                         d.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
@@ -646,12 +650,16 @@ public final class Lab extends Activity {
                         d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
                     });
                     if(req==4||b.getConfig()==Bitmap.Config.ARGB_8888)return b;
-                    Bitmap converted=b.copy(Bitmap.Config.ARGB_8888,false);
-                    if(converted==null)throw new java.io.IOException();
-                    return converted;
+                    try{
+                        Bitmap converted=b.copy(Bitmap.Config.ARGB_8888,false);
+                        if(converted==null)throw new java.io.IOException();
+                        return converted;
+                    }finally{b.recycle();}
                 });
                 if(req==4){
-                    double[] candidate=LookSample.extract(flat);
+                    double[] candidate;
+                    try{candidate=LookSample.extract(flat);}
+                    finally{flat.recycle();}
                     runOnUiThread(()->{
                         lock(false,candidate==null?"No visible colors in reference":"Reference ready");
                         if(candidate!=null&&!isDestroyed()&&!isFinishing())matchAmount(candidate);

@@ -1,10 +1,10 @@
 package studio.omnilens.engine;
 public class PreviewPixelsTest {
     public static void main(String[] args) throws Exception{
-        for(boolean reference:new boolean[]{false,true}){
-            int max=reference?320:1600;
+        for(boolean constrained:new boolean[]{false,true})for(boolean reference:new boolean[]{false,true}){
+            int max=reference?320:(constrained?800:1600);
             java.util.List<Integer> calls=new java.util.ArrayList<>();
-            int edgeLimit=PreviewPixels.open(reference,n->{
+            int edgeLimit=PreviewPixels.open(reference,constrained,n->{
                 calls.add(n);
                 if(n==max)throw new OutOfMemoryError();
                 return n;
@@ -12,16 +12,16 @@ public class PreviewPixelsTest {
             assert edgeLimit==max/2&&calls.equals(java.util.Arrays.asList(max,max/2));
             calls.clear();
             try{
-                PreviewPixels.open(reference,n->{calls.add(n);throw new OutOfMemoryError();});
+                PreviewPixels.open(reference,constrained,n->{calls.add(n);throw new OutOfMemoryError();});
                 throw new AssertionError();
             }catch(OutOfMemoryError expected){assert calls.size()==2;}
             calls.clear();
             try{
-                PreviewPixels.open(reference,n->{calls.add(n);throw new java.io.IOException();});
+                PreviewPixels.open(reference,constrained,n->{calls.add(n);throw new java.io.IOException();});
                 throw new AssertionError();
             }catch(java.io.IOException expected){assert calls.size()==1;}
         }
-        System.out.println("Decode retry passed for photos and references");
+        System.out.println("Decode retry passed for photos and references under normal and constrained memory");
         assert PreviewPixels.divider(-10,100,500)==100;
         assert PreviewPixels.divider(320.5f,100,500)==320.5f;
         assert PreviewPixels.divider(800,100,500)==500;

@@ -2,8 +2,8 @@ package studio.omnilens.engine;
 
 final class PreviewPixels {
     interface Decoder<T> { T decode(int limit) throws java.io.IOException; }
-    static <T> T open(boolean reference,Decoder<T> decoder) throws java.io.IOException {
-        int limit=reference?320:1600;
+    static <T> T open(boolean reference,boolean constrained,Decoder<T> decoder) throws java.io.IOException {
+        int limit=reference?320:(constrained?800:1600);
         try{return decoder.decode(limit);}
         catch(OutOfMemoryError exhausted){
             // Reopen once with at most one quarter of the initial pixel budget.

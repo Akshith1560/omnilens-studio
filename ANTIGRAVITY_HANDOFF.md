@@ -145,3 +145,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.58 local test
 
 /workspace/OmniLens-Studio-0.58.apk (code 58, SHA-256 5f8799df7ce357c5e8742b97228be9059deeef5f9bf273fe7aa5b8701b655e7b). Continue on integration/android-0.48. The 0.57 export queue now has simulated partial-write tests and clearer recovery guidance. On Redmi verify Pending exports total and retry to another folder after a failed save. Local available space may differ from provider capacity. Check the first destination for a partial file. Repeat 4K Test, AI Portrait, Open Photo, PNG readback and picker recreation. No adb, Maestro or Xcode here. Phase 7 remains open. Signed updater absent, redistribution license review pending. Only 39 MB free before archiving.
+
+## Android 0.59 local test
+
+/workspace/OmniLens-Studio-0.59.apk (code 59, SHA-256 0f037a82808a6ece1aedb43bc57eb55ac694f9371522a30490509aa98ccd7e6f). Continue on integration/android-0.48. After 0.58 export recovery work, test repeated large photo opens and reference changes on Redmi. Check normal 1600 → 800 and constrained 800 → 400 preview limits on allocation retry. Reference limits remain 320 → 160. Compare source-size PNG dimensions with the original where available. Repeat AI Portrait and 4K Test and collect exit diagnostics for any crash. JVM tests simulate memory pressure only. Phase 7 open, adb, Maestro and Xcode unavailable. Signed updater absent, redistribution license review pending. About 25 MB free before archive, reclaim build cache space before next build.

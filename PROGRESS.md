@@ -279,3 +279,7 @@ Stage encoded exports before opening the system picker and restore the staged fi
 ## Phase 7 ongoing — Android 0.58 local test
 
 Pending exports shows total recovery size. Encoding errors distinguish low memory and report usable local storage on other failures. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including partial staging cleanup after IOException or encoder refusal and byte-identical recovery after simulated mid-write failure for four format IDs. Verified version 58, ZIP integrity, notices, native alignment and V3 signer matching 0.57. Device behavior remains unverified. No release or OTA.
+
+## Phase 7 ongoing — Android 0.59 local test
+
+Open Photo caps the long edge at 800 px on low-RAM devices or under Android memory pressure, otherwise 1600 px. Temporary conversion and reference bitmaps are released after use. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests covered both memory states, photo and reference limits, one half-size retry on allocation failure and no retry on I/O errors. Version 59, ZIP integrity, notices, native alignment and V3 signer matching 0.58 verified. Redmi crash resolution unconfirmed. No release or OTA.
