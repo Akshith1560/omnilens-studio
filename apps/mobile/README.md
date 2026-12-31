@@ -129,3 +129,5 @@ In Android 0.43, switching between AI person only and AI silhouette during detec
 In Android 0.44 reopen Camera → Overlay while a Gallery or Pinterest reference loads and tap Cancel import to keep the existing guide. Selecting another reference supersedes the pending request. A blocked network read or decode may take time to return.
 
 Android 0.45 separates reference loading from guide rendering. One blocked import can be bypassed. If both import workers are blocked, only the latest pending selection waits for a free worker.
+
+Android 0.46 caps a camera reference at 1024 pixels on its long edge, or 768 if another decode is still running. A decoder memory error triggers one half-size retry unless cancelled. Pinterest retries reuse downloaded bytes. The limit applies only to reference images and leaves camera JPEG dimensions unchanged.

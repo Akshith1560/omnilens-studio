@@ -188,19 +188,22 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         references.replace(()->{
             try{
                 if(request!=importGeneration)return;
-                ImageDecoder.Source src=local!=null?ImageDecoder.createSource(getContentResolver(),local):
-                    ImageDecoder.createSource(ByteBuffer.wrap(PinImage.fetch(link,()->request!=importGeneration)));
-                if(request!=importGeneration)return;
-                Bitmap image=ImageDecoder.decodeBitmap(src,(d,i,s)->{
-                    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-                    int w=i.getSize().getWidth(),h=i.getSize().getHeight();
-                    double scale=Math.min(1,1024.0/Math.max(w,h));
-                    d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+                byte[] pin=local==null?PinImage.fetch(link,()->request!=importGeneration):null;
+                Bitmap image=references.decode(()->request!=importGeneration,edge->{
+                    ImageDecoder.Source src=local!=null?ImageDecoder.createSource(getContentResolver(),local):
+                        ImageDecoder.createSource(ByteBuffer.wrap(pin));
+                    return ImageDecoder.decodeBitmap(src,(d,i,s)->{
+                        if(request!=importGeneration)throw new CancellationException();
+                        d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                        int w=i.getSize().getWidth(),h=i.getSize().getHeight();
+                        double scale=Math.min(1,(double)edge/Math.max(w,h));
+                        d.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+                    });
                 });
-                if(request!=importGeneration)return;
+                if(request!=importGeneration){image.recycle();return;}
                 double[] profile=LookSample.extract(image);
                 ui.post(()->{
-                    if(isDestroyed()||isFinishing()||importGeneration!=request)return;
+                    if(isDestroyed()||isFinishing()||importGeneration!=request){image.recycle();return;}
                     loading=false;look=profile;guide.set(image);
                     if(active)overlayMenu();
                 });
