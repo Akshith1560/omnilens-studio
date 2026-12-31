@@ -127,3 +127,5 @@ After loading a reference, select Camera → Overlay → Outline color. Choose t
 In Android 0.43, switching between AI person only and AI silhouette during detection keeps the current request running. The latest style and silhouette color apply when detection finishes. Switching to a non-AI guide cancels the pending request.
 
 In Android 0.44 reopen Camera → Overlay while a Gallery or Pinterest reference loads and tap Cancel import to keep the existing guide. Selecting another reference supersedes the pending request. A blocked network read or decode may take time to return.
+
+Android 0.45 separates reference loading from guide rendering. One blocked import can be bypassed. If both import workers are blocked, only the latest pending selection waits for a free worker.

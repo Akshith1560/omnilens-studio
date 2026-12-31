@@ -219,3 +219,7 @@ AI guides share pending person detection for the same reference. ARM64 debug bui
 ## Phase 7 ongoing — Android 0.44 local test
 
 Added reference import cancellation and prevented duplicate overlay menus on completion. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including simulated cancellation before read and mid-stream, exact byte limit and overflow. Verified version 44, V3 signer matching 0.43, ZIP integrity and native alignment. Live Android and Pinterest behavior unverified. No release or OTA refresh.
+
+## Phase 7 ongoing — Android 0.45 local test
+
+Separated camera imports from guide rendering with two import workers and one pending slot. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including two simulated blocked workers, 100 superseded requests and successful latest delivery. Verified version 45, V3 signer matching 0.44, ZIP integrity and native alignment. Live providers, Android memory use and earlier crashes remain unverified. No release or OTA refresh.

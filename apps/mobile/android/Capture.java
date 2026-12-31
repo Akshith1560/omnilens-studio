@@ -171,11 +171,12 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     }
     private double[] look;
     private volatile int importGeneration;
-    private Future<?> loading;
+    private final ReferenceImports references=new ReferenceImports();
+    private boolean loading;
     private void cancelImport(){
         importGeneration++;
-        if(loading!=null)loading.cancel(true);
-        loading=null;
+        references.cancel();
+        loading=false;
     }
     private final ExecutorService imports=Executors.newSingleThreadExecutor();
     private void loadGuide(Uri local,String link){
@@ -183,7 +184,8 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         int request=importGeneration;
         guide.cancel();
         Toast.makeText(this,"Loading reference…",Toast.LENGTH_SHORT).show();
-        loading=imports.submit(()->{
+        loading=true;
+        references.replace(()->{
             try{
                 if(request!=importGeneration)return;
                 ImageDecoder.Source src=local!=null?ImageDecoder.createSource(getContentResolver(),local):
@@ -199,12 +201,12 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 double[] profile=LookSample.extract(image);
                 ui.post(()->{
                     if(isDestroyed()||isFinishing()||importGeneration!=request)return;
-                    loading=null;look=profile;guide.set(image);
+                    loading=false;look=profile;guide.set(image);
                     if(active)overlayMenu();
                 });
             }catch(Exception|OutOfMemoryError error){
                 ui.post(()->{if(importGeneration!=request||isDestroyed()||isFinishing())return;
-                    loading=null;Toast.makeText(this,"Can't load this reference. Try a saved image from Gallery.",Toast.LENGTH_LONG).show();});
+                    loading=false;Toast.makeText(this,"Can't load this reference. Try a saved image from Gallery.",Toast.LENGTH_LONG).show();});
             }
         });
     }
@@ -220,10 +222,10 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                     .setSingleChoiceItems(FrameWindow.LABELS,guide.window.preset,(choice,index)->{
                         guide.selectRatio(index);lines.invalidate();choice.dismiss();
                     }).setNegativeButton("Cancel",null).show());
-        if(loading!=null){
+        if(loading){
             int current=importGeneration;
             dialog.setTitle("Loading reference…").setPositiveButton("Cancel import",(button,which)->{
-                if(current==importGeneration&&loading!=null){
+                if(current==importGeneration&&loading){
                     cancelImport();
                     Toast.makeText(this,"Import cancelled",Toast.LENGTH_SHORT).show();
                 }
@@ -370,7 +372,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         }
     }
     protected void onPause(){active=false;orientation.disable();guide.stop();close();if(!saving)taking=false;super.onPause();}
-    protected void onDestroy(){cancelImport();guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}
+    protected void onDestroy(){cancelImport();references.close();guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}
     public void surfaceCreated(SurfaceHolder h){open();}
     public void surfaceChanged(SurfaceHolder h,int fmt,int w,int height){open();}
     public void surfaceDestroyed(SurfaceHolder h){close();}
