@@ -447,25 +447,32 @@ public final class Lab extends Activity {
         if(busy)return;
         if(portrait!=0&&mask==null){runNative(false);return;}
         showEdit();lock(true,"Rendering preview…");
-        float ev=(sliders[0].getProgress()-50)*0.06f,sat=sliders[1].getProgress()/50f,grade=sliders[2].getProgress()/100f,detail=sliders[3].getProgress()/100f;
+        EditHistory.State edits=recipe();
+        Bitmap input=source,person=mask;
         worker.execute(()->{
             try{
-                int w=source.getWidth(),h=source.getHeight();
-                Bitmap output=source;
-                if(match>0||filter!=0||ev!=0||sat!=1||grade!=0||detail!=0){
-                    int[] pixels=new int[w*h];
-                    source.getPixels(pixels,0,w,0,0,w,h);
-                    PreviewPixels.edit(pixels,w,ev,sat,grade,detail);
-                    if(match>0&&reference!=null){
-                        double[] from=LookSample.extract(source);
-                        if(from!=null)new ReferenceLook(from,reference).apply(pixels,match);
-                    }
-                    Filters.apply(pixels,filter,strength);
-                    output=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                int w=input.getWidth(),h=input.getHeight();
+                boolean adjust=edits.match>0||edits.filter!=0||!java.util.Arrays.equals(edits.sliders,defaults);
+                Bitmap edited=adjust||edits.portrait!=0?input.copy(Bitmap.Config.ARGB_8888,true):input;
+                if(edited==null)throw new IllegalStateException("Preview allocation failed");
+                StripRenderer.Rows rows=new StripRenderer.Rows(){
+                    public void read(int[] a,int y,int n){edited.getPixels(a,0,w,0,y,w,n);}
+                    public void write(int[] a,int start,int y,int n){edited.setPixels(a,start,w,0,y,w,n);}
+                };
+                if(adjust){
+                    double[] from=edits.match>0?LookSample.extract(input):null;
+                    ReferenceLook look=from!=null&&edits.reference!=null?new ReferenceLook(from,edits.reference):null;
+                    StripRenderer.render(rows,w,h,edits,look);
                 }
-                Bitmap edited=portrait==0?output:Portrait.apply(output,mask,portrait);
+                if(edits.portrait!=0){
+                    if(person==null)throw new IllegalStateException("Missing portrait mask");
+                    PortraitStrip.Map blur=edits.portrait==2?mapOf(Bitmap.createScaledBitmap(edited,
+                        Math.max(1,w/32),Math.max(1,h/32),true)):null;
+                    edited.setHasAlpha(true);
+                    PortraitStrip.apply(rows,w,h,edits.portrait,mapOf(person),blur,false);
+                }
                 runOnUiThread(()->{
-                    result=edited;preview.setImageBitmap(result);history.commit(recipe());historyMove=0;
+                    result=edited;preview.setImageBitmap(result);history.commit(edits);historyMove=0;
                     lock(false,result==source?"Edited preview unchanged • adjust a slider":"Drag to compare • "+(match>0?"Match "+match+"% • ":"")+Filters.names[filter]+" • "+w+" × "+h);
                 });
             }catch(RuntimeException|OutOfMemoryError error){

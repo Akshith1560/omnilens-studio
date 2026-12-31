@@ -247,3 +247,7 @@ Added Android 11+ exit task labels for 4K, portrait segmentation, opening photos
 ## Phase 7 ongoing — Android 0.50 local test
 
 Added numeric build codes to exit task summaries and displayed available Android PSS samples. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including legacy and versioned task decoding, malformed input rejection and memory unit tests. APK version 50, ZIP, dependency notices, native alignment and V3 signer matching 0.49 verified. No physical crash verification, publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.51 local test
+
+Editor preview uses strip rendering for adjustments and portrait effects on a single output bitmap. ARM64 debug build passed with 11 warnings. Corrected a duplicate test variable and reran verify-android.sh successfully. JVM filtered color pop matched the full-frame calculation at all 2,560,000 pixels. Largest individual row buffer was 264,000 ints. Existing portrait suite passed 3,151,872 output pixels. Version 51, ZIP, notices, alignment and V3 signer matching 0.50 verified. No phone memory or crash verification, publication or OTA refresh.

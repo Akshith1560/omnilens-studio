@@ -4,6 +4,25 @@ import java.util.Arrays;
 
 public class PortraitStripTest {
     public static void main(String[] args){
+        int width=1600,height=1600;
+        int[] sample=new java.util.Random(51).ints(width*height).toArray();
+        int[] expectedFrame=sample.clone();
+        EditHistory.State state=new EditHistory.State(new int[]{65,75,20,80},9,60,0,3,null);
+        PreviewPixels.edit(expectedFrame,width,15*.06f,1.5f,.2f,.8f);
+        Filters.apply(expectedFrame,9,60);
+        int[] peak={0};
+        StripRenderer.Rows preview=new StripRenderer.Rows(){
+            public void read(int[] a,int y,int n){
+                peak[0]=Math.max(peak[0],a.length);
+                System.arraycopy(sample,y*width,a,0,n*width);
+            }
+            public void write(int[] a,int start,int y,int n){System.arraycopy(a,start,sample,y*width,n*width);}
+        };
+        StripRenderer.render(preview,width,height,state,null);
+        PortraitStrip.apply(preview,width,height,3,new PortraitStrip.Map(new int[]{0x80000000},1,1),null,false);
+        for(int i=0;i<sample.length;i++)assert sample[i]==PortraitStrip.composite(expectedFrame[i],128,3,0);
+        assert peak[0]<=262144+2*width;
+        System.out.println("1600 square filtered portrait matched whole frame, largest row buffer in pixels: "+peak[0]);
         int red=0xffff0000,blue=0xff0000ff;
         assert PortraitStrip.composite(red,0,1,0)>>>24==0;
         assert PortraitStrip.composite(0x80ff0000,128,1,0)==0x40ff0000;
