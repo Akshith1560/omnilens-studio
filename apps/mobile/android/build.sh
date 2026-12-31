@@ -23,7 +23,7 @@ jars=("$ml/lite/classes.jar" "$ml/lite-api/classes.jar")
 mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
 cp "$CARGO_TARGET_DIR/aarch64-linux-android/${PROFILE:-release}/libcore_engine.so" "$stage/lib/arm64-v8a/"
 cp "$ml/lite/jni/arm64-v8a/libtensorflowlite_jni.so" "$stage/lib/arm64-v8a/"
-bash compile-controls.sh "$stage/controls.jar"
+bash compile-controls.sh "$stage/controls.jar" "$PLATFORM:${jars[0]}:${jars[1]}"
 java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$stage/controls.jar:$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
 "$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
 cd "$stage"
