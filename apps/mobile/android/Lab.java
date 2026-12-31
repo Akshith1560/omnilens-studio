@@ -240,7 +240,7 @@ public final class Lab extends Activity {
             public void onProgressChanged(SeekBar b,int n,boolean user){dialog.setTitle("Match colors • "+n+"%");}
         });
     }
-    private static final String[] formats={"PNG","JPEG","WebP"};
+    private static final String[] formats=ExportQueue.labels;
     private java.io.File retry;
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);
@@ -299,8 +299,8 @@ public final class Lab extends Activity {
         pendingExport=image;pickOutput(format,10);
     }
     private void pickOutput(int format,int base){
-        String[] types={"image/png","image/jpeg","image/webp"};
-        String[] ends={"png","jpg","webp"};
+        String[] types={"image/png","image/jpeg","image/webp","image/webp"};
+        String[] ends={"png","jpg","webp","webp"};
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(types[format])
             .putExtra(Intent.EXTRA_TITLE,"OmniLens."+ends[format]),base+format);
     }
@@ -321,7 +321,7 @@ public final class Lab extends Activity {
             try{
                 Runtime rt=Runtime.getRuntime();
                 long available=rt.maxMemory()-rt.totalMemory()+rt.freeMemory();
-                if(!StripRenderer.fitsExport(w,h,available,format==2)){
+                if(!StripRenderer.fitsExport(w,h,available,format>=2)){
                     runOnUiThread(()->lock(false,"Insufficient memory • use preview export"));
                     return;
                 }
@@ -367,19 +367,14 @@ public final class Lab extends Activity {
         String size=result.getWidth()+" × "+result.getHeight();
         boolean larger=originalUri!=null&&(originalWidth>result.getWidth()||originalHeight>result.getHeight());
         boolean full=larger&&(portrait==0||mask!=null)&&StripRenderer.fits(originalWidth,originalHeight,Long.MAX_VALUE);
-        String[] options={"PNG • "+size,"JPEG • "+size+" • white background","WebP • "+size};
-        if(full){
-            String original=originalWidth+" × "+originalHeight;
-            options=new String[]{options[0],options[1],options[2],
-                "PNG • source size "+original,
-                "JPEG • source size "+original+" • white background",
-                "WebP • source size "+original};
-        }
+        int sdk=android.os.Build.VERSION.SDK_INT;
+        int count=ExportQueue.count(sdk);
+        String[] options=ExportQueue.options(sdk,size,full?originalWidth+" × "+originalHeight:null);
         String title="Export edits";
         if(larger&&!full)title=portrait!=0&&mask==null?"Preview only • no mask":"Preview only • source exceeds size limit";
         new android.app.AlertDialog.Builder(this).setTitle(title)
             .setNeutralButton("Pending exports",(dialog,which)->recoverExports())
-            .setItems(options,(d,i)->{if(i>=3)largeExport(i-3);else chooseOutput(i,result);}).show();
+            .setItems(options,(d,i)->{if(i>=count)largeExport(i-count);else chooseOutput(i,result);}).show();
     }
     private void exportImage(int index,android.net.Uri uri)throws java.io.IOException{
         Bitmap image=pendingExport;
@@ -391,7 +386,8 @@ public final class Lab extends Activity {
             Canvas c=new Canvas(image);c.drawColor(Color.WHITE);c.drawBitmap(original,0,0,null);
         }
         Bitmap.CompressFormat format=index==0?Bitmap.CompressFormat.PNG:index==1?Bitmap.CompressFormat.JPEG:
-            android.os.Build.VERSION.SDK_INT>=30?Bitmap.CompressFormat.WEBP_LOSSY:Bitmap.CompressFormat.WEBP;
+            android.os.Build.VERSION.SDK_INT<30?Bitmap.CompressFormat.WEBP:
+            index==3?Bitmap.CompressFormat.WEBP_LOSSLESS:Bitmap.CompressFormat.WEBP_LOSSY;
         Bitmap output=image;
         java.io.File file=ExportQueue.stage(exportDir(),index,stream->output.compress(format,index==0?100:95,stream));
         deliver(file,uri,formats[index]+" "+output.getWidth()+" × "+output.getHeight());

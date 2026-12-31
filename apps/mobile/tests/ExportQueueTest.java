@@ -19,11 +19,22 @@ public class ExportQueueTest {
         assert pending[0].equals(ExportQueue.restore(folder,saved));
         for(String invalid:new String[]{null,"",saved+".part","../"+saved,"edit-1/../../"+saved,"edit-other.png"})
             assert ExportQueue.restore(folder,invalid)==null;
-        for(int fmt=0;fmt<3;fmt++){
+        for(int sdk:new int[]{28,29,30,35}){
+            int count=sdk<30?3:4;
+            String[] menu=ExportQueue.options(sdk,"800 × 600","4000 × 3000");
+            assert menu.length==count*2;
+            assert ExportQueue.options(sdk,"800 × 600",null).length==count;
+            for(int i=0;i<count;i++){
+                assert menu[i].startsWith(ExportQueue.labels[i]+" • 800");
+                assert menu[i+count].startsWith(ExportQueue.labels[i]+" • source size 4000");
+            }
+            assert menu[count-1].startsWith(sdk<30?"WebP lossy":"WebP lossless");
+        }
+        for(int fmt=0;fmt<4;fmt++){
             File restored=ExportQueue.restore(folder,saved.replace(".png","."+ExportQueue.extensions[fmt]));
             assert ExportQueue.format(restored)==fmt;
         }
-        for(int i=0;i<3;i++){
+        for(int i=0;i<4;i++){
             File f=i==0?pending[0]:ExportQueue.stage(folder,i,out->{out.write(data);return true;});
             assert ExportQueue.format(f)==i;
             try{
@@ -39,6 +50,6 @@ public class ExportQueueTest {
         }
         File file=ExportQueue.stage(folder,0,out->{out.write(data);return true;});
         assert ExportQueue.discard(file)&&!file.exists();
-        System.out.println("Export queue passed: process halt, partial cleanup, three formats, unavailable and mismatched output, exact retry and discard");
+        System.out.println("Export queue passed: process halt, partial cleanup, four encoding choices and SDK menus, unavailable and mismatched output, exact retry and discard");
     }
 }

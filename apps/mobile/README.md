@@ -147,3 +147,7 @@ In 0.50 compare Installed build with the build beside each reported task. Last P
 ### Android 0.51 preview rendering
 
 Editor filters and portrait effects now process strips of one mutable preview copy. Compare cutout edges, blur and color pop with source-size exports. Preview and export resolutions can differ. Check transparent PNGs and undo after combining filters with portrait modes.
+
+### Android 0.53 WebP export
+
+On Android 11 or later choose WebP lossless to avoid additional lossy compression of the rendered pixels. Choose the source-size entry when available to retain source dimensions. Preview export keeps the displayed dimensions. Both WebP modes use .webp and appear separately under Pending exports. Android 9 and 10 retain lossy WebP and can use PNG for lossless output.

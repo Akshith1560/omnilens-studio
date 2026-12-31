@@ -255,3 +255,7 @@ Editor preview uses strip rendering for adjustments and portrait effects on a si
 ## Phase 7 ongoing — Android 0.52 local test
 
 Reused strip buffers per adjustment render in preview and source-size export. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests verified buffer identity and exact full-frame parity at 4096×129 with Detail at 0 and 100, including a one-row tail. 3840×2160 parity and the 1600 square portrait test passed. APK version 52, ZIP, notices, native alignment and V3 signer matching 0.51 verified. No device profiling, publication or OTA refresh.
+
+## Phase 7 ongoing — Android 0.53 local test
+
+Added Android 11+ lossless WebP for preview and eligible source-size exports. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests covered SDK 28, 29, 30 and 35 menus, restoration, byte-exact retry and discard across four encoding choices using synthetic bytes. APK version 53, ZIP, license notices, alignment and V3 signer matching 0.52 verified. Actual codec and device tests pending. No release or OTA refresh.
