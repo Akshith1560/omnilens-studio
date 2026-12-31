@@ -26,6 +26,12 @@ final class StripRenderer {
             pixels[i]=0xff000000|(r<<16)|(g<<8)|b;
         }
     }
+    // Keep the currently selected filter out of the base for replacement previews.
+    static void beforeFilter(int[] input,int[] pixels,int length,int width,EditHistory.State state,ReferenceLook look){
+        int[] sliders=state.sliders;
+        PreviewPixels.edit(input,pixels,length,width,(sliders[0]-50)*.06f,sliders[1]/50f,sliders[2]/100f,sliders[3]/100f);
+        if(look!=null)look.apply(pixels,state.match,length);
+    }
     static void render(Rows image,int width,int height,EditHistory.State state,ReferenceLook look){
         int[] sliders=state.sliders;
         int rows=Math.max(1,262144/width);
@@ -40,8 +46,7 @@ final class StripRenderer {
             image.read(input,y-top,top+n+bottom);
             if(top!=0)System.arraycopy(previous,0,input,0,width);
             System.arraycopy(input,(top+n-1)*width,previous,0,width);
-            PreviewPixels.edit(input,pixels,length,width,(sliders[0]-50)*.06f,sliders[1]/50f,sliders[2]/100f,sliders[3]/100f);
-            if(look!=null)look.apply(pixels,state.match,length);
+            beforeFilter(input,pixels,length,width,state,look);
             Filters.apply(pixels,state.filter,state.strength,length);
             image.write(pixels,top*width,y,n);
         }

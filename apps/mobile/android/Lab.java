@@ -571,12 +571,16 @@ public final class Lab extends Activity {
                 int tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
                 Bitmap thumb=Bitmap.createScaledBitmap(source,tw,th,true);
                 int[] sample=new int[tw*th],pixels=new int[tw*th];
-                thumb.getPixels(sample,0,tw,0,0,tw,th);
+                thumb.getPixels(pixels,0,tw,0,0,tw,th);
+                EditHistory.State current=recipe();
+                double[] from=current.match>0?LookSample.extract(source):null;
+                ReferenceLook look=from!=null&&current.reference!=null?new ReferenceLook(from,current.reference):null;
+                StripRenderer.beforeFilter(pixels,sample,sample.length,tw,current,look);
                 Bitmap output=Bitmap.createBitmap(tw,th,Bitmap.Config.ARGB_8888);
                 ImageView image=new ImageView(this);
                 image.setImageBitmap(output);
                 panel.addView(image,-1,dp(150));
-                panel.addView(label("Filter on original photo",13,Color.WHITE));
+                panel.addView(label(portrait==0?"Filter with current adjustments":"Color preview • portrait effect follows Apply",13,Color.WHITE));
                 refresh=()->{
                     System.arraycopy(sample,0,pixels,0,sample.length);
                     Filters.apply(pixels,index,bar.getProgress());
@@ -585,6 +589,7 @@ public final class Lab extends Activity {
                 };
                 refresh.run();
             }catch(OutOfMemoryError exhausted){
+                refresh=null;
                 panel.removeAllViews();
                 panel.addView(label("Low memory • preview unavailable",13,Color.WHITE));
             }

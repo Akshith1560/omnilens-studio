@@ -311,3 +311,7 @@ Skip zero-strength filter processing and compare rendered preview bitmaps on the
 ## Phase 7 ongoing — Android 0.66 local test
 
 Export shows the rendered preview and explains that Show original only changes the comparison view. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including four export caption states. Verified version 66, ZIP integrity, notices, native alignment and V3 signer matching 0.65. Updated the Undo assertion and comparison flow in studio.yaml. Parsed 19 steps with PyYAML. Maestro execution and device rendering remain pending. No release or OTA.
+
+## Phase 7 ongoing — Android 0.67 local test
+
+Filter thumbnails now use the renderer's adjustments and color matching before applying a replacement filter. Portrait effects follow Apply. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 12 replacement cases covering sharpening, reference matching and three strengths. Verified version 67, ZIP integrity, notices, native alignment and V3 signer matching 0.66. UI responsiveness and appearance require device checks. No release or OTA.

@@ -30,6 +30,22 @@ public class StripRendererTest {
         assert Arrays.equals(expected,pixels):"Strip mismatch at "+w+"x"+h;
     }
     public static void main(String[] args){
+        int[] original=new Random(9).ints(320*180).toArray();
+        ReferenceLook match=new ReferenceLook(ReferenceLook.profile(original),new double[]{50,10,4,25,15,20});
+        for(int sharp:new int[]{0,65})for(ReferenceLook look:new ReferenceLook[]{null,match}){
+            EditHistory.State old=new EditHistory.State(new int[]{62,60,15,sharp},4,100,62,0,null);
+            int[] base=new int[original.length],expected=original.clone();
+            StripRenderer.beforeFilter(original,base,base.length,320,old,look);
+            PreviewPixels.edit(expected,320,12*.06f,60/50f,.15f,sharp/100f);
+            if(look!=null)look.apply(expected,62);
+            for(int strength:new int[]{100,0,45}){
+                int[] actual=base.clone(),wanted=expected.clone();
+                Filters.apply(actual,2,strength);
+                Filters.apply(wanted,2,strength);
+                assert Arrays.equals(actual,wanted);
+            }
+        }
+        System.out.println("Filter replacement passed: 12 thumbnail cases with adjustments, sharpening and reference matching");
         assert StripRenderer.fits(4000,4000,200000000);
         assert !StripRenderer.fits(4001,4000,Long.MAX_VALUE);
         assert !StripRenderer.fits(4000,3000,64000000);
