@@ -307,3 +307,7 @@ Recent app exits combines build and Android API metadata, available exit history
 ## Phase 7 ongoing — Android 0.65 local test
 
 Skip zero-strength filter processing and compare rendered preview bitmaps on the worker. Show original explains unchanged previews. Active edits include filter strength and portrait mode. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including zero-strength, portrait-only and combined recipe summaries. Verified version 65, ZIP integrity, notices, native alignment and V3 signer matching 0.64. Bitmap equality, accessibility and UI behavior need Android testing. No release or OTA.
+
+## Phase 7 ongoing — Android 0.66 local test
+
+Export shows the rendered preview and explains that Show original only changes the comparison view. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including four export caption states. Verified version 66, ZIP integrity, notices, native alignment and V3 signer matching 0.65. Updated the Undo assertion and comparison flow in studio.yaml. Parsed 19 steps with PyYAML. Maestro execution and device rendering remain pending. No release or OTA.

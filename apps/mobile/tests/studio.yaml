@@ -6,10 +6,16 @@ appId: studio.omnilens.engine
 - tapOn: Apply
 - assertVisible: "Drag to compare .*Noir.*"
 - tapOn: Undo
-- assertVisible: ".*unchanged.*"
+- assertVisible: "No visible edits.*"
 - tapOn: Redo
 - assertVisible: "Drag to compare .*Noir.*"
+- tapOn: Show original
+- assertVisible: "Original preview.*"
 - tapOn: Export
+- assertVisible: "Export edits .*original shown for comparison"
 - assertVisible: "PNG.*"
 - assertVisible: "JPEG.*"
 - assertVisible: "WebP.*"
+- back
+- tapOn: Show edits
+- assertVisible: "Edited preview.*"

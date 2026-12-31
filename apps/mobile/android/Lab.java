@@ -521,9 +521,21 @@ public final class Lab extends Activity {
         int sdk=android.os.Build.VERSION.SDK_INT;
         int count=ExportQueue.count(sdk);
         String[] options=ExportQueue.options(sdk,size,full?originalWidth+" × "+originalHeight:null);
-        String title="Export edits";
-        if(larger&&!full)title=portrait!=0&&mask==null?"Preview only • no mask":"Preview only • source exceeds size limit";
-        new android.app.AlertDialog.Builder(this).setTitle(title)
+        String title=ExportQueue.caption(source!=result,preview.getTag()!=null);
+        if(larger&&!full)title+=portrait!=0&&mask==null?"\nPreview only • no mask":"\nPreview only • source exceeds size limit";
+        LinearLayout header=new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackgroundColor(0xff202329);
+        header.setPadding(dp(12),dp(10),dp(12),dp(10));
+        ImageView thumbnail=new ImageView(this);
+        thumbnail.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        thumbnail.setImageBitmap(result);
+        thumbnail.setContentDescription("Export preview");
+        header.addView(thumbnail,dp(72),dp(60));
+        TextView caption=label(title,16,Color.WHITE);
+        caption.setPadding(dp(12),0,0,0);
+        header.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
+        new android.app.AlertDialog.Builder(this).setCustomTitle(header)
             .setNeutralButton("Pending exports",(dialog,which)->recoverExports())
             .setItems(options,(d,i)->{if(i>=count)largeExport(i-count);else chooseOutput(i,result);}).show();
     }

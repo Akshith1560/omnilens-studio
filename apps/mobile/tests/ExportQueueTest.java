@@ -5,6 +5,11 @@ import java.util.*;
 
 public class ExportQueueTest {
     public static void main(String[] args)throws Exception{
+        assert ExportQueue.caption(false,false).equals("Export copy");
+        assert ExportQueue.caption(false,true).equals("Export copy");
+        assert ExportQueue.caption(true,false).equals("Export edits");
+        assert ExportQueue.caption(true,true).equals("Export edits • original shown for comparison");
+        System.out.println("Export captions passed for four edit and comparison states");
         assert ExportQueue.previewSample(-1,10)==0&&ExportQueue.previewSample(1,0)==0;
         for(int edge:new int[]{1,319,320,321,640,641,1600,4096,16384,Integer.MAX_VALUE}){
             int sample=ExportQueue.previewSample(edge,1);

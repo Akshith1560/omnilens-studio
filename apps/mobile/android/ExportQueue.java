@@ -7,6 +7,10 @@ import java.util.*;
 final class ExportQueue {
     static final String[] extensions={"png","jpg","webp","lossless.webp"};
     static final String[] labels={"PNG","JPEG","WebP lossy","WebP lossless"};
+    static String caption(boolean edited,boolean viewingOriginal){
+        if(!edited)return "Export copy";
+        return viewingOriginal?"Export edits • original shown for comparison":"Export edits";
+    }
     static int count(int sdk){return sdk>=30?4:3;}
     static String[] options(int sdk,String preview,String original){
         int count=count(sdk);

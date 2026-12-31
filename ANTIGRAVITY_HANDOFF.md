@@ -173,3 +173,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.65 local test
 
 /workspace/OmniLens-Studio-0.65.apk (code 65, SHA-256 a72e9eda092f5288739edab64934acf439da4d41b9ec927844200f5d1ef2a4c4). Continue on integration/android-0.48. On Redmi try Show original before editing and after applying Glacier at 0%. Check unchanged guidance, then apply 80%, drag across the preview, toggle original and export PNG while viewing the original. Verify saved edits, undo, redo and TalkBack labels. Repeat 4K, AI Portrait and Open Photo. Use 0.64 diagnostic sharing if needed. Phase 7 open. No adb, Maestro or Xcode. Signed updater absent and redistribution review pending. About 42 MB free.
+
+## Android 0.66 local test
+
+/workspace/OmniLens-Studio-0.66.apk (code 66, SHA-256 4d491f59defcd867fb715325d681ce9cd9b7cab8ce2c7b3413c07aa51a6f511e). Continue on integration/android-0.48. Run apps/mobile/tests/studio.yaml on Android. Apply Noir, show original and verify the export thumbnail remains monochrome. Check cancellation retains the comparison view, then reopen a saved PNG and verify edits. Check landscape and large fonts. The thumbnail uses the preview bitmap before format conversion. Repeat Redmi crash cases and review Recent app exits. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending. About 27 MB free.
