@@ -283,3 +283,7 @@ Pending exports shows total recovery size. Encoding errors distinguish low memor
 ## Phase 7 ongoing — Android 0.59 local test
 
 Open Photo caps the long edge at 800 px on low-RAM devices or under Android memory pressure, otherwise 1600 px. Temporary conversion and reference bitmaps are released after use. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0. JVM tests covered both memory states, photo and reference limits, one half-size retry on allocation failure and no retry on I/O errors. Version 59, ZIP integrity, notices, native alignment and V3 signer matching 0.58 verified. Redmi crash resolution unconfirmed. No release or OTA.
+
+## Phase 7 ongoing — Android 0.60 local test
+
+Portrait checks tensor count, type and shape before inference and rejects nonfinite mask values. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including nine error categories, malformed tensor shapes and invalid confidence values. Inspected the APK model FlatBuffer directly and confirmed one FLOAT32 input [1,256,256,3] and one FLOAT32 output [1,256,256,1]. Verified code 60, ZIP integrity, notices, native alignment and V3 signer matching 0.59. No device inference or crash resolution confirmed. No publication or OTA.

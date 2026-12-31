@@ -22,6 +22,8 @@ public final class NativeWorker extends Service {
                     System.loadLibrary("core_engine");
                     data.putDouble("ms",Lab.process(null,0,0,0,0,0,0));
                 }else data.putParcelable("mask",Portrait.mask(this,image));
+            }catch(Portrait.InvalidModel e){
+                data.putString("failure",NativeFailure.MODEL.name());
             }catch(Portrait.NoSubject e){
                 data.putString("failure",NativeFailure.SUBJECT.name());
             }catch(Exception|LinkageError|OutOfMemoryError e){

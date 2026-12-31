@@ -11,6 +11,14 @@ public class NativeFailureTest {
         for(double ms:new double[]{0,-1,Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY})
             assert !NativeFailure.validTime(ms);
         assert NativeFailure.validTime(16.6);
-        System.out.println("Native failures passed: 8 categories, unknown codes and timing validation");
+        assert NativeFailure.validTensor(new int[]{1,256,256,3},3);
+        assert NativeFailure.validTensor(new int[]{1,256,256,1},1);
+        for(int[] bad:new int[][]{null,{256,256,1},{2,256,256,1},{1,255,256,1},{1,256,128,1},{1,256,256,3}})
+            assert !NativeFailure.validTensor(bad,1);
+        for(float invalid:new float[]{Float.NaN,Float.POSITIVE_INFINITY,Float.NEGATIVE_INFINITY})
+            assert NativeFailure.maskAlpha(invalid)==-1;
+        assert NativeFailure.maskAlpha(-1)==0&&NativeFailure.maskAlpha(.5f)==128&&NativeFailure.maskAlpha(2)==255;
+        assert NativeFailure.describe(true,"MODEL").equals("4K • Processing failed");
+        System.out.println("Native failures passed: 9 categories, portrait tensors and confidence, unknown codes and timing validation");
     }
 }

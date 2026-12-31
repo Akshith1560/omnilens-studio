@@ -10,6 +10,7 @@ final class Portrait {
     private static ByteBuffer buffer(int count){
         return ByteBuffer.allocateDirect(count).order(ByteOrder.nativeOrder());
     }
+    static final class InvalidModel extends IOException { private static final long serialVersionUID=1L; }
     static final class NoSubject extends IOException { private static final long serialVersionUID=1L; }
     static Bitmap mask(Context context, Bitmap original) throws IOException {
         ByteBuffer weights;
@@ -28,12 +29,17 @@ final class Portrait {
         for(int color:rgb)input.putFloat(Color.red(color)/255f).putFloat(Color.green(color)/255f).putFloat(Color.blue(color)/255f);
         input.rewind();
         try(Interpreter engine=new Interpreter(weights,new Interpreter.Options().setNumThreads(2))){
+            if(engine.getInputTensorCount()!=1||engine.getOutputTensorCount()!=1)throw new InvalidModel();
+            org.tensorflow.lite.Tensor in=engine.getInputTensor(0),out=engine.getOutputTensor(0);
+            if(in.dataType()!=org.tensorflow.lite.DataType.FLOAT32||out.dataType()!=org.tensorflow.lite.DataType.FLOAT32||
+                !NativeFailure.validTensor(in.shape(),3)||!NativeFailure.validTensor(out.shape(),1))throw new InvalidModel();
             engine.run(input,output);
         }
         output.rewind();
         int high=0;
         for(int i=0;i<count;i++){
-            int alpha=Math.max(0,Math.min(255,Math.round(output.getFloat()*255)));
+            int alpha=NativeFailure.maskAlpha(output.getFloat());
+            if(alpha<0)throw new InvalidModel();
             rgb[i]=alpha<<24;high=Math.max(high,alpha);
         }
         if(high<100)throw new NoSubject();
