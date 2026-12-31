@@ -23,11 +23,12 @@ jars=("$ml/lite/classes.jar" "$ml/lite-api/classes.jar")
 mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
 cp "$CARGO_TARGET_DIR/aarch64-linux-android/${PROFILE:-release}/libcore_engine.so" "$stage/lib/arm64-v8a/"
 cp "$ml/lite/jni/arm64-v8a/libtensorflowlite_jni.so" "$stage/lib/arm64-v8a/"
-java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
+bash compile-controls.sh "$stage/controls.jar"
+java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$stage/controls.jar:$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
 "$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
 cd "$stage"
-"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . "${jars[@]}" classes/studio/omnilens/engine/*.class
-zip -q base.apk classes.dex
+"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . controls.jar "${jars[@]}" classes/studio/omnilens/engine/*.class
+zip -q base.apk classes*.dex
 zip -0 -q base.apk lib/arm64-v8a/*.so
 "$TOOLS/zipalign" -f -P 16 4 base.apk aligned.apk
 key="${TEST_KEY:-$stage/test.p12}"
