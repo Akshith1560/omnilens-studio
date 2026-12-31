@@ -31,6 +31,14 @@ java -ea -cp "$tmp" studio.omnilens.engine.AngleTargetTest
 "$TOOLS/apksigner" verify --verbose "$apk"
 "$TOOLS/zipalign" -c -P 16 4 "$apk"
 unzip -tq "$apk"
+for license in Apache-2.0 LGPL-2.1; do
+  unzip -p "$apk" "assets/$license.txt" | cmp - "/usr/share/common-licenses/$license"
+done
+unzip -p "$apk" assets/NOTICE.txt > "$tmp/notice"
+grep -Fq "MediaPipe Selfie Segmenter" "$tmp/notice"
+grep -Fq "rawloader 0.37.2" "$tmp/notice"
+grep -Fq "LGPL-2.1-only" "$tmp/notice"
+echo "APK license texts and dependency notices verified"
 unzip -q "$apk" 'lib/*/*.so' -d "$tmp"
 for lib in "$tmp"/lib/*/*.so; do
   readelf -lW "$lib" | awk '$1=="LOAD" {count++; if ($NF!="0x4000" && $NF!="0x10000") bad=1} END {exit (!count || bad)}'

@@ -14,8 +14,11 @@ export KS_PASS="${KS_PASS:-android}"
 mkdir -p "$stage/assets"
 cp "$ml/selfie.tflite" "$stage/assets/"
 cp /usr/share/common-licenses/Apache-2.0 "$stage/assets/Apache-2.0.txt"
-printf 'MediaPipe Selfie Segmenter and LiteRT 1.4.1, Google and contributors. Apache License 2.0.
-' > "$stage/assets/NOTICE.txt"
+cp /usr/share/common-licenses/LGPL-2.1 "$stage/assets/LGPL-2.1.txt"
+cat > "$stage/assets/NOTICE.txt" <<'EOF'
+MediaPipe Selfie Segmenter and LiteRT 1.4.1, Google and contributors. Apache License 2.0 (assets/Apache-2.0.txt).
+rawloader 0.37.2, contributors (https://crates.io/crates/rawloader). GNU Lesser General Public License v2.1 only (LGPL-2.1-only, assets/LGPL-2.1.txt). Statically linked into libcore_engine.so; satisfy LGPL-2.1 relinking and source obligations prior to redistributing binaries.
+EOF
 jars=("$ml/lite/classes.jar" "$ml/lite-api/classes.jar")
 mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
 # Retain the symbolized Cargo artifact for crash analysis. Strip only the APK copy.
