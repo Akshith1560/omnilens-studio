@@ -4,11 +4,11 @@ appId: studio.omnilens.engine
 - tapOn: Filters
 - tapOn: Noir
 - tapOn: Apply
-- assertVisible: ".*Edited.*Noir.*"
+- assertVisible: "Drag to compare .*Noir.*"
 - tapOn: Undo
 - assertVisible: ".*unchanged.*"
 - tapOn: Redo
-- assertVisible: ".*Edited.*Noir.*"
+- assertVisible: "Drag to compare .*Noir.*"
 - tapOn: Export
 - assertVisible: "PNG.*"
 - assertVisible: "JPEG.*"

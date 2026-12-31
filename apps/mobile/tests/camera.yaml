@@ -12,7 +12,7 @@ appId: studio.omnilens.engine
 - assertVisible: ".*1[.,]00×.*"
 - tapOn: Capture
 - extendedWaitUntil:
-    visible: ".*Edited.*"
+    visible: "Preview [0-9]+ × [0-9]+ .*"
     timeout: 20000
 - tapOn: Show original
 - tapOn: Show edits

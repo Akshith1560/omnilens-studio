@@ -7,7 +7,7 @@ appId: studio.omnilens.engine
 - tapOn: Noir
 - tapOn: "Apply"
 - extendedWaitUntil:
-    visible: ".*Edited.*Noir.*"
+    visible: "Drag to compare .*Noir.*"
     timeout: 10000
 - tapOn: Show original
 - tapOn: Show edits

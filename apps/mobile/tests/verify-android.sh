@@ -29,6 +29,15 @@ java -ea -cp "$tmp" studio.omnilens.engine.CaptureWaitTest
 java -ea -cp "$tmp" studio.omnilens.engine.AnalysisPaceTest
 java -ea -cp "$tmp" studio.omnilens.engine.AngleTargetTest
 "$TOOLS/apksigner" verify --verbose "$apk"
+"$TOOLS/aapt" dump badging "$apk" > "$tmp/badging"
+manifest=../android/AndroidManifest.xml
+for key in package versionCode versionName; do
+  value=$(grep -oE "$key"'="[^"]+"' "$manifest" | cut -d '"' -f 2)
+  test -n "$value"
+  if [[ "$key" == package ]]; then key=name; fi
+  grep -Fq "$key='$value'" "$tmp/badging"
+done
+echo "APK package and version match the Studio manifest"
 "$TOOLS/zipalign" -c -P 16 4 "$apk"
 unzip -tq "$apk"
 for license in Apache-2.0 LGPL-2.1; do

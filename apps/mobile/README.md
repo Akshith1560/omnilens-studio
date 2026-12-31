@@ -133,3 +133,7 @@ Android 0.45 separates reference loading from guide rendering. One blocked impor
 Android 0.46 caps a camera reference at 1024 pixels on its long edge, or 768 if another decode is still running. A decoder memory error triggers one half-size retry unless cancelled. Pinterest retries reuse downloaded bytes. The limit applies only to reference images and leaves camera JPEG dimensions unchanged.
 
 Android 0.47 accepts a pasted caption with one public HTTPS Pin link under Camera → Overlay → Paste Pinterest link. Use a single link per message. Preview selection prefers Open Graph images and falls back to Twitter Card images hosted on i.pinimg.com. For private pins use Gallery.
+
+### Android 0.48 device regression checks
+
+With the 0.48 test APK installed and the phone cool, run `maestro test apps/mobile/tests/native-jobs.yaml`. It launches the built-in chart, records the 4K result, expects the portrait worker to report no person, then checks that Noir and the export dialog still work. A displayed median confirms completion only. Inspect the screenshot for the hardware timing gate (<16.6 ms). A timeout, thermal warning or worker error requires investigation. Repeat portrait with a real person and verify an exported file manually. The separate camera flow takes a photograph.
