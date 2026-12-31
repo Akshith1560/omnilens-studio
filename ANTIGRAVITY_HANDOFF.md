@@ -129,3 +129,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.54 local test
 
 /workspace/OmniLens-Studio-0.54.apk (code 54, SHA-256 045865f16b7409b062839d0174e2716a967973406369c702ddf88d361100c86e). Continue on integration/android-0.48. On Android 11+ run Diagnostics → Test lossless exports or apps/mobile/tests/lossless.yaml. Expect 33,024 pixels per format. JVM checks tested comparison logic only. Still check actual saved files, source dimensions, recovery and prior crashes. No adb, Maestro or Xcode. Phase 7 open, signed updater absent. License review pending before redistribution. About 46 MB free after moving generated WASM cache to temporary storage.
+
+## Android 0.55 local test
+
+/workspace/OmniLens-Studio-0.55.apk (code 55, SHA-256 e182ea876497bdf36062ee2eebf4d5f9a98a8ef719e90968d7f49a15a1b829ec). Continue on integration/android-0.48. On Redmi use Export → Pending exports → select copy → Check saved file. Verify picker cancellation, rotation, mismatch, exact match and delayed cloud reads. Confirm only an exact match clears the selected private copy during checking. Repeat lossless and native job flows and prior crash checks. No adb, Maestro or Xcode. Phase 7 open. Signed updater absent, redistribution license review pending. About 32 MB free.

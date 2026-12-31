@@ -294,10 +294,18 @@ public final class Lab extends Activity {
                     if(files.length==0)return;
                     new android.app.AlertDialog.Builder(this).setTitle("Pending exports")
                         .setItems(labels,(d,i)->new android.app.AlertDialog.Builder(this)
-                            .setTitle(labels[i]).setMessage("Check Files first. An unverified save may already exist. Discard removes only this private copy.")
+                            .setTitle(labels[i]).setMessage("Check an existing save without rewriting it. An exact match removes the private copy. Discard removes it without checking.")
                             .setPositiveButton("Save again",(dialog,which)->{
                                 retry=files[i];pickOutput(ExportQueue.format(retry),20);
-                            }).setNegativeButton("Cancel",null)
+                            }).setNegativeButton("Check saved file",(dialog,which)->{
+                                retry=files[i];
+                                try{
+                                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),30+ExportQueue.format(retry));
+                                }catch(android.content.ActivityNotFoundException unavailable){
+                                    retry=null;status.setText("File picker unavailable");
+                                }
+                            })
                             .setNeutralButton("Discard",(dialog,which)->{
                                 lock(true,"Removing copy…");
                                 worker.execute(()->{
@@ -308,6 +316,17 @@ public final class Lab extends Activity {
                 });
             }catch(java.io.IOException e){runOnUiThread(()->lock(false,"Could not list pending exports"));}
         });
+    }
+    private void checkSaved(java.io.File file,android.net.Uri uri){
+        String message;
+        try{
+            ExportCheck.Result check=ExportQueue.reconcile(file,()->getContentResolver().openInputStream(uri));
+            message=check==ExportCheck.Result.VERIFIED?"Exact match • recovery copy removed":
+                check==ExportCheck.Result.DIFFERENT?"Different file • recovery copy kept":
+                "Could not read file • recovery copy kept";
+        }catch(Exception error){message="Check interrupted • review Pending exports";}
+        String result=message;
+        runOnUiThread(()->{if(!isDestroyed()&&!isFinishing())lock(false,result);});
     }
     private void deliver(java.io.File file,android.net.Uri uri,String description){
         String message;
@@ -517,7 +536,13 @@ public final class Lab extends Activity {
         }
         if(req>=20){
             java.io.File file=retry;retry=null;
-            if(file==null||ExportQueue.format(file)!=req-20||data.getData()==null){status.setText("Retry interrupted • check Pending exports");return;}
+            boolean checking=req>=30;
+            if(file==null||ExportQueue.format(file)!=req-(checking?30:20)||data.getData()==null){status.setText("Retry interrupted • check Pending exports");return;}
+            if(checking){
+                lock(true,"Comparing saved file…");
+                worker.execute(()->checkSaved(file,data.getData()));
+                return;
+            }
             lock(true,"Retrying export…");
             worker.execute(()->deliver(file,data.getData(),formats[ExportQueue.format(file)]));
             return;

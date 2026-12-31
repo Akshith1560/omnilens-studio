@@ -155,3 +155,7 @@ On Android 11 or later choose WebP lossless to avoid additional lossy compressio
 ### Android 0.54 lossless diagnostic
 
 On Android 11+ open Diagnostics → Test lossless exports. The app encodes and decodes a generated 256 × 129 chart in memory using the same PNG and WebP lossless encoder settings as Export. It checks dimensions, alpha and visible RGB against the Android bitmap. Fully transparent RGB is ignored. This does not test file providers or large images. Run maestro test apps/mobile/tests/lossless.yaml on a compatible phone.
+
+### Android 0.55 saved file checks
+
+For an unverified save, open Export → Pending exports, select the recovery copy, tap Check saved file and select the existing image. The app reads the file without changing it. An exact byte match removes the private recovery copy. A mismatch or read failure keeps it. Re-encoded copies may look identical and still differ.

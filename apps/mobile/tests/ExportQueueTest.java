@@ -48,6 +48,23 @@ public class ExportQueueTest {
             assert ExportQueue.deliver(f,()->target,()->new ByteArrayInputStream(target.toByteArray()))==ExportCheck.Result.VERIFIED;
             assert !f.exists()&&Arrays.equals(data,target.toByteArray());
         }
+        for(int i=0;i<4;i++){
+            File staged=ExportQueue.stage(folder,i,out->{out.write(data);return true;});
+            byte[] changed=data.clone();
+            changed[65536]^=1;
+            for(byte[] other:new byte[][]{changed,Arrays.copyOf(data,data.length-1),Arrays.copyOf(data,data.length+1)})
+                assert ExportQueue.reconcile(staged,()->new ByteArrayInputStream(other))==ExportCheck.Result.DIFFERENT;
+            assert ExportQueue.reconcile(staged,()->null)==ExportCheck.Result.UNREADABLE;
+            assert ExportQueue.reconcile(staged,()->new ByteArrayInputStream(data){
+                public void close()throws IOException{throw new IOException();}
+            })==ExportCheck.Result.UNREADABLE;
+            assert Arrays.equals(data,Files.readAllBytes(staged.toPath()));
+            assert ExportQueue.reconcile(staged,()->new ByteArrayInputStream(data){
+                public int read(byte[] b,int off,int len){return super.read(b,off,Math.min(13,len));}
+            })==ExportCheck.Result.VERIFIED;
+            assert !staged.exists();
+        }
+        System.out.println("Saved export comparison passed for four encodings: changed, short, extra, missing, close error and fragmented match");
         File file=ExportQueue.stage(folder,0,out->{out.write(data);return true;});
         assert ExportQueue.discard(file)&&!file.exists();
         System.out.println("Export queue passed: process halt, partial cleanup, four encoding choices and SDK menus, unavailable and mismatched output, exact retry and discard");

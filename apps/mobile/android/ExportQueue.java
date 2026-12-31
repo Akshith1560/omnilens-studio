@@ -63,5 +63,28 @@ final class ExportQueue {
         if(result==ExportCheck.Result.VERIFIED)Files.delete(file.toPath());
         return result;
     }
+    // Only remove the private copy after both streams close successfully.
+    static synchronized ExportCheck.Result reconcile(File file,ExportCheck.Reader reader)throws IOException{
+        if(!Files.isRegularFile(file.toPath(),LinkOption.NOFOLLOW_LINKS)||file.length()==0)
+            throw new IOException("No pending export");
+        try(InputStream local=new FileInputStream(file);InputStream saved=reader.open()){
+            if(saved==null)return ExportCheck.Result.UNREADABLE;
+            byte[] a=new byte[32768],b=new byte[a.length];
+            int n;
+            while((n=local.read(a))!=-1){
+                int offset=0;
+                while(offset<n){
+                    int count=saved.read(b,offset,n-offset);
+                    if(count<0)return ExportCheck.Result.DIFFERENT;
+                    if(count==0)return ExportCheck.Result.UNREADABLE;
+                    offset+=count;
+                }
+                for(int i=0;i<n;i++)if(a[i]!=b[i])return ExportCheck.Result.DIFFERENT;
+            }
+            if(saved.read()!=-1)return ExportCheck.Result.DIFFERENT;
+        }catch(IOException|RuntimeException unavailable){return ExportCheck.Result.UNREADABLE;}
+        Files.delete(file.toPath());
+        return ExportCheck.Result.VERIFIED;
+    }
     static synchronized boolean discard(File file){return file.delete();}
 }
