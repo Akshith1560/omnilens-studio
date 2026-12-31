@@ -291,3 +291,7 @@ Portrait checks tensor count, type and shape before inference and rejects nonfin
 ## Phase 7 ongoing — Android 0.61 local test
 
 Before loading the GPU engine the worker checks Android lowMemory and requires 431,308,800 bytes above the system threshold for estimated frame, upload and output buffers. Skips report low memory without recording a timing. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including seven memory boundary and pressure cases. Verified version 61, ZIP integrity, notices, native alignment and V3 signer matching 0.60. No hardware timing or device crash evidence collected. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.62 local test
+
+Studio diagnostics retains the last 4K callback result locally. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including JNI errors -1/-2/-6, invalid timings, all nine service failure codes and the strict 16.6 ms boundary. Verified code 62, ZIP integrity, notices, native alignment and V3 signer matching 0.61. UI persistence and GPU behavior require device checks. No publication or OTA.

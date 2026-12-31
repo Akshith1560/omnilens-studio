@@ -19,6 +19,17 @@ public class NativeFailureTest {
         assert !NativeFailure.benchmarkFits(false,Long.MAX_VALUE,Long.MAX_VALUE-1);
         assert NativeFailure.benchmarkFits(false,8L<<30,reserve);
         System.out.println("4K memory preflight passed: 7 boundary and pressure cases");
+        assert NativeFailure.benchmarkResult(-1,null).contains("initialization");
+        assert NativeFailure.benchmarkResult(-2,null).contains("setup");
+        assert NativeFailure.benchmarkResult(-6,null).contains("Native engine");
+        for(double bad:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-7,0})
+            assert NativeFailure.benchmarkResult(bad,null).contains("No valid timing");
+        for(NativeFailure reason:NativeFailure.values())
+            assert NativeFailure.benchmarkResult(1,reason.name()).equals(NativeFailure.describe(true,reason.name()));
+        assert NativeFailure.benchmarkResult(16.5999,null).contains("<16.60 ms • Pass");
+        assert NativeFailure.benchmarkResult(16.6,null).endsWith("Over budget");
+        assert NativeFailure.benchmarkResult(17,null).endsWith("Over budget");
+        System.out.println("4K reporting passed: JNI codes, missing timing, service failures and strict budget");
         assert NativeFailure.validTime(16.6);
         assert NativeFailure.validTensor(new int[]{1,256,256,3},3);
         assert NativeFailure.validTensor(new int[]{1,256,256,1},1);

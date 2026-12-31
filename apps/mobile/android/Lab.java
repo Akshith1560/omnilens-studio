@@ -198,7 +198,8 @@ public final class Lab extends Activity {
         }catch(RuntimeException|OutOfMemoryError error){return "Codec check unavailable";}
     }
     private void diagnostics(){
-        new android.app.AlertDialog.Builder(this).setTitle("Studio diagnostics")
+        String last=getPreferences(MODE_PRIVATE).getString("lastBenchmark",null);
+        new android.app.AlertDialog.Builder(this).setTitle(last==null?"Studio diagnostics":"Studio diagnostics\nLast result • "+last)
             .setItems(android.os.Build.VERSION.SDK_INT>=30?
                 new String[]{"Run 4K test","Recent app exits","Test lossless exports"}:
                 new String[]{"Run 4K test","Recent app exits"},(dialog,index)->{
@@ -233,8 +234,9 @@ public final class Lab extends Activity {
         pending=new NativeJob(this,benchmark?null:source,data->{
             pending=null;
             if(benchmark){
-                double ms=data.getDouble("ms",-1);
-                lock(false,NativeFailure.validTime(ms)?String.format("4K median %.2f ms • %s",ms,ms<16.6?"Pass":"Over budget"):NativeFailure.describe(true,data.getString("failure")));
+                String report=NativeFailure.benchmarkResult(data.getDouble("ms",Double.NaN),data.getString("failure"));
+                getPreferences(MODE_PRIVATE).edit().putString("lastBenchmark",report).apply();
+                lock(false,report);
             }else{
                 mask=data.getParcelable("mask");
                 if(mask==null){rollback(NativeFailure.describe(false,data.getString("failure")));}

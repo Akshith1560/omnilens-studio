@@ -35,5 +35,16 @@ enum NativeFailure {
     static boolean benchmarkFits(boolean lowMemory,long available,long threshold){
         return !lowMemory&&threshold>=0&&available>=threshold&&available-threshold>=BENCHMARK_BYTES;
     }
+    static String benchmarkResult(double ms,String failure){
+        if(failure!=null)return describe(true,failure);
+        // Only the null-buffer JNI benchmark path returns these status codes.
+        if(ms==-1)return "4K • GPU initialization failed";
+        if(ms==-2)return "4K • GPU benchmark setup failed";
+        if(ms==-6)return "4K • Native engine error";
+        if(!validTime(ms))return "4K • No valid timing received";
+        String time=String.format(java.util.Locale.ROOT,"%.2f",ms);
+        if(ms<16.6&&time.equals("16.60"))time="<16.60";
+        return "4K median "+time+" ms • "+(ms<16.6?"Pass":"Over budget");
+    }
     static boolean validTime(double ms){return ms>0&&Double.isFinite(ms);}
 }
