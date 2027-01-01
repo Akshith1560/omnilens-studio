@@ -272,3 +272,11 @@ Moved auto shutter, framing guidance, overlay geometry, portrait strips and refe
 Studio strict tsc and Next webpack production build passed. Playwright with local ONNX files passed 1/1 in 50.41 seconds covering RAW, WebGPU exposure, depth, cutout, text and PNG.
 
 Migration remains open. Continue with the 17 Android Java app files and remaining Java harnesses. On physical Redmi hardware check 4K, portrait, gallery import, camera through 2×, compare and saved PNG. No physical device was available. No phase advancement or OTA release.
+
+## Android 0.85 migration
+
+Converted AngleView, MeterView, SmartOutline and seven host test classes to Kotlin. The APK still excludes the Kotlin runtime. The DEX check passed for all 29 Kotlin modules. Host Kotlin tests use the compiler's standard library.
+
+The debug APK passed verify-android.sh (exit 0, 67 pass messages) including 2,001 zoom limits, 4,000 crop ratios, 361 headings, 512 white balance combinations, 4K strip equivalence, portrait and export recovery. APK signature v3 passed. SHA-256 is `3f8a546ab718d0faf293d1bcadb129eb3f55dd7aa5e6a99eaa84fd532f8b311f`.
+
+14 app Java files and 22 Java test or harness files remain. Hardware checks are blocked without a connected device. Verify 4K, portrait, gallery import, 2× camera, overlays and saved PNG on Redmi hardware before claiming crash resolution. No OTA changes.
