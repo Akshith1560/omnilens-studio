@@ -359,3 +359,10 @@ Offline coaching skips network voices and voices flagged as uninstalled. Startup
 ## Phase 7 ongoing — Android 0.78 local test
 
 Migrated Zoom, JpegRotation and AnalysisPace to Kotlin. Kotlin 2.2.21 with 2.0 language and metadata compatibility resolved D8 8.6.2 metadata warnings. ARM64 debug build passed with 11 Java warnings. verify-android.sh exited 0 including 2,001 zoom limits, 4,000 crop ratios, 1,440 angle pairs and thermal timing. DEX check found all three Kotlin sources and no direct Kotlin runtime calls. Negative control rejected 0.77. Verified version 78, ZIP integrity, notices, native alignment and V3 signer matching 0.77. No publication or OTA.
+
+### Android 0.79 test build and web migration
+
+Following 0.78, EvRange and ReferenceMask now use Kotlin. The Android build completed with 11 warnings. The verification suite passed 58,208 exposure positions and 100 pending mask switches plus cancellation, duplicate and stale delivery. Five Kotlin helpers passed DEX inspection with no direct Kotlin runtime calls. ZIP, alignment and v3 signature checks passed with the 0.78 signer. APK SHA-256 is `ceb90c605423c8a2182b781e39b056e08339a1a13c9da323d446c113a3a91740`.
+Windrose 3D now builds from typed-ui/source.ts. TypeScript 5.9.3 output check passed and the parsed JavaScript matched the original.
+
+Phase 7 remains open. There are 38 Java sources under apps/mobile/android. Next, verify EV, overlay switching and cancellation, the 2× zoom cap, large photo import, AI Portrait, 4K and PNG readback on Redmi hardware. No device, Maestro or Xcode verification here. The zoom cap alone cannot guarantee quality. Signed OTA delivery remains unavailable. No release or content refresh.

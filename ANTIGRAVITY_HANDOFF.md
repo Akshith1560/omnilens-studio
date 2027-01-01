@@ -225,3 +225,10 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.78 local test
 
 /workspace/OmniLens-Studio-0.78.apk (code 78, SHA-256 a20df75db7dd68d4742acdbca58f4661e3cc26904e52a5792cb04e3c3da97a6c). Continue on integration/android-0.48. Set KOTLIN_HOME=/dev/shm/omni-kotlin/kotlinc if available or follow apps/mobile/README.md. Three camera helpers migrated, 40 Java sources remain in apps/mobile/android. Continue Kotlin migration with JVM parity tests. Package the Kotlin runtime and notices before using features that require it. On Redmi verify max 2× zoom, JPEG orientation, thermal preview pacing, offline voice and previous crash cases. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
+
+### Android 0.79 test build and web migration
+
+Following 0.78, EvRange and ReferenceMask now use Kotlin. The Android build completed with 11 warnings. The verification suite passed 58,208 exposure positions and 100 pending mask switches plus cancellation, duplicate and stale delivery. Five Kotlin helpers passed DEX inspection with no direct Kotlin runtime calls. ZIP, alignment and v3 signature checks passed with the 0.78 signer. APK SHA-256 is `ceb90c605423c8a2182b781e39b056e08339a1a13c9da323d446c113a3a91740`.
+Windrose 3D now builds from typed-ui/source.ts. TypeScript 5.9.3 output check passed and the parsed JavaScript matched the original.
+
+Phase 7 remains open. There are 38 Java sources under apps/mobile/android. Next, verify EV, overlay switching and cancellation, the 2× zoom cap, large photo import, AI Portrait, 4K and PNG readback on Redmi hardware. No device, Maestro or Xcode verification here. The zoom cap alone cannot guarantee quality. Signed OTA delivery remains unavailable. No release or content refresh.
