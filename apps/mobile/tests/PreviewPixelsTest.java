@@ -1,6 +1,16 @@
 package studio.omnilens.engine;
 public class PreviewPixelsTest {
     public static void main(String[] args) throws Exception{
+        Filters.PreviewQueue queue=new Filters.PreviewQueue();
+        assert queue.request(100);
+        for(int i=99;i>=0;i--)assert !queue.request(i);
+        assert !queue.finish(100)&&queue.latest()==0;
+        assert queue.request(queue.latest())&&queue.finish(0);
+        assert queue.request(45)&&!queue.request(50)&&!queue.request(45)&&queue.finish(45);
+        assert queue.request(80);
+        queue.close();
+        assert !queue.finish(80)&&!queue.request(90);
+        System.out.println("Filter queue passed: 100 rapid changes, return to same strength and dismissal");
         for(boolean constrained:new boolean[]{false,true})for(boolean reference:new boolean[]{false,true}){
             int max=reference?320:(constrained?800:1600);
             java.util.List<Integer> calls=new java.util.ArrayList<>();

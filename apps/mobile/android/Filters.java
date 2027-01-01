@@ -1,6 +1,24 @@
 package studio.omnilens.engine;
 
 final class Filters {
+    // UI thread owns requests. One worker uses the thumbnail arrays at a time.
+    static final class PreviewQueue {
+        private int latest;
+        private boolean busy,closed;
+        boolean request(int strength){
+            if(closed)return false;
+            latest=strength;
+            if(busy)return false;
+            busy=true;
+            return true;
+        }
+        int latest(){return latest;}
+        boolean finish(int rendered){
+            busy=false;
+            return !closed&&rendered==latest;
+        }
+        void close(){closed=true;}
+    }
     static final String[] names={"None","Golden hour","Glacier","Faded film","Noir","Rose","Forest","Cinematic","Sepia","Cyanotype","Ember","Violet dusk","Silver print"};
     // Saturation, contrast, black offset and RGB tint.
     private static final float[][] looks={

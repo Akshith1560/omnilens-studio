@@ -315,3 +315,7 @@ Export shows the rendered preview and explains that Show original only changes t
 ## Phase 7 ongoing — Android 0.67 local test
 
 Filter thumbnails now use the renderer's adjustments and color matching before applying a replacement filter. Portrait effects follow Apply. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 12 replacement cases covering sharpening, reference matching and three strengths. Verified version 67, ZIP integrity, notices, native alignment and V3 signer matching 0.66. UI responsiveness and appearance require device checks. No release or OTA.
+
+## Phase 7 ongoing — Android 0.68 local test
+
+Filter scaling, reference matching and strength processing run on the editor worker. The picker keeps one active render and the latest requested strength. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 100 rapid queue updates, return to the initial strength, dismissal and 12 thumbnail replacement cases. Verified version 68, ZIP integrity, notices, native alignment and V3 signer matching 0.67. No device frame timing or UI lifecycle verification. No release or OTA.

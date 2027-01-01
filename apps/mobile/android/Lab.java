@@ -564,46 +564,73 @@ public final class Lab extends Activity {
             bar.setMax(100);bar.setProgress(index==filter?strength:100);
             LinearLayout panel=new LinearLayout(this);
             panel.setOrientation(LinearLayout.VERTICAL);
-            Runnable refresh=null;
-            try{
-                int w=source.getWidth(),h=source.getHeight();
-                float scale=Math.min(1f,320f/Math.max(w,h));
-                int tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
-                Bitmap thumb=Bitmap.createScaledBitmap(source,tw,th,true);
-                int[] sample=new int[tw*th],pixels=new int[tw*th];
-                thumb.getPixels(pixels,0,tw,0,0,tw,th);
-                EditHistory.State current=recipe();
-                double[] from=current.match>0?LookSample.extract(source):null;
-                ReferenceLook look=from!=null&&current.reference!=null?new ReferenceLook(from,current.reference):null;
-                StripRenderer.beforeFilter(pixels,sample,sample.length,tw,current,look);
-                Bitmap output=Bitmap.createBitmap(tw,th,Bitmap.Config.ARGB_8888);
-                ImageView image=new ImageView(this);
-                image.setImageBitmap(output);
-                panel.addView(image,-1,dp(150));
-                panel.addView(label(portrait==0?"Filter with current adjustments":"Color preview • portrait effect follows Apply",13,Color.WHITE));
-                refresh=()->{
-                    System.arraycopy(sample,0,pixels,0,sample.length);
-                    Filters.apply(pixels,index,bar.getProgress());
-                    output.setPixels(pixels,0,tw,0,0,tw,th);
-                    image.invalidate();
-                };
-                refresh.run();
-            }catch(OutOfMemoryError exhausted){
-                refresh=null;
-                panel.removeAllViews();
-                panel.addView(label("Low memory • preview unavailable",13,Color.WHITE));
-            }
-            final Runnable update=refresh;
+            ImageView image=new ImageView(this);
+            panel.addView(image,-1,dp(150));
+            TextView hint=label("Preparing preview…",13,Color.WHITE);
+            panel.addView(hint);
             panel.addView(bar);
             android.app.AlertDialog amount=new android.app.AlertDialog.Builder(this)
                 .setTitle(Filters.names[index]+" • "+bar.getProgress()+"%").setView(panel)
                 .setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,i)->{
                     filter=index;strength=bar.getProgress();render();
                 }).show();
+            EditHistory.State current=recipe();
+            Bitmap input=source;
+            int w=input.getWidth(),h=input.getHeight();
+            float scale=Math.min(1f,320f/Math.max(w,h));
+            int tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
+            Filters.PreviewQueue queue=new Filters.PreviewQueue();
+            class Preview {
+                int[] sample,pixels;
+                Bitmap output;
+                void unavailable(){
+                    queue.close();
+                    if(amount.isShowing()&&!isDestroyed()&&!isFinishing()){
+                        image.setVisibility(View.GONE);
+                        hint.setText("Preview unavailable • Apply to see edits");
+                    }
+                }
+                void request(int value){
+                    if(!queue.request(value))return;
+                    worker.execute(()->{
+                        try{
+                            if(sample==null){
+                                Bitmap thumb=Bitmap.createScaledBitmap(input,tw,th,true);
+                                sample=new int[tw*th];pixels=new int[tw*th];
+                                thumb.getPixels(pixels,0,tw,0,0,tw,th);
+                                double[] from=current.match>0?LookSample.extract(input):null;
+                                ReferenceLook look=from!=null&&current.reference!=null?new ReferenceLook(from,current.reference):null;
+                                StripRenderer.beforeFilter(pixels,sample,sample.length,tw,current,look);
+                            }
+                            System.arraycopy(sample,0,pixels,0,sample.length);
+                            Filters.apply(pixels,index,value);
+                            runOnUiThread(()->{
+                                if(isDestroyed()||isFinishing()||!amount.isShowing())return;
+                                if(!queue.finish(value)){request(queue.latest());return;}
+                                try{
+                                    if(output==null){
+                                        output=Bitmap.createBitmap(tw,th,Bitmap.Config.ARGB_8888);
+                                        image.setImageBitmap(output);
+                                        hint.setText(current.portrait==0?"Filter with current adjustments":"Color preview • portrait effect follows Apply");
+                                    }
+                                    output.setPixels(pixels,0,tw,0,0,tw,th);
+                                    image.invalidate();
+                                }catch(RuntimeException|OutOfMemoryError error){unavailable();}
+                            });
+                        }catch(RuntimeException|OutOfMemoryError error){runOnUiThread(this::unavailable);}
+                    });
+                }
+            }
+            Preview previewJob=new Preview();
+            amount.setOnDismissListener(d->queue.close());
+            previewJob.request(bar.getProgress());
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
                 public void onStartTrackingTouch(SeekBar b){}
                 public void onStopTrackingTouch(SeekBar b){}
-                public void onProgressChanged(SeekBar b,int n,boolean user){amount.setTitle(Filters.names[index]+" • "+n+"%");if(update!=null)update.run();}
+                public void onProgressChanged(SeekBar b,int n,boolean user){
+                    amount.setTitle(Filters.names[index]+" • "+n+"%");
+                    previewJob.request(n);
+                }
             });
         }).show();
     }
