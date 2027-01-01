@@ -3,6 +3,13 @@ package studio.omnilens.engine;
 /** One explicit arming permits at most one capture. */
 final class AutoShutter {
     static final int HOLD_MS=600, MAX_GAP_MS=350;
+    private static final String DETAIL="Need clearer outlines", SENSOR="Waiting for angle sensor", ANGLE="Match the pinned angle";
+    static String guidance(String cue,boolean pinned,boolean aligned,long now,long sample){
+        if(cue.isEmpty())return DETAIL;
+        if(pinned&&!fresh(now,sample))return SENSOR;
+        if(pinned&&!aligned)return ANGLE;
+        return cue;
+    }
     private String waiting="Match 95%";
     // Only confirmed frames advance the indicator. Wall time alone cannot trigger a shot.
     String holdLabel(){
@@ -21,13 +28,13 @@ final class AutoShutter {
     void reset(){first=last=-1;waiting="Match 95%";}
     void angleBlocked(boolean stale){
         reset();
-        waiting=stale?"Waiting for angle sensor":"Match the pinned angle";
+        waiting=stale?SENSOR:ANGLE;
     }
     boolean updateFrame(long now,int intersection,int union,boolean pinned,boolean aligned,long sample,String cue){
         // The coach withholds its cue when either edge map lacks detail.
         if(cue.isEmpty()){
             reset();
-            waiting="Need clearer outlines";
+            waiting=DETAIL;
             return false;
         }
         return update(now,intersection,union,pinned,aligned,sample);

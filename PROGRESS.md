@@ -347,3 +347,7 @@ Auto shot shows a 95% match target and separate 600 ms hold progress. ARM64 debu
 ## Phase 7 ongoing — Android 0.75 local test
 
 Auto shot rejects frames when the coach lacks enough outlines to give a cue. The indicator distinguishes missing detail, angle drift and stale sensor readings. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 63/64 overlap without a cue, angle drift, stale sensor and renewed hold. Verified version 75, ZIP integrity, notices, native alignment and V3 signer matching 0.74. Device checks pending. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.76 local test
+
+Voice guidance checks outline detail, sensor freshness and pinned alignment before speaking framing cues. Changed instructions stop previous speech. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 16 guidance priority cases and coach pacing tests. Verified version 76, ZIP integrity, notices, native alignment and V3 signer matching 0.75. No Android speech or sensor execution. No publication or OTA.

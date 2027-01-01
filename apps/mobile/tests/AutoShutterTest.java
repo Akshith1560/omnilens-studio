@@ -2,6 +2,15 @@ package studio.omnilens.engine;
 public class AutoShutterTest {
     public static void main(String[] args){
         AutoShutter s=new AutoShutter();
+        for(String cue:new String[]{"Hold steady","Pan left","Move closer"}){
+            assert AutoShutter.guidance(cue,false,false,1000,0).equals(cue);
+            assert AutoShutter.guidance(cue,true,true,1000,650).equals(cue);
+            assert AutoShutter.guidance(cue,true,true,1000,649).equals("Waiting for angle sensor");
+            assert AutoShutter.guidance(cue,true,false,1000,900).equals("Match the pinned angle");
+            assert AutoShutter.guidance(cue,true,false,1000,0).equals("Waiting for angle sensor");
+        }
+        assert AutoShutter.guidance("",true,false,1000,0).equals("Need clearer outlines");
+        System.out.println("Voice priorities passed: 16 framing, detail, sensor and angle cases");
         assert s.holdLabel().isEmpty();
         s.arm(true);
         assert s.holdLabel().contains("Match 95%");

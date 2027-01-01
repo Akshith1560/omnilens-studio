@@ -20,6 +20,16 @@ final class Guide implements SensorEventListener {
     private final FramingCoach coach=new FramingCoach();
     private TextToSpeech speech;
     private boolean voiceReady;
+    private String lastInstruction="";
+    private void instruct(String instruction,long now){
+        if(!voiceReady||speech==null)return;
+        if(!instruction.equals(lastInstruction)){
+            speech.stop();
+            lastInstruction=instruction;
+        }
+        if(coach.shouldSpeak(instruction,now))
+            speech.speak(instruction,TextToSpeech.QUEUE_FLUSH,null,"framing");
+    }
     private int voiceGeneration;
     boolean speakingEnabled(){return speech!=null;}
     void silence(){
@@ -389,11 +399,15 @@ final class Guide implements SensorEventListener {
                     int[] current=edges(sample,liveEdges);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
                     String cue=FramingCoach.cue(target,current,96);
-                    score=cue.isEmpty()?"":"\n"+cue+"  ·  "+AutoShutter.percent(both,either)+"%";
-                    if(voiceReady&&coach.shouldSpeak(cue,SystemClock.elapsedRealtime()))
-                        speech.speak(cue,TextToSpeech.QUEUE_FLUSH,null,"framing");
+                    long nowFrame=SystemClock.elapsedRealtime();
+                    boolean pinnedFrame=pinned(),aligned=aim.target.aligned();
+                    String instruction=AutoShutter.guidance(cue,pinnedFrame,aligned,nowFrame,last);
+                    // The angle HUD supplies direction while pinned. Keep its score independent of the voice cue.
+                    score=cue.isEmpty()?"\n"+instruction:"\n"+(pinnedFrame?"Framing":cue)+"  ·  "+AutoShutter.percent(both,either)+"%";
                     if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
-                    if(trigger.updateFrame(SystemClock.elapsedRealtime(),both,either,pinned(),aim.target.aligned(),last,cue)){
+                    boolean fire=trigger.updateFrame(nowFrame,both,either,pinnedFrame,aligned,last,cue);
+                    if(!fire)instruct(instruction,nowFrame);
+                    if(fire){
                         cancel();
                         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                         if(chime!=null){

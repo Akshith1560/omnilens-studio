@@ -213,3 +213,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.75 local test
 
 /workspace/OmniLens-Studio-0.75.apk (code 75, SHA-256 00bd946ec810516ca31fe2082a88cb1888e28b46e87feb8bda9af3234f8c137a). Continue on integration/android-0.48. On Redmi arm Auto shot with a low-detail reference and verify the clearer outlines prompt without capture. Use a detailed reference, pin an angle, drift away and return. Check the 0.74 indicator requires a fresh 600 ms hold. Repeat 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
+
+## Android 0.76 local test
+
+/workspace/OmniLens-Studio-0.76.apk (code 76, SHA-256 2db3c71314b9e3523cf8b8abc378c9dcfef534c20b2179318db13a0a376ff8a0). Continue on integration/android-0.48. On Redmi enable offline English coaching. Test a sparse reference, then a detailed reference with a pinned angle. Verify angle drift interrupts Hold steady, alignment restores framing directions and voice pacing remains usable. Pinned HUD separates the framing percentage from angle guidance. Repeat 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
