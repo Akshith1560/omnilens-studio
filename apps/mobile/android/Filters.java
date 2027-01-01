@@ -40,6 +40,10 @@ final class Filters {
         return channel(original+mix*(low+(high-low)*f-original));
     }
     static int channel(float value){return Math.max(0,Math.min(255,Math.round(value)));}
+    static void thumbnail(int[] base,int[] output,int index,int selected,int strength){
+        System.arraycopy(base,0,output,0,base.length);
+        apply(output,index,index==selected?strength:100,base.length);
+    }
     static void apply(int[] pixels,int index,int strength){
         apply(pixels,index,strength,pixels.length);
     }

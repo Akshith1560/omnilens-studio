@@ -557,7 +557,25 @@ public final class Lab extends Activity {
     }
     private int filter,strength=100;
     private void filters(){
-        new android.app.AlertDialog.Builder(this).setTitle("Photo filters").setSingleChoiceItems(Filters.names,filter,(dialog,index)->{
+        Bitmap photo=source;
+        EditHistory.State settings=recipe();
+        Bitmap[] tiles=new Bitmap[Filters.names.length];
+        ArrayAdapter<String> choices=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_single_choice,Filters.names){
+            public View getView(int position,View recycled,ViewGroup parent){
+                TextView row=(TextView)super.getView(position,recycled,parent);
+                Bitmap tile=tiles[position];
+                android.graphics.drawable.BitmapDrawable icon=null;
+                if(tile!=null){
+                    icon=new android.graphics.drawable.BitmapDrawable(getResources(),tile);
+                    float scale=(float)dp(44)/Math.max(tile.getWidth(),tile.getHeight());
+                    icon.setBounds(0,0,Math.max(1,Math.round(tile.getWidth()*scale)),Math.max(1,Math.round(tile.getHeight()*scale)));
+                }
+                row.setCompoundDrawablePadding(dp(12));
+                row.setCompoundDrawablesRelative(icon,null,null,null);
+                return row;
+            }
+        };
+        android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle("Photo filters").setSingleChoiceItems(choices,filter,(dialog,index)->{
             dialog.dismiss();
             if(index==0){filter=0;render();return;}
             SeekBar bar=new SeekBar(this);
@@ -650,6 +668,34 @@ public final class Lab extends Activity {
                 }
             });
         }).show();
+        java.util.concurrent.atomic.AtomicBoolean dismissed=new java.util.concurrent.atomic.AtomicBoolean();
+        picker.setOnDismissListener(d->dismissed.set(true));
+        worker.execute(()->{
+            try{
+                if(dismissed.get())return;
+                float scale=Math.min(1f,96f/Math.max(photo.getWidth(),photo.getHeight()));
+                int w=Math.max(1,Math.round(photo.getWidth()*scale)),h=Math.max(1,Math.round(photo.getHeight()*scale));
+                Bitmap small=Bitmap.createScaledBitmap(photo,w,h,true);
+                int[] base=new int[w*h],pixels=new int[w*h];
+                small.getPixels(pixels,0,w,0,0,w,h);
+                double[] from=settings.match>0?LookSample.extract(photo):null;
+                ReferenceLook look=from!=null&&settings.reference!=null?new ReferenceLook(from,settings.reference):null;
+                StripRenderer.beforeFilter(pixels,base,base.length,w,settings,look);
+                Bitmap[] ready=new Bitmap[tiles.length];
+                for(int i=0;i<ready.length;i++){
+                    if(dismissed.get())return;
+                    Filters.thumbnail(base,pixels,i,settings.filter,settings.strength);
+                    ready[i]=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+                }
+                runOnUiThread(()->{
+                    if(!picker.isShowing()||isDestroyed()||isFinishing())return;
+                    System.arraycopy(ready,0,tiles,0,tiles.length);
+                    choices.notifyDataSetChanged();
+                });
+            }catch(RuntimeException|OutOfMemoryError unavailable){
+                // The text choices remain usable without thumbnails.
+            }
+        });
     }
     private void render(){
         if(busy)return;

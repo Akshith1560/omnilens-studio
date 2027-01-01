@@ -323,3 +323,7 @@ Filter scaling, reference matching and strength processing run on the editor wor
 ## Phase 7 ongoing — Android 0.69 local test
 
 Without filter previews the adjusted base. With filter restores the slider strength. Dismissed previews check cancellation before preparation and filtering. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 100 rapid updates, comparison restoration, dismissal and 12 replacement cases. Verified version 69, ZIP integrity, notices, native alignment and V3 signer matching 0.68. Parsed 22 Maestro studio steps via PyYAML. Device execution pending. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.70 local test
+
+Filters now generates 13 photo thumbnails including None on the editor worker. Current selection retains strength, alternatives use 100%. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 169 selected and candidate combinations and unchanged base pixels. Verified version 70, ZIP integrity, notices, native alignment and V3 signer matching 0.69. Device gallery rendering and responsiveness unverified. No publication or OTA.

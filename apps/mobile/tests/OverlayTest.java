@@ -91,6 +91,17 @@ public class OverlayTest {
             assert looks.add(pixels[0]);
             if(i==4)assert (pixels[0]&255)==(pixels[0]>>16&255);
         }
+        int[] base={0x794b7ba8,0xff123456,0xffeeeeee},tile=new int[3];
+        for(int selected=0;selected<Filters.names.length;selected++){
+            for(int i=0;i<Filters.names.length;i++){
+                int[] expectedTile=base.clone();
+                Filters.apply(expectedTile,i,i==selected?45:100);
+                Filters.thumbnail(base,tile,i,selected,45);
+                assert java.util.Arrays.equals(tile,expectedTile);
+            }
+        }
+        assert java.util.Arrays.equals(base,new int[]{0x794b7ba8,0xff123456,0xffeeeeee});
+        System.out.println("Filter gallery passed: 169 selected and candidate combinations, immutable base");
         int[] ramp={0x42000000,0x42808080,0x42ffffff};
         Filters.apply(ramp,9,100);
         assert java.util.Arrays.equals(ramp,new int[]{0x42031731,0x42287e9b,0x42e9fff9});
