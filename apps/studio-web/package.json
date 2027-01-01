@@ -6,7 +6,7 @@
     "start": "next start",
     "lint": "eslint app",
     "typecheck": "tsc --noEmit",
-    "test": "node --test studio.test.mjs"
+    "test": "node --test studio.test.mts"
   },
   "dependencies": {
     "next": "^16.1.0",

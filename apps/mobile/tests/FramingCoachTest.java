@@ -9,7 +9,7 @@ public class FramingCoachTest {
         for(java.util.Locale locale:new java.util.Locale[]{null,java.util.Locale.US,java.util.Locale.UK,java.util.Locale.FRENCH})
             for(boolean network:new boolean[]{true,false})for(boolean missing:new boolean[]{true,false}){
                 boolean eligible=(locale==java.util.Locale.US||locale==java.util.Locale.UK)&&!network&&!missing;
-                assert FramingCoach.offlineEnglish(locale,network,missing)==eligible;
+                assert FramingRules.offlineEnglish(locale,network,missing)==eligible;
             }
         System.out.println("Offline voice selection passed: 16 locale, network and installation cases");
 
@@ -19,17 +19,17 @@ public class FramingCoachTest {
             large[y*96+x]=1;
             if(y>=60&&y<70)wide[y*96+x]=1;
         }
-        assert FramingCoach.cue(ref,large,96).equals("Move back");
-        assert FramingCoach.cue(large,ref,96).equals("Move closer");
-        assert FramingCoach.cue(ref,wide,96).equals("Align outlines");
-        assert FramingCoach.cue(large,box(60,60),96).equals("Pan right");
-        assert FramingCoach.cue(ref,ref,96).equals("Hold steady");
-        assert FramingCoach.cue(ref,box(55,60),96).equals("Pan right");
-        assert FramingCoach.cue(ref,box(25,60),96).equals("Pan left");
-        assert FramingCoach.cue(ref,box(40,45),96).equals("Tilt up");
-        assert FramingCoach.cue(ref,box(40,75),96).equals("Tilt down");
-        assert FramingCoach.cue(ref,box(42,60),96).equals("Align outlines");
-        assert FramingCoach.cue(ref,new int[ref.length],96).isEmpty();
+        assert FramingRules.cue(ref,large,96).equals("Move back");
+        assert FramingRules.cue(large,ref,96).equals("Move closer");
+        assert FramingRules.cue(ref,wide,96).equals("Align outlines");
+        assert FramingRules.cue(large,box(60,60),96).equals("Pan right");
+        assert FramingRules.cue(ref,ref,96).equals("Hold steady");
+        assert FramingRules.cue(ref,box(55,60),96).equals("Pan right");
+        assert FramingRules.cue(ref,box(25,60),96).equals("Pan left");
+        assert FramingRules.cue(ref,box(40,45),96).equals("Tilt up");
+        assert FramingRules.cue(ref,box(40,75),96).equals("Tilt down");
+        assert FramingRules.cue(ref,box(42,60),96).equals("Align outlines");
+        assert FramingRules.cue(ref,new int[ref.length],96).isEmpty();
         FramingCoach c=new FramingCoach();
         assert !c.shouldSpeak("Pan left",0);
         assert !c.shouldSpeak("Pan left",399);

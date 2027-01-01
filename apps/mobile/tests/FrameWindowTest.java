@@ -16,7 +16,7 @@ public class FrameWindowTest {
                 Arrays.fill(pixels,1);
                 frame.mask(pixels,96);
                 assert pixels[64*96+48]==1;
-                assert Arrays.equals(pixels,OverlayGeometry.mirror(pixels,96));
+                assert Arrays.equals(pixels,OverlayMath.mirror(pixels,96));
                 for(int i=0;i<pixels.length;i++)assert pixels[i]==pixels[pixels.length-1-i];
                 if(k==0)assert Arrays.stream(pixels).sum()==pixels.length;
             }

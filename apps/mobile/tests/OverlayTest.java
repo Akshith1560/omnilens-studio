@@ -5,13 +5,13 @@ import java.util.HashSet;
 
 public class OverlayTest {
     public static void main(String[] args) throws Exception {
-        assert OverlayGeometry.fraction(150,300)==.5f;
-        assert OverlayGeometry.fraction(-1,300)==0;
-        assert OverlayGeometry.fraction(301,300)==1;
-        assert OverlayGeometry.fraction(1,0)==.5f;
+        assert OverlayMath.fraction(150,300)==.5f;
+        assert OverlayMath.fraction(-1,300)==0;
+        assert OverlayMath.fraction(301,300)==1;
+        assert OverlayMath.fraction(1,0)==.5f;
         float[][] expectedBounds={{0,0,90,640},{90,0,360,640},{0,0,360,480},{0,480,360,640}};
         float[] rect=new float[4];
-        for(OverlayGeometry.Side side:OverlayGeometry.Side.values()){
+        for(OverlayGeometry.Side side:OverlaySides.values()){
             side.bounds(side.position(90,480,360,640),360,640,rect);
             assert java.util.Arrays.equals(rect,expectedBounds[side.ordinal()]);
             for(int i=-1;i<=101;i++){
@@ -74,12 +74,12 @@ public class OverlayTest {
         assert frame.scale==1&&frame.x==0&&frame.y==0;
         System.out.println("Reference pinch, focal point, flip, pan bounds, reset and 5000 transforms passed");
         int[] sample={1,2,3,4,5,6};
-        assert java.util.Arrays.equals(OverlayGeometry.mirror(sample,3),new int[]{3,2,1,6,5,4});
+        assert java.util.Arrays.equals(OverlayMath.mirror(sample,3),new int[]{3,2,1,6,5,4});
         int[] left=FramingCoachTest.box(10,60),center=FramingCoachTest.box(43,60);
-        int[] right=OverlayGeometry.mirror(left,96);
-        assert FramingCoach.cue(left,center,96).equals("Pan right");
-        assert FramingCoach.cue(right,center,96).equals("Pan left");
-        assert java.util.Arrays.equals(OverlayGeometry.mirror(right,96),left);
+        int[] right=OverlayMath.mirror(left,96);
+        assert FramingRules.cue(left,center,96).equals("Pan right");
+        assert FramingRules.cue(right,center,96).equals("Pan left");
+        assert java.util.Arrays.equals(OverlayMath.mirror(right,96),left);
         System.out.println("Split bounds, row reversal, mirror round trip and reversed coaching passed");
         HashSet<Integer> looks=new HashSet<>();
         for(int i=0;i<Filters.names.length;i++){

@@ -398,3 +398,11 @@ Filters, EditHistory and ReferenceLook now use Kotlin. The earlier StripRenderer
 The build and verify-android.sh passed with 11 Java compiler warnings. The suite covered 169 filter gallery combinations, 65,536 identity samples, 50 undos, strip export, staged recovery, signature, alignment, notices and Kotlin DEX inspection. The separate sampling suite passed. The 0.82 Java and 0.83 Kotlin implementations produced identical profile and pixel digests on 65,536 seeded pixels processed across 13 options and six strengths. Test APK SHA-256 is `ef0a1700d208b105114eafef2d1008ecbded47292351035601f9ec86c90c96be`. The signing certificate matches 0.82.
 
 Phase 7 remains open. Continue with portrait strips and overlay geometry. Verify reference import, filters, camera zoom, 4K, portrait processing and PNG readback on the Redmi. Physical Android and iOS testing remains unavailable. No GitHub publication or OTA refresh.
+
+## 0.84 migration and test build
+
+Moved auto shutter, framing guidance, overlay geometry, portrait strips and reference imports to Kotlin. Converted Next configuration and the browser regression test to TypeScript. The debug APK passed v3 signature verification with the prior test certificate, the DEX runtime check and verify-android.sh (exit 0). APK SHA-256 is `82e108eeca1e980d1bfa43fc97a40e6c8af51b3ff8ff9fc5119bfe7b552e54ee`.
+
+Studio strict tsc and Next webpack production build passed. Playwright with local ONNX files passed 1/1 in 50.41 seconds covering RAW, WebGPU exposure, depth, cutout, text and PNG.
+
+Migration remains open. Continue with the 17 Android Java app files and remaining Java harnesses. On physical Redmi hardware check 4K, portrait, gallery import, camera through 2×, compare and saved PNG. No physical device was available. No phase advancement or OTA release.

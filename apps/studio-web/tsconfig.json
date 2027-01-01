@@ -25,6 +25,8 @@
     "resolveJsonModule": true
   },
   "include": [
+    "studio.test.mts",
+    "next.config.ts",
     "next-env.d.ts",
     "app/**/*.ts",
     "app/**/*.tsx",

@@ -9,7 +9,7 @@ import android.widget.ImageView;
 final class ReferenceView extends ImageView {
     private final Paint divider=new Paint();
     private boolean split,mirrored;
-    OverlayGeometry.Side side=OverlayGeometry.Side.LEFT;
+    OverlayGeometry.Side side=OverlaySides.LEFT;
     private final float[] clip=new float[4];
     private float fraction=.5f;
     private int opacity=32;

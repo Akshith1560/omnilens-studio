@@ -24,7 +24,7 @@ test(
     server.stderr.on("data", (chunk) =>
       console.log(chunk.toString().slice(0, 250)),
     );
-    t.after(() => server.kill());
+    t.after(() => { server.kill(); });
     for (let i = 0; i < 100; i++) {
       try {
         if ((await fetch(base)).ok) break;
@@ -41,7 +41,7 @@ test(
     });
     t.after(() => browser.close());
     const page = await browser.newPage();
-    const errors = [];
+    const errors: string[] = [];
     page.on("pageerror", (e) => {
       console.error(e.message.slice(0, 220));
       errors.push(e.message);
@@ -55,11 +55,12 @@ test(
     page.on("requestfailed", (r) =>
       console.log("Failed", r.url().slice(0, 130)),
     );
-    if (process.env.MODELS)
+    const models = process.env.MODELS;
+    if (models)
       await page.route("https://huggingface.co/**", (r) =>
         r.fulfill({
           path: path.join(
-            process.env.MODELS,
+            models,
             r.request().url().includes("depth-anything")
               ? "depth.onnx"
               : "cutout.onnx",
@@ -76,28 +77,28 @@ test(
       await page.waitForFunction(
         () =>
           !["Processing…", "Rendering…"].includes(
-            document.querySelector('[role="status"]').textContent,
+            document.querySelector('[role="status"]')!.textContent!,
           ),
         undefined,
         { timeout: 90000 },
       );
       assert.equal(await status.textContent(), "Ready");
     };
-    const click = async (name) =>
+    const click = async (name: string) =>
       page.getByRole("button", { name, exact: true }).click();
     const sample = () =>
       page
         .locator("canvas")
-        .evaluate((c) =>
+        .evaluate((c: HTMLCanvasElement) =>
           Array.from(
-            c.getContext("2d").getImageData(0, 0, c.width, c.height).data,
+            c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data,
           ),
         );
     await page
       .getByLabel("Photo files")
       .setInputFiles("../../packages/core-engine/tests/neutral.dng");
     await ready();
-    assert.equal(await page.locator("canvas").evaluate((c) => c.width), 64);
+    assert.equal(await page.locator("canvas").evaluate((c: HTMLCanvasElement) => c.width), 64);
     const initial = await sample();
     await page
       .getByRole("slider", { name: "Exposure", exact: true })

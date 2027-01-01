@@ -71,7 +71,7 @@ final class Guide implements SensorEventListener {
                     if(voice==null)continue;
                     java.util.Set<String> features=voice.getFeatures();
                     boolean missing=features!=null&&features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
-                    if(FramingCoach.offlineEnglish(voice.getLocale(),voice.isNetworkConnectionRequired(),missing)
+                    if(FramingRules.offlineEnglish(voice.getLocale(),voice.isNetworkConnectionRequired(),missing)
                             &&speech.setVoice(voice)==TextToSpeech.SUCCESS){
                         main.removeCallbacks(voiceTimeout);
                         voiceReady=true;
@@ -171,7 +171,7 @@ final class Guide implements SensorEventListener {
             aim.target.clear();aim.setVisibility(View.GONE);hud.setText(score);
             return;
         }
-        if(!AutoShutter.fresh(SystemClock.elapsedRealtime(),last)){
+        if(!ShutterRules.fresh(SystemClock.elapsedRealtime(),last)){
             Toast.makeText(view.getContext(),"No recent rotation reading",Toast.LENGTH_SHORT).show();
             return;
         }
@@ -221,8 +221,8 @@ final class Guide implements SensorEventListener {
     public void onAccuracyChanged(Sensor sensor,int accuracy){}
     public void onSensorChanged(SensorEvent e){
         long now=SystemClock.elapsedRealtime(),sampleTime=e.timestamp/1000000L;
-        if(!active||!AutoShutter.fresh(now,sampleTime)||sampleTime-last<100)return;
-        if(pinned()&&!AutoShutter.fresh(sampleTime,last))resetHold();
+        if(!active||!ShutterRules.fresh(now,sampleTime)||sampleTime-last<100)return;
+        if(pinned()&&!ShutterRules.fresh(sampleTime,last))resetHold();
         last=sampleTime;
 
         SensorManager.getRotationMatrixFromVector(matrix,e.values);
@@ -259,7 +259,7 @@ final class Guide implements SensorEventListener {
         new android.app.AlertDialog.Builder(owner).setTitle("Show reference on")
             .setSingleChoiceItems(new String[]{"Left","Right","Top","Bottom"},overlay.side.ordinal(),(dialog,index)->{
                 dialog.dismiss();
-                overlay.side=OverlayGeometry.Side.values()[index];
+                overlay.side=OverlaySides.values()[index];
                 style(owner,3,imports);
             }).setNegativeButton("Cancel",null).show();
     }
@@ -278,7 +278,7 @@ final class Guide implements SensorEventListener {
         stopInstruction();
         coach.reset();cancel();score="";hud.setText("");
         overlay.frame.flip();overlay.mirror(!mirrored());
-        target=OverlayGeometry.mirror(target,96);
+        target=OverlayMath.mirror(target,96);
     }
     boolean loaded(){return photo!=null;}
     void style(Activity owner,int index,java.util.concurrent.Executor imports){
@@ -411,7 +411,7 @@ final class Guide implements SensorEventListener {
             if(AnalysisPace.pause(thermal)){
                 main.postDelayed(this,1000);return;
             }
-            if(pinned()&&!AutoShutter.fresh(now,last)){
+            if(pinned()&&!ShutterRules.fresh(now,last)){
                 trigger.angleBlocked(true);showHold();
                 aim.setVisibility(View.GONE);
                 hud.setText("Waiting for angle sensor"+score);
@@ -433,12 +433,12 @@ final class Guide implements SensorEventListener {
                     if(target==null)return;
                     int[] current=edges(sample,liveEdges);window.mask(current,96);int either=0,both=0;
                     for(int i=0;i<current.length;i++){either+=target[i]|current[i];both+=target[i]&current[i];}
-                    String cue=FramingCoach.cue(target,current,96);
+                    String cue=FramingRules.cue(target,current,96);
                     long nowFrame=SystemClock.elapsedRealtime();
                     boolean pinnedFrame=pinned(),aligned=aim.target.aligned();
-                    String instruction=AutoShutter.guidance(cue,pinnedFrame,aligned,nowFrame,last);
+                    String instruction=ShutterRules.guidance(cue,pinnedFrame,aligned,nowFrame,last);
                     // The angle HUD supplies direction while pinned. Keep its score independent of the voice cue.
-                    score=cue.isEmpty()?"\n"+instruction:"\n"+(pinnedFrame?"Framing":cue)+"  ·  "+AutoShutter.percent(both,either)+"%";
+                    score=cue.isEmpty()?"\n"+instruction:"\n"+(pinnedFrame?"Framing":cue)+"  ·  "+ShutterRules.percent(both,either)+"%";
                     if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
                     boolean fire=trigger.updateFrame(nowFrame,both,either,pinnedFrame,aligned,last,cue);
                     if(!fire)instruct(instruction,nowFrame);
@@ -452,7 +452,7 @@ final class Guide implements SensorEventListener {
                         capture.run();
                     }else if(trigger.armed()){
                         showHold();
-                        main.postDelayed(expireHold,AutoShutter.MAX_GAP_MS+1);
+                        main.postDelayed(expireHold,ShutterRules.MAX_GAP_MS+1);
                     }
                 },main);}catch(IllegalArgumentException e){waiting=false;clearLiveAnalysis();}
             }

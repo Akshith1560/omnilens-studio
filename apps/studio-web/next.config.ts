@@ -8,4 +8,4 @@ export default {
     "@omnilens/recipe-schema",
   ],
   devIndicators: false,
-};
+} satisfies import("next").NextConfig;

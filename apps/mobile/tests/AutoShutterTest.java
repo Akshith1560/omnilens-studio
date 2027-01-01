@@ -3,13 +3,13 @@ public class AutoShutterTest {
     public static void main(String[] args){
         AutoShutter s=new AutoShutter();
         for(String cue:new String[]{"Hold steady","Pan left","Move closer"}){
-            assert AutoShutter.guidance(cue,false,false,1000,0).equals(cue);
-            assert AutoShutter.guidance(cue,true,true,1000,650).equals(cue);
-            assert AutoShutter.guidance(cue,true,true,1000,649).equals("Waiting for angle sensor");
-            assert AutoShutter.guidance(cue,true,false,1000,900).equals("Match the pinned angle");
-            assert AutoShutter.guidance(cue,true,false,1000,0).equals("Waiting for angle sensor");
+            assert ShutterRules.guidance(cue,false,false,1000,0).equals(cue);
+            assert ShutterRules.guidance(cue,true,true,1000,650).equals(cue);
+            assert ShutterRules.guidance(cue,true,true,1000,649).equals("Waiting for angle sensor");
+            assert ShutterRules.guidance(cue,true,false,1000,900).equals("Match the pinned angle");
+            assert ShutterRules.guidance(cue,true,false,1000,0).equals("Waiting for angle sensor");
         }
-        assert AutoShutter.guidance("",true,false,1000,0).equals("Need clearer outlines");
+        assert ShutterRules.guidance("",true,false,1000,0).equals("Need clearer outlines");
         System.out.println("Voice priorities passed: 16 framing, detail, sensor and angle cases");
         assert s.holdLabel().isEmpty();
         s.arm(true);
@@ -73,13 +73,13 @@ public class AutoShutterTest {
         s.arm(false);
         assert !s.update(5400,100,100);
         assert !s.update(5600,100,100);
-        assert AutoShutter.percent(949,1000)==94;
-        assert AutoShutter.percent(950,1000)==95;
-        assert AutoShutter.percent(0,0)==0;
-        assert AutoShutter.fresh(1000,650);
-        assert !AutoShutter.fresh(1000,649);
-        assert !AutoShutter.fresh(1000,1001);
-        assert !AutoShutter.fresh(100,0);
+        assert ShutterRules.percent(949,1000)==94;
+        assert ShutterRules.percent(950,1000)==95;
+        assert ShutterRules.percent(0,0)==0;
+        assert ShutterRules.fresh(1000,650);
+        assert !ShutterRules.fresh(1000,649);
+        assert !ShutterRules.fresh(1000,1001);
+        assert !ShutterRules.fresh(100,0);
         for(int failure=0;failure<4;failure++){
             s.arm(true);
             for(int t=1000;t<1600;t+=200)assert !s.update(t,95,100,true,true,t);
