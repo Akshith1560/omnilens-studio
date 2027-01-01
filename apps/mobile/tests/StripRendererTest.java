@@ -9,7 +9,7 @@ public class StripRendererTest {
     static void compare(int w,int h,int filter,int detail){
         int[] pixels=new Random(22).ints(w*h).toArray();
         int[] expected=pixels.clone();
-        double[] src=ReferenceLook.profile(pixels);
+        double[] src=ReferenceProfile.profile(pixels);
         ReferenceLook look=new ReferenceLook(src,new double[]{50,10,4,25,15,20});
         EditHistory.State state=new EditHistory.State(new int[]{62,60,15,detail},filter,45,62,0,null);
         PreviewPixels.edit(expected,w,12*.06f,60/50f,15/100f,detail/100f);
@@ -31,7 +31,7 @@ public class StripRendererTest {
     }
     public static void main(String[] args){
         int[] original=new Random(9).ints(320*180).toArray();
-        ReferenceLook match=new ReferenceLook(ReferenceLook.profile(original),new double[]{50,10,4,25,15,20});
+        ReferenceLook match=new ReferenceLook(ReferenceProfile.profile(original),new double[]{50,10,4,25,15,20});
         for(int sharp:new int[]{0,65})for(ReferenceLook look:new ReferenceLook[]{null,match}){
             EditHistory.State old=new EditHistory.State(new int[]{62,60,15,sharp},4,100,62,0,null);
             int[] base=new int[original.length],expected=original.clone();

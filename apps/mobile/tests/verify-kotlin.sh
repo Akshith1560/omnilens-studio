@@ -5,7 +5,7 @@ apk="${1:-../../../target/OmniLens-Studio.apk}"
 dump=$(mktemp)
 trap 'rm -f "$dump"' EXIT
 "$TOOLS/dexdump" -d "$apk" > "$dump"
-for module in AnalysisPace JpegRotation Zoom EvRange ReferenceMask CaptureWait WhiteBalance FrameWindow PreviewMeter FocusAssist AngleTarget CodecProbe PreviewPixels DeviceHeat Develop ExposureSteps LookSample StripRenderer; do
+for module in AnalysisPace JpegRotation Zoom EvRange ReferenceMask CaptureWait WhiteBalance FrameWindow PreviewMeter FocusAssist AngleTarget CodecProbe PreviewPixels DeviceHeat Develop ExposureSteps LookSample StripRenderer Filters EditHistory ReferenceLook; do
     grep -Eq "Class descriptor.*Lstudio/omnilens/engine/$module;" "$dump"
     grep -Fq "($module.kt)" "$dump"
 done

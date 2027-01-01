@@ -6,16 +6,16 @@ import java.util.Random;
 public class ReferenceLookTest {
     public static void main(String[] args){
         int[] colors=new Random(21).ints(65536).map(v->v|0xff000000).toArray();
-        double[] profile=ReferenceLook.profile(colors);
+        double[] profile=ReferenceProfile.profile(colors);
         assert profile!=null;
-        assert ReferenceLook.profile(new int[]{0x00ffffff})==null;
-        double[] white=ReferenceLook.profile(new int[]{0xffffffff});
+        assert ReferenceProfile.profile(new int[]{0x00ffffff})==null;
+        double[] white=ReferenceProfile.profile(new int[]{0xffffffff});
         assert Math.abs(white[0]-100)<.001&&Math.abs(white[1])<.001&&Math.abs(white[2])<.001;
         int[] result=colors.clone();
         new ReferenceLook(profile,profile).apply(result,100);
         assert Arrays.equals(result,colors);
-        double[] neutral=ReferenceLook.profile(new int[]{0xff808080});
-        double[] warm=ReferenceLook.profile(new int[]{0xffc08040});
+        double[] neutral=ReferenceProfile.profile(new int[]{0xff808080});
+        double[] warm=ReferenceProfile.profile(new int[]{0xffc08040});
         ReferenceLook cube=new ReferenceLook(neutral,warm);
         int[] gray={0x99808080,0xff808080};
         cube.apply(gray,0);

@@ -256,3 +256,11 @@ Migrated ExposureSteps, LookSample and StripRenderer to Kotlin, including shutte
 The replacement build and verify-android.sh exited 0. Verification covered 48 shutter speeds, 65,536 JPEG matte combinations, strip equivalence through 3840×2160, portrait strips, staged export recovery, 18 Kotlin modules in DEX, ZIP integrity, 16 KB library alignment and v3 signing. Signer matches 0.81. Test APK SHA-256 is `ac45f80e890cdec6a52619ef53679c2d78e45d2c839cea003ff72d738a285dec`. The separate verify-sampling.sh host test passed for five image dimensions, white profile, transparency and a failed scale operation.
 
 Next, migrate EditHistory.State and ReferenceLook alongside Filters. Four Kotlin visibility warnings in StripRenderer concern the Java package-private types that Kotlin 2.4 will reject. The Java compiler also emitted 11 warnings. Keep Kotlin 2.0 compatibility for the existing D8 until that work is verified. Phase 7 remains open. Physical Android and iOS tests including native camera controls, overlay, photo import, AI portrait, 4K, 2× limit and PNG readback remain pending. No OTA content or GitHub release was published.
+
+### 0.83 Android test checkpoint
+
+Filters, EditHistory and ReferenceLook now use Kotlin. The earlier StripRenderer visibility warnings are resolved. The standalone Android source folder has 21 Kotlin files and 22 Java files. There are also 27 Java test files and two Java files in the separate engine harness.
+
+The build and verify-android.sh passed with 11 Java compiler warnings. The suite covered 169 filter gallery combinations, 65,536 identity samples, 50 undos, strip export, staged recovery, signature, alignment, notices and Kotlin DEX inspection. The separate sampling suite passed. The 0.82 Java and 0.83 Kotlin implementations produced identical profile and pixel digests on 65,536 seeded pixels processed across 13 options and six strengths. Test APK SHA-256 is `ef0a1700d208b105114eafef2d1008ecbded47292351035601f9ec86c90c96be`. The signing certificate matches 0.82.
+
+Phase 7 remains open. Continue with portrait strips and overlay geometry. Verify reference import, filters, camera zoom, 4K, portrait processing and PNG readback on the Redmi. Physical Android and iOS testing remains unavailable. No GitHub publication or OTA refresh.

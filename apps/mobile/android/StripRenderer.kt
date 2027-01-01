@@ -33,7 +33,7 @@ internal object StripRenderer {
 
     @JvmStatic fun beforeFilter(input: IntArray, pixels: IntArray, length: Int, width: Int,
                                 state: EditHistory.State, look: ReferenceLook?) {
-        val s = state.sliders ?: throw IllegalArgumentException("Missing sliders")
+        val s = state.sliders
         PreviewPixels.edit(input, pixels, length, width, (s[0] - 50) * .06f,
             s[1] / 50f, s[2] / 100f, s[3] / 100f)
         look?.apply(pixels, state.match, length)

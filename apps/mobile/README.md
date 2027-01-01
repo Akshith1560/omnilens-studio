@@ -170,4 +170,4 @@ Select a pending export to see a thumbnail and dimensions when available. Save a
 
 Open Studio diagnostics → Recent app exits to review the installed build, Android API level, available exit records and last 4K attempt. Android versions before 11 lack exit history. Review timestamps before choosing Share text. The system chooser receives the displayed text only. Close the report with Done to keep it local.
 
-For the 0.82 Kotlin sampler, run `bash apps/mobile/tests/verify-sampling.sh` with ECJ and KOTLIN_HOME from the Android setup. The uniform-color Bitmap double is host-only. Run verify-android.sh against the packaged APK as well. Kotlin compilation reads ReferenceLook.java, Filters.java and EditHistory.java for type information, then ECJ builds those Java classes.
+For the Kotlin sampler and color regression test run `bash apps/mobile/tests/verify-sampling.sh` with KOTLIN_HOME from the Android setup. This host test uses a uniform-color Bitmap double and a digest from the 0.82 pipeline. Also run verify-android.sh against the packaged APK.

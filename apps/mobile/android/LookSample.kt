@@ -11,6 +11,6 @@ object LookSample {
         val small = scaled ?: throw IllegalStateException("Unable to scale reference")
         val pixels = IntArray(width * height)
         small.getPixels(pixels, 0, width, 0, 0, width, height)
-        return ReferenceLook.profile(pixels)
+        return ReferenceProfile.profile(pixels)
     }
 }
