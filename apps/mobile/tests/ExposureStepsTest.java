@@ -2,7 +2,7 @@ package studio.omnilens.engine;
 
 public class ExposureStepsTest {
     public static void main(String[] args){
-        long second=ExposureSteps.SECOND;
+        long second=Shutter.SECOND;
         ExposureSteps all=new ExposureSteps(32,102400,1,60*second,60*second);
         assert all.times.size()==48;
         assert all.times.get(0)==125000L;
@@ -11,9 +11,9 @@ public class ExposureStepsTest {
         long last=0;
         for(long t:all.times){
             assert t>last;
-            assert ExposureSteps.duration(t,true)==t;
-            assert ExposureSteps.duration(t,false)==Math.min(t,second/15);
-            assert ExposureSteps.label(t).equals(t<second?"1/"+second/t+" s":t/second+" s");
+            assert Shutter.duration(t,true)==t;
+            assert Shutter.duration(t,false)==Math.min(t,second/15);
+            assert Shutter.label(t).equals(t<second?"1/"+second/t+" s":t/second+" s");
             last=t;
         }
         ExposureSteps limited=new ExposureSteps(71,777,1000000,10*second,second/2);

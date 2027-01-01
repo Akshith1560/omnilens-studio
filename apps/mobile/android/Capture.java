@@ -89,7 +89,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
         ArrayList<String> sensitivities=new ArrayList<>(),speeds=new ArrayList<>();
         for(int i:steps.iso)sensitivities.add("ISO "+i);
-        for(long t:steps.times)speeds.add(ExposureSteps.label(t));
+        for(long t:steps.times)speeds.add(Shutter.label(t));
         Spinner sensitivity=selector(box,"ISO",sensitivities,steps.iso.indexOf(sensorISO==0?100:sensorISO));
         Spinner speed=selector(box,"Shutter speed",speeds,steps.times.indexOf(sensorISO==0?8000000L:shutter));
         new android.app.AlertDialog.Builder(this).setTitle("Manual exposure")
@@ -500,7 +500,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(sensorISO!=0){
             b.set(CaptureRequest.CONTROL_AE_MODE,CaptureRequest.CONTROL_AE_MODE_OFF);
             b.set(CaptureRequest.SENSOR_SENSITIVITY,sensorISO);
-            b.set(CaptureRequest.SENSOR_EXPOSURE_TIME,ExposureSteps.duration(shutter,still));
+            b.set(CaptureRequest.SENSOR_EXPOSURE_TIME,Shutter.duration(shutter,still));
         }
         if(locked&&sensorISO==0)b.set(CaptureRequest.CONTROL_AE_LOCK,true);
         if(torch)b.set(CaptureRequest.FLASH_MODE,CaptureRequest.FLASH_MODE_TORCH);
@@ -521,8 +521,8 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             resetEv.setEnabled(exposure.isEnabled()&&compensation!=0);
             exposure.setContentDescription(String.format("Exposure compensation %+.2f EV",compensation*ev.step));
             if(sensorISO!=0){
-                info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+"ISO "+sensorISO+"  "+ExposureSteps.label(shutter)
-                    +String.format("  %.2f×",zoom)+(shutter>ExposureSteps.PREVIEW_LIMIT?"  Preview 1/15 s":""));
+                info.setText(wb+(manualFocus?"MF "+focus.getProgress()+"%  ":"")+"ISO "+sensorISO+"  "+Shutter.label(shutter)
+                    +String.format("  %.2f×",zoom)+(shutter>Shutter.PREVIEW_LIMIT?"  Preview 1/15 s":""));
                 return;
             }
             String offset=ev.supported()?String.format("   •   %+.2f EV",compensation*ev.step):"";
