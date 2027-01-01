@@ -278,6 +278,28 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
     private int generation, compensation;
     private boolean active, opening, taking, torch, locked;
     private float zoom=1f, max=1f;
+    private LinearLayout zooms;
+    private void configureZoom(){
+        while(zooms.getChildCount()>1)zooms.removeViewAt(1);
+        zoom=Zoom.limit(zoom,max);
+        for(float z:Zoom.presets(max)){
+            control(zooms,z+"×",v->{
+                if(taking||session==null)return;
+                zoom=z;
+                repeat();
+            }).setTag(z);
+        }
+        highlightZoom();
+    }
+    private void highlightZoom(){
+        for(int i=1;i<zooms.getChildCount();i++){
+            View button=zooms.getChildAt(i);
+            boolean selected=Float.valueOf(zoom).equals(button.getTag());
+            button.setSelected(selected);
+            button.setBackgroundColor(selected?0xffff672e:0xff30343b);
+            ((Button)button).setTextColor(selected?Color.BLACK:Color.WHITE);
+        }
+    }
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newSingleThreadExecutor();
 
@@ -326,9 +348,9 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         control(tools,"Light",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.FLASH_INFO_AVAILABLE))){torch=!torch;repeat();}else info.setText("Light unavailable");});
         aeLock=control(tools,"AE lock",v->{if(caps!=null&&Boolean.TRUE.equals(caps.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE))){locked=!locked;repeat();}else info.setText("Exposure lock unavailable");});
         guide.bind(control(tools,"Auto shot",null),this::shoot);
-        LinearLayout zooms=row(root);
+        zooms=row(root);
         control(zooms,"Overlay",v->overlayMenu());
-        for(float z:new float[]{1f,1.5f,2f}) control(zooms,z+"×",v->{zoom=Zoom.limit(z,max);repeat();});
+        configureZoom();
         focus=new SeekBar(this);focus.setMax(100);focus.setProgress(50);
         focus.setContentDescription("Manual focus from far to near");
         root.addView(focus,-1,-2);focusMode(false);
@@ -421,6 +443,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
                 Range<Float> range=caps.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
                 if(range!=null)max=Zoom.limit(max,range.getUpper());
             }
+            configureZoom();
             StreamConfigurationMap map=caps.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
             Size jpeg=Collections.max(Arrays.asList(map.getOutputSizes(ImageFormat.JPEG)),Comparator.comparingLong(s->(long)s.getWidth()*s.getHeight()));
             double ratio=jpeg.getWidth()/(double)jpeg.getHeight();
@@ -486,6 +509,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         if(session==null||taking)return;
         try{
             session.setRepeatingRequest(request(false),null,ui);
+            highlightZoom();
             String wb=balance==WhiteBalance.DEFAULT?"":balance==WhiteBalance.LOCK?"WB locked  ":WhiteBalance.label(balance)+"  ";
             aeLock.setEnabled(sensorISO==0);exposure.setEnabled(sensorISO==0&&ev.supported());
             resetEv.setEnabled(exposure.isEnabled()&&compensation!=0);

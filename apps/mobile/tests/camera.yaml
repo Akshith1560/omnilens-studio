@@ -6,14 +6,25 @@ appId: studio.omnilens.engine
 - assertVisible: Camera
 - tapOn: Camera
 - assertVisible: Capture
-- tapOn: "2.0×"
-- assertVisible: ".*2[.,]00×.*"
+- extendedWaitUntil:
+    visible: ".*1[.,]00×.*"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "2.0×"
+    commands:
+      - tapOn: "2.0×"
+      - assertVisible: ".*2[.,]00×.*"
 - tapOn: "1.0×"
 - assertVisible: ".*1[.,]00×.*"
 - tapOn: Capture
 - extendedWaitUntil:
     visible: "Preview [0-9]+ × [0-9]+ .*"
     timeout: 20000
+- tapOn: Filters
+- tapOn: Noir
+- tapOn: Apply
+- assertVisible: "Drag to compare .*Noir.*"
 - tapOn: Show original
 - tapOn: Show edits
 - assertVisible: "Export"

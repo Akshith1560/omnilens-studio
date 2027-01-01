@@ -193,3 +193,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.70 local test
 
 /workspace/OmniLens-Studio-0.70.apk (code 70, SHA-256 7a0a4598eede774c49926006aee934ca34c85f3ab9a3a90caa5dba32b308a91d). Continue on integration/android-0.48. After 0.69 comparison controls, check Filters on Redmi with Glacier at 45% and Match colors active. Scroll through all 13 rows, check None retains color adjustments and alternatives show full strength. Verify cancel, immediate reopen, selection before loading finishes and large fonts. Thumbnails cap the long edge at 96 px and exclude portrait effects. Repeat 4K, AI Portrait, Open Photo and PNG readback. Phase 7 open. No adb, Maestro or Xcode. Signed updater absent and redistribution review pending. About 355 MB free.
+
+## Android 0.71 local test
+
+/workspace/OmniLens-Studio-0.71.apk (code 71, SHA-256 2ed2aaa6e05a90fcbf317fbd89952bfdec11a461ccc586da7325b19a44fdf106). Continue on integration/android-0.48. Run apps/mobile/tests/camera.yaml on Redmi. The flow waits for camera startup, tests 2× when offered and applies Noir before comparison. Verify selected zoom highlights, overlay alignment and capture detail at 1×, 1.5× and 2× where available. Digital zoom can reduce detail. Retest 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending. About 341 MB free.

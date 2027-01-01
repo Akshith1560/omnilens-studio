@@ -327,3 +327,7 @@ Without filter previews the adjusted base. With filter restores the slider stren
 ## Phase 7 ongoing — Android 0.70 local test
 
 Filters now generates 13 photo thumbnails including None on the editor worker. Current selection retains strength, alternatives use 100%. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 169 selected and candidate combinations and unchanged base pixels. Verified version 70, ZIP integrity, notices, native alignment and V3 signer matching 0.69. Device gallery rendering and responsiveness unverified. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.71 local test
+
+Camera zoom buttons now follow the reported hardware limit up to 2× and highlight the selection. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 2,001 simulated zoom limits, invalid capability fallback, five boundaries and 4,000 crop ratios. Verified version 71, ZIP integrity, notices, native alignment and V3 signer matching 0.70. Parsed 17 camera flow steps via PyYAML. Maestro, device capture quality and UI behavior remain unverified. No publication or OTA.
