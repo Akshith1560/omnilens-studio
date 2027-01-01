@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-: "${NDK:?set NDK}" "${TOOLS:?set TOOLS}" "${PLATFORM:?path to android.jar}" "${ECJ:?path to ECJ jar}"
+: "${NDK:?set NDK}" "${TOOLS:?set TOOLS}" "${PLATFORM:?path to android.jar}"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
 export CARGO_TARGET_DIR="$(realpath ../../../target)"
@@ -20,11 +20,12 @@ cat > "$stage/assets/NOTICE.txt" <<'EOF'
 rawloader 0.37.2, contributors (https://crates.io/crates/rawloader). GNU Lesser General Public License v2.1 only (LGPL-2.1-only, assets/LGPL-2.1.txt). Statically linked into libcore_engine.so; satisfy LGPL-2.1 relinking and source obligations prior to redistributing binaries.
 EOF
 cp "$CARGO_TARGET_DIR/aarch64-linux-android/release/libcore_engine.so" "$stage/lib/arm64-v8a/"
-java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$PLATFORM" -d "$stage/classes" Lab.java Develop.java
+kotlinc *.kt -classpath "$PLATFORM" -jvm-target 1.8 -include-runtime -d "$stage/engine.jar"
+bash ../../../apps/mobile/tests/verify-jni.sh "$stage/engine.jar"
 "$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
 cd "$stage"
-"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . classes/studio/omnilens/engine/*.class
-zip -q base.apk classes.dex
+"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . engine.jar
+zip -q base.apk classes*.dex
 # Keep native .so uncompressed so Android 15 16 KB page alignment works with extractNativeLibs="false".
 zip -0 -q base.apk lib/arm64-v8a/libcore_engine.so
 "$TOOLS/zipalign" -f -P 16 4 base.apk aligned.apk

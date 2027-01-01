@@ -22,7 +22,7 @@ rustup target add wasm32-unknown-unknown aarch64-linux-android
 cargo build --locked -p core-engine --target wasm32-unknown-unknown
 ```
 
-For the Android harness, install Java 21, Kotlin 2.2.21 (kotlinc on PATH), zip, Android NDK r27c, Android build tools 35, platform 35 and Eclipse ECJ 3.39.0. Use absolute paths on Linux x86_64.
+For the Android harness, install JDK 21 (including javap), Kotlin 2.2.21 (kotlinc on PATH), zip, Android NDK r27c, Android build tools 35, platform 35 and Eclipse ECJ 3.39.0. Use absolute paths on Linux x86_64.
 
 ```sh
 export NDK="$ANDROID_HOME/ndk/27.2.12479018"

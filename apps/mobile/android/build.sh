@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-: "${NDK:?set NDK}" "${TOOLS:?set TOOLS}" "${PLATFORM:?path to android.jar}" "${ECJ:?path to ECJ jar}"
+: "${NDK:?set NDK}" "${TOOLS:?set TOOLS}" "${PLATFORM:?path to android.jar}"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
 export CARGO_TARGET_DIR="$(realpath ../../../target)"
@@ -24,10 +24,10 @@ mkdir -p "$stage/lib/arm64-v8a" "$stage/classes"
 cp "$CARGO_TARGET_DIR/aarch64-linux-android/${PROFILE:-release}/libcore_engine.so" "$stage/lib/arm64-v8a/"
 cp "$ml/lite/jni/arm64-v8a/libtensorflowlite_jni.so" "$stage/lib/arm64-v8a/"
 bash compile-controls.sh "$stage/controls.jar" "$PLATFORM:${jars[0]}:${jars[1]}"
-java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$stage/controls.jar:$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
+bash ../tests/verify-jni.sh "$stage/controls.jar"
 "$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
 cd "$stage"
-"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . controls.jar "${jars[@]}" classes/studio/omnilens/engine/*.class
+"$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . controls.jar "${jars[@]}"
 zip -q base.apk classes*.dex
 zip -0 -q base.apk lib/arm64-v8a/*.so
 "$TOOLS/zipalign" -f -P 16 4 base.apk aligned.apk

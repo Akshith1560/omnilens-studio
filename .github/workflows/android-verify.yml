@@ -38,3 +38,7 @@ jobs:
         run: bash apps/mobile/android/build.sh
       - name: Verify APK, native alignment and camera behavior
         run: bash apps/mobile/tests/verify-android.sh
+      - name: Build and verify the standalone Kotlin engine lab
+        run: |
+          bash packages/core-engine/android/build.sh
+          unzip -tq target/OmniLens-Engine.apk
