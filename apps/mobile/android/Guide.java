@@ -21,41 +21,76 @@ final class Guide implements SensorEventListener {
     private TextToSpeech speech;
     private boolean voiceReady;
     private String lastInstruction="";
+    private final Runnable voiceTimeout=()->{
+        if(speech!=null&&!voiceReady)voiceUnavailable();
+    };
+    private void voiceUnavailable(){
+        silence();
+        Toast.makeText(view.getContext(),"Offline English voice unavailable • use on-screen guidance",Toast.LENGTH_SHORT).show();
+    }
+    private void stopInstruction(){
+        if(!voiceReady||speech==null)return;
+        try{
+            if(speech.stop()!=TextToSpeech.SUCCESS)voiceUnavailable();
+        }catch(RuntimeException unavailable){voiceUnavailable();}
+    }
     private void instruct(String instruction,long now){
         if(!voiceReady||speech==null)return;
         if(!instruction.equals(lastInstruction)){
-            speech.stop();
+            stopInstruction();
+            if(!voiceReady)return;
             lastInstruction=instruction;
         }
-        if(coach.shouldSpeak(instruction,now))
-            speech.speak(instruction,TextToSpeech.QUEUE_FLUSH,null,"framing");
+        if(!coach.shouldSpeak(instruction,now))return;
+        try{
+            if(speech.speak(instruction,TextToSpeech.QUEUE_FLUSH,null,"framing")!=TextToSpeech.SUCCESS)
+                voiceUnavailable();
+        }catch(RuntimeException unavailable){voiceUnavailable();}
     }
     private int voiceGeneration;
     boolean speakingEnabled(){return speech!=null;}
     void silence(){
+        main.removeCallbacks(voiceTimeout);
         voiceGeneration++;
         voiceReady=false;
+        lastInstruction="";
         coach.reset();
-        if(speech!=null){speech.stop();speech.shutdown();speech=null;}
+        TextToSpeech old=speech;
+        speech=null;
+        if(old!=null){
+            try{old.stop();}catch(RuntimeException ignored){}
+            try{old.shutdown();}catch(RuntimeException ignored){}
+        }
+    }
+    private void voiceInitialized(int token,int status){
+        if(token!=voiceGeneration||speech==null||voiceReady)return;
+        if(status==TextToSpeech.SUCCESS){
+            try{
+                java.util.Set<Voice> voices=speech.getVoices();
+                if(voices!=null)for(Voice voice:voices){
+                    if(voice==null)continue;
+                    java.util.Set<String> features=voice.getFeatures();
+                    boolean missing=features!=null&&features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
+                    if(FramingCoach.offlineEnglish(voice.getLocale(),voice.isNetworkConnectionRequired(),missing)
+                            &&speech.setVoice(voice)==TextToSpeech.SUCCESS){
+                        main.removeCallbacks(voiceTimeout);
+                        voiceReady=true;
+                        return;
+                    }
+                }
+            }catch(RuntimeException unavailable){/* Keep visual coaching active. */}
+        }
+        voiceUnavailable();
     }
     void toggleVoice(){
         if(speech!=null){silence();return;}
         if(target==null){Toast.makeText(view.getContext(),"Choose a reference first",Toast.LENGTH_SHORT).show();return;}
         int token=++voiceGeneration;
-        speech=new TextToSpeech(view.getContext().getApplicationContext(),status->main.post(()->{
-            if(token!=voiceGeneration||speech==null)return;
-            if(status==TextToSpeech.SUCCESS){
-                java.util.Set<Voice> voices=speech.getVoices();
-                if(voices!=null)for(Voice voice:voices){
-                    if(!voice.isNetworkConnectionRequired()&&"en".equals(voice.getLocale().getLanguage())
-                            &&speech.setVoice(voice)==TextToSpeech.SUCCESS){
-                        voiceReady=true;return;
-                    }
-                }
-            }
-            silence();
-            Toast.makeText(view.getContext(),"Offline English voice unavailable",Toast.LENGTH_SHORT).show();
-        }));
+        try{
+            speech=new TextToSpeech(view.getContext().getApplicationContext(),
+                status->main.post(()->voiceInitialized(token,status)));
+            main.postDelayed(voiceTimeout,10000);
+        }catch(RuntimeException unavailable){voiceUnavailable();}
     }
     private final AutoShutter trigger=new AutoShutter();
     private android.media.MediaActionSound chime;
@@ -109,7 +144,7 @@ final class Guide implements SensorEventListener {
         meter.clear();
         score="";
         hud.setText("");
-        if(voiceReady&&speech!=null)speech.stop();
+        stopInstruction();
     }
     void invalidateFraming(){
         cancel();
@@ -234,13 +269,13 @@ final class Guide implements SensorEventListener {
     void toggleLock(){overlay.locked=!overlay.locked;}
     void resetFrame(){overlay.frame.reset();overlay.invalidate();frameChanged();}
     private void frameChanged(){
-        if(voiceReady&&speech!=null)speech.stop();
+        stopInstruction();
         coach.reset();cancel();score="";hud.setText("");
         if(!overlay.adjusting&&photo!=null)scoreReference(photo);
     }
     void mirror(){
         if(target==null)return;
-        if(voiceReady&&speech!=null)speech.stop();
+        stopInstruction();
         coach.reset();cancel();score="";hud.setText("");
         overlay.frame.flip();overlay.mirror(!mirrored());
         target=OverlayGeometry.mirror(target,96);
@@ -365,7 +400,7 @@ final class Guide implements SensorEventListener {
                 boolean hot=AnalysisPace.pause(thermal);
                 if(hot!=previouslyHot){
                     cancel();coach.reset();meter.clear();
-                    if(voiceReady&&speech!=null)speech.stop();
+                    stopInstruction();
                     if(toggle!=null)toggle.setEnabled(!hot);
                 }
                 if(hot||previouslyHot){

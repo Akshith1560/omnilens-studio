@@ -351,3 +351,7 @@ Auto shot rejects frames when the coach lacks enough outlines to give a cue. The
 ## Phase 7 ongoing — Android 0.76 local test
 
 Voice guidance checks outline detail, sensor freshness and pinned alignment before speaking framing cues. Changed instructions stop previous speech. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 16 guidance priority cases and coach pacing tests. Verified version 76, ZIP integrity, notices, native alignment and V3 signer matching 0.75. No Android speech or sensor execution. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.77 local test
+
+Offline coaching skips network voices and voices flagged as uninstalled. Startup timeout (10 seconds), rejected speech requests and service exceptions fall back to visual guidance. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 16 voice eligibility cases, 16 guidance priority cases and pacing tests. Verified code 77, ZIP integrity, notices, native alignment and V3 signer matching 0.76. Android speech service lifecycle untested. No release or OTA.

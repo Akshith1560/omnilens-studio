@@ -4,6 +4,9 @@ final class FramingCoach {
     private String previous="",spoken="";
     private long since,lastSpeech=-10000;
 
+    static boolean offlineEnglish(java.util.Locale locale,boolean network,boolean missingData){
+        return !network&&!missingData&&locale!=null&&"en".equals(locale.getLanguage());
+    }
     static String cue(int[] reference,int[] live,int width){
         if(width<=0||reference.length!=live.length||live.length%width!=0)
             throw new IllegalArgumentException("Mismatched edge maps");

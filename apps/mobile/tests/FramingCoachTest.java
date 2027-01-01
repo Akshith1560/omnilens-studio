@@ -6,6 +6,13 @@ public class FramingCoachTest {
         return a;
     }
     public static void main(String[] args){
+        for(java.util.Locale locale:new java.util.Locale[]{null,java.util.Locale.US,java.util.Locale.UK,java.util.Locale.FRENCH})
+            for(boolean network:new boolean[]{true,false})for(boolean missing:new boolean[]{true,false}){
+                boolean eligible=(locale==java.util.Locale.US||locale==java.util.Locale.UK)&&!network&&!missing;
+                assert FramingCoach.offlineEnglish(locale,network,missing)==eligible;
+            }
+        System.out.println("Offline voice selection passed: 16 locale, network and installation cases");
+
         int[] ref=box(40,60);
         int[] large=new int[ref.length],wide=new int[ref.length];
         for(int y=55;y<75;y++)for(int x=35;x<55;x++){
