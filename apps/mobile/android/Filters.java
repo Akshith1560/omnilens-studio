@@ -4,7 +4,9 @@ final class Filters {
     // UI thread owns requests. One worker uses the thumbnail arrays at a time.
     static final class PreviewQueue {
         private int latest;
-        private boolean busy,closed;
+        private boolean busy;
+        private volatile boolean closed;
+        boolean cancelled(){return closed;}
         boolean request(int strength){
             if(closed)return false;
             latest=strength;

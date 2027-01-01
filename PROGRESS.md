@@ -319,3 +319,7 @@ Filter thumbnails now use the renderer's adjustments and color matching before a
 ## Phase 7 ongoing — Android 0.68 local test
 
 Filter scaling, reference matching and strength processing run on the editor worker. The picker keeps one active render and the latest requested strength. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 100 rapid queue updates, return to the initial strength, dismissal and 12 thumbnail replacement cases. Verified version 68, ZIP integrity, notices, native alignment and V3 signer matching 0.67. No device frame timing or UI lifecycle verification. No release or OTA.
+
+## Phase 7 ongoing — Android 0.69 local test
+
+Without filter previews the adjusted base. With filter restores the slider strength. Dismissed previews check cancellation before preparation and filtering. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 100 rapid updates, comparison restoration, dismissal and 12 replacement cases. Verified version 69, ZIP integrity, notices, native alignment and V3 signer matching 0.68. Parsed 22 Maestro studio steps via PyYAML. Device execution pending. No publication or OTA.

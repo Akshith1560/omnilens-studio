@@ -7,10 +7,13 @@ public class PreviewPixelsTest {
         assert !queue.finish(100)&&queue.latest()==0;
         assert queue.request(queue.latest())&&queue.finish(0);
         assert queue.request(45)&&!queue.request(50)&&!queue.request(45)&&queue.finish(45);
-        assert queue.request(80);
+        assert queue.request(0)&&!queue.request(45);
+        assert !queue.finish(0)&&queue.latest()==45;
+        assert queue.request(queue.latest())&&queue.finish(45);
+        assert queue.request(80)&&!queue.cancelled();
         queue.close();
-        assert !queue.finish(80)&&!queue.request(90);
-        System.out.println("Filter queue passed: 100 rapid changes, return to same strength and dismissal");
+        assert queue.cancelled()&&!queue.finish(80)&&!queue.request(90);
+        System.out.println("Filter queue passed: 100 rapid changes, return to same strength, comparison restore and dismissal");
         for(boolean constrained:new boolean[]{false,true})for(boolean reference:new boolean[]{false,true}){
             int max=reference?320:(constrained?800:1600);
             java.util.List<Integer> calls=new java.util.ArrayList<>();

@@ -3,6 +3,9 @@ appId: studio.omnilens.engine
 - launchApp
 - tapOn: Filters
 - tapOn: Noir
+- tapOn: "(?i)Without filter"
+- tapOn: "(?i)With filter"
+- assertVisible: "Noir .*100%"
 - tapOn: Apply
 - assertVisible: "Drag to compare .*Noir.*"
 - tapOn: Undo

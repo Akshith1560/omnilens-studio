@@ -571,6 +571,7 @@ public final class Lab extends Activity {
             panel.addView(bar);
             android.app.AlertDialog amount=new android.app.AlertDialog.Builder(this)
                 .setTitle(Filters.names[index]+" • "+bar.getProgress()+"%").setView(panel)
+                .setNeutralButton("Without filter",null)
                 .setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,i)->{
                     filter=index;strength=bar.getProgress();render();
                 }).show();
@@ -579,6 +580,8 @@ public final class Lab extends Activity {
             int w=input.getWidth(),h=input.getHeight();
             float scale=Math.min(1f,320f/Math.max(w,h));
             int tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
+            Button comparison=amount.getButton(android.app.AlertDialog.BUTTON_NEUTRAL);
+            Button apply=amount.getButton(android.app.AlertDialog.BUTTON_POSITIVE);
             Filters.PreviewQueue queue=new Filters.PreviewQueue();
             class Preview {
                 int[] sample,pixels;
@@ -586,6 +589,10 @@ public final class Lab extends Activity {
                 void unavailable(){
                     queue.close();
                     if(amount.isShowing()&&!isDestroyed()&&!isFinishing()){
+                        comparison.setVisibility(View.GONE);
+                        apply.setEnabled(true);
+                        bar.setEnabled(true);
+                        amount.setTitle(Filters.names[index]+" • "+bar.getProgress()+"%");
                         image.setVisibility(View.GONE);
                         hint.setText("Preview unavailable • Apply to see edits");
                     }
@@ -594,6 +601,7 @@ public final class Lab extends Activity {
                     if(!queue.request(value))return;
                     worker.execute(()->{
                         try{
+                            if(queue.cancelled())return;
                             if(sample==null){
                                 Bitmap thumb=Bitmap.createScaledBitmap(input,tw,th,true);
                                 sample=new int[tw*th];pixels=new int[tw*th];
@@ -602,6 +610,7 @@ public final class Lab extends Activity {
                                 ReferenceLook look=from!=null&&current.reference!=null?new ReferenceLook(from,current.reference):null;
                                 StripRenderer.beforeFilter(pixels,sample,sample.length,tw,current,look);
                             }
+                            if(queue.cancelled())return;
                             System.arraycopy(sample,0,pixels,0,sample.length);
                             Filters.apply(pixels,index,value);
                             runOnUiThread(()->{
@@ -622,6 +631,14 @@ public final class Lab extends Activity {
                 }
             }
             Preview previewJob=new Preview();
+            comparison.setOnClickListener(v->{
+                boolean before=bar.isEnabled();
+                bar.setEnabled(!before);
+                apply.setEnabled(!before);
+                comparison.setText(before?"With filter":"Without filter");
+                amount.setTitle(before?"Without filter":Filters.names[index]+" • "+bar.getProgress()+"%");
+                previewJob.request(before?0:bar.getProgress());
+            });
             amount.setOnDismissListener(d->queue.close());
             previewJob.request(bar.getProgress());
             bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){

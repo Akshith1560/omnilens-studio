@@ -185,3 +185,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.68 local test
 
 /workspace/OmniLens-Studio-0.68.apk (code 68, SHA-256 0dcd78e2cb0b5a00aee442e87cb54240becda46327f0dc13e4effba070b06b42). Continue on integration/android-0.48. The adjusted preview from 0.67 now renders asynchronously. On Redmi drag Glacier rapidly with Match colors enabled, stop at 45%, compare with Apply and check cancellation while preparing a preview. Reopen a different filter and check for stale images. Repeat prior crash cases. No adb, Maestro or Xcode here. Phase 7 open. Signed updater absent and redistribution review pending. Moved generated npm cache from /tmp/ios-cache/_cacache to temporary /dev/shm/omni68.vz5oes/_cacache to make build space. About 384 MB free.
+
+## Android 0.69 local test
+
+/workspace/OmniLens-Studio-0.69.apk (code 69, SHA-256 c1d43319276d4033e3cb3e8f6ae158a3c031261f8872cb993a74bade42c94026). Continue on integration/android-0.48. After 0.68 background previews, run apps/mobile/tests/studio.yaml on Redmi. With color matching active set Glacier to 45%, tap Without filter, verify Apply and slider are disabled, then With filter to restore 45%. Check rapid toggles, cancel and reopen during rendering. Portrait remains post-Apply. Repeat 4K, AI Portrait, Open Photo and PNG readback. Phase 7 open. No adb, Maestro or Xcode. Signed updater absent and redistribution review pending. About 370 MB free.
