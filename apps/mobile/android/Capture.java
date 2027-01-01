@@ -220,9 +220,9 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         String[] items=guide.loaded()?new String[]{"Gallery","Paste Pinterest link","Photo overlay","Outline","AI person only","Split compare",guide.mirrored()?"Undo mirror":"Mirror reference","Clear overlay",guide.locked()?"Unlock position":"Lock position","Reset position","AI silhouette","Outline color"}:
             new String[]{"Gallery","Paste Pinterest link"};
         android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this).setTitle("Camera overlay")
-            .setNeutralButton("Ratio • "+FrameWindow.LABELS[guide.window.preset],(button,which)->
+            .setNeutralButton("Ratio • "+FramePresets.LABELS[guide.window.preset],(button,which)->
                 new android.app.AlertDialog.Builder(this).setTitle("Frame guide • full JPEG retained")
-                    .setSingleChoiceItems(FrameWindow.LABELS,guide.window.preset,(choice,index)->{
+                    .setSingleChoiceItems(FramePresets.LABELS,guide.window.preset,(choice,index)->{
                         guide.selectRatio(index);lines.invalidate();choice.dismiss();
                     }).setNegativeButton("Cancel",null).show());
         if(loading){

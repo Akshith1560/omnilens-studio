@@ -240,3 +240,11 @@ Android test APK SHA-256 `350c9c0e7f978ec76a3fe8259051dfe878cb077ff6ce5c3a5e212e
 The Rust DNG generator matched all 9,216 fixture bytes. The strict TypeScript WebGPU bridge compiled with identical parsed output. Next production build and type check passed. Two concurrent Playwright runs exceeded the 90-second depth wait, including one using local models. With competing tests stopped, MODELS=/tmp node --test studio.test.mjs passed 1/1 in 76.471 seconds using local depth.onnx and cutout.onnx, Chromium and SwiftShader. RAW, exposure, depth, cutout, text and PNG passed. Remote fetching and performance under load remain unresolved.
 
 Phase 7 remains open. 36 Android Java files remain. No connected Redmi, Android emulator or Xcode was available. Test repeated photo import, AI Portrait, 4K, capture deadlines, white balance, guide switching, 2× cap and saved PNG readback on device before release. No GitHub or OTA publication.
+
+### 0.81 Android migration checkpoint
+
+The local arm64 test build moves AngleTarget, FrameWindow, PreviewMeter, FocusAssist, CodecProbe, PreviewPixels, Develop and DeviceHeat to Kotlin. There are now 15 Kotlin source files and 28 Java source files under apps/mobile/android. The compiler now sees the Android platform jar. Kotlin parameter assertion generation is disabled to avoid linking Kotlin runtime calls into this standalone DEX. Preserve non-null contracts at Java call sites.
+
+The final build and verify-android.sh exited 0 with 11 compiler warnings. Results include 24 frame layouts, 256 gray levels, 404 focus positions, 361 headings, 3840×2160 strip equivalence, portrait and export checks. All 15 Kotlin modules passed DEX inspection. ZIP, alignment, notices, version and v3 signature passed. The signer matches 0.80. SHA-256 is `0dca004ea44d84afa56335c3de64147af33753e8c1e4ce754ca0f863c1a2ad6a`.
+
+Phase 7 is open. Test the native Develop.render binding and Android thermal service on the Redmi, then repeat large photo import, 4K, AI portrait, filter preview, reference, 2× zoom and PNG save/readback. The host suite does not exercise physical camera hardware. No attached Android or iOS device, ADB, Xcode or connected device farm was available. Continue Kotlin migration with the remaining imaging and capture classes. No release or OTA refresh.
