@@ -3,10 +3,11 @@ package studio.omnilens.engine;
 /** One explicit arming permits at most one capture. */
 final class AutoShutter {
     static final int HOLD_MS=600, MAX_GAP_MS=350;
+    private String waiting="Match 95%";
     // Only confirmed frames advance the indicator. Wall time alone cannot trigger a shot.
     String holdLabel(){
         if(!armed)return "";
-        if(first<0)return "Auto shot • Match 95%";
+        if(first<0)return "Auto shot • "+waiting;
         return "Hold steady • "+(100*(last-first)/HOLD_MS)+"%";
     }
     private long first=-1,last=-1;
@@ -17,7 +18,20 @@ final class AutoShutter {
     boolean current(long token){return token==generation;}
     // Invalidate in-flight preview copies even when cancelling an unarmed session.
     void arm(boolean enabled){generation++;armed=enabled;reset();}
-    void reset(){first=last=-1;}
+    void reset(){first=last=-1;waiting="Match 95%";}
+    void angleBlocked(boolean stale){
+        reset();
+        waiting=stale?"Waiting for angle sensor":"Match the pinned angle";
+    }
+    boolean updateFrame(long now,int intersection,int union,boolean pinned,boolean aligned,long sample,String cue){
+        // The coach withholds its cue when either edge map lacks detail.
+        if(cue.isEmpty()){
+            reset();
+            waiting="Need clearer outlines";
+            return false;
+        }
+        return update(now,intersection,union,pinned,aligned,sample);
+    }
     static boolean fresh(long now,long sample){
         return sample>0&&now>=sample&&now-sample<=MAX_GAP_MS;
     }
@@ -35,7 +49,7 @@ final class AutoShutter {
     }
     boolean update(long now,int intersection,int union,boolean pinned,boolean aligned,long sample){
         if(pinned&&(!aligned||!fresh(now,sample))){
-            reset();
+            angleBlocked(!fresh(now,sample));
             return false;
         }
         if(!armed||union<64||intersection>union||100L*intersection<95L*union){

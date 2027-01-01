@@ -16,6 +16,18 @@ public class AutoShutterTest {
         assert !s.update(2700,94,100)&&s.holdLabel().contains("Match 95%");
         s.arm(false);
         System.out.println("Hold indicator passed: 600 time points, capture, gap, lost match and disarm");
+        s.arm(true);
+        for(int t=1000;t<=1800;t+=200)assert !s.updateFrame(t,63,64,false,false,0,"");
+        assert s.holdLabel().contains("clearer outlines");
+        assert !s.updateFrame(2000,100,100,true,false,2000,"Hold steady");
+        assert s.holdLabel().contains("pinned angle");
+        assert !s.updateFrame(2200,100,100,true,true,1800,"Hold steady");
+        assert s.holdLabel().contains("angle sensor");
+        for(int t=2400;t<3000;t+=200)assert !s.updateFrame(t,100,100,true,true,t,"Hold steady");
+        assert !s.updateFrame(3000,63,64,true,true,3000,"");
+        for(int t=3200;t<3800;t+=200)assert !s.updateFrame(t,100,100,true,true,t,"Hold steady");
+        assert s.updateFrame(3800,100,100,true,true,3800,"Hold steady");
+        System.out.println("Auto shot guidance passed: sparse 63/64 overlap, angle drift, stale sensor and fresh hold");
         long idle=s.frameToken();
         s.arm(false);
         assert !s.current(idle);

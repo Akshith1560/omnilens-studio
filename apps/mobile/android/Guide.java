@@ -183,7 +183,7 @@ final class Guide implements SensorEventListener {
         SensorManager.getRotationMatrixFromVector(matrix,e.values);
         if(pinned()){
             aim.target.update(matrix);
-            if(!aim.target.aligned())resetHold();
+            if(!aim.target.aligned()){trigger.angleBlocked(false);showHold();}
             aim.setVisibility(View.VISIBLE);aim.invalidate();
             String cue=aim.target.error<=10?String.format(Locale.US,"  Roll %+.1f°",aim.target.roll):"";
             hud.setText((aim.target.aligned()?"Angle matched":String.format(Locale.US,"Target %.1f°",aim.target.error)+cue)+score);
@@ -367,7 +367,7 @@ final class Guide implements SensorEventListener {
                 main.postDelayed(this,1000);return;
             }
             if(pinned()&&!AutoShutter.fresh(now,last)){
-                resetHold();
+                trigger.angleBlocked(true);showHold();
                 aim.setVisibility(View.GONE);
                 hud.setText("Waiting for angle sensor"+score);
             }
@@ -393,7 +393,7 @@ final class Guide implements SensorEventListener {
                     if(voiceReady&&coach.shouldSpeak(cue,SystemClock.elapsedRealtime()))
                         speech.speak(cue,TextToSpeech.QUEUE_FLUSH,null,"framing");
                     if(sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)==null)hud.setText(score);
-                    if(trigger.update(SystemClock.elapsedRealtime(),both,either,pinned(),aim.target.aligned(),last)){
+                    if(trigger.updateFrame(SystemClock.elapsedRealtime(),both,either,pinned(),aim.target.aligned(),last,cue)){
                         cancel();
                         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                         if(chime!=null){

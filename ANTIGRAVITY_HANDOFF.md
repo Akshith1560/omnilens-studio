@@ -209,3 +209,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.74 local test
 
 /workspace/OmniLens-Studio-0.74.apk (code 74, SHA-256 291071075ad4fe9327c18064adf2965325cc9e32b720599443bc0ffa769b2149). Continue on integration/android-0.48. On Redmi arm Auto shot with a reference and verify the top indicator switches from Match 95% to Hold steady as matching frames arrive. Test gaps over 350 ms, pinned angle drift, zoom and focus loss. Confirm the indicator clears after one capture. Check readability in landscape. Repeat 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
+
+## Android 0.75 local test
+
+/workspace/OmniLens-Studio-0.75.apk (code 75, SHA-256 00bd946ec810516ca31fe2082a88cb1888e28b46e87feb8bda9af3234f8c137a). Continue on integration/android-0.48. On Redmi arm Auto shot with a low-detail reference and verify the clearer outlines prompt without capture. Use a detailed reference, pin an angle, drift away and return. Check the 0.74 indicator requires a fresh 600 ms hold. Repeat 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
