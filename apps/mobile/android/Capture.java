@@ -284,7 +284,8 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         zoom=Zoom.limit(zoom,max);
         for(float z:Zoom.presets(max)){
             control(zooms,z+"×",v->{
-                if(taking||session==null)return;
+                if(taking||session==null||zoom==z)return;
+                guide.zoomChanged();
                 zoom=z;
                 repeat();
             }).setTag(z);

@@ -10,6 +10,12 @@ final class AutoShutter {
     static boolean fresh(long now,long sample){
         return sample>0&&now>=sample&&now-sample<=350;
     }
+    // A delayed PixelCopy callback cannot count toward a continuous hold.
+    boolean acceptFrame(long requested,long delivered){
+        if(fresh(delivered,requested))return true;
+        reset();
+        return false;
+    }
     static int percent(int intersection,int union){
         return union<=0?0:(int)(100L*intersection/union);
     }

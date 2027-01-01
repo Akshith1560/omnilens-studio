@@ -331,3 +331,7 @@ Filters now generates 13 photo thumbnails including None on the editor worker. C
 ## Phase 7 ongoing — Android 0.71 local test
 
 Camera zoom buttons now follow the reported hardware limit up to 2× and highlight the selection. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 2,001 simulated zoom limits, invalid capability fallback, five boundaries and 4,000 crop ratios. Verified version 71, ZIP integrity, notices, native alignment and V3 signer matching 0.70. Parsed 17 camera flow steps via PyYAML. Maestro, device capture quality and UI behavior remain unverified. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.72 local test
+
+Zoom changes clear framing scores, meter and speech while disarming Auto shot. Re-selecting the current zoom leaves the hold intact. PixelCopy requests taking over 350 ms reset the hold. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including the 350 ms boundary, clock reversal, renewed holds with and without pinned angle and 2,001 simulated zoom limits. Verified version 72, ZIP integrity, notices, native alignment and V3 signer matching 0.71. Device behavior unverified. No publication or OTA.

@@ -197,3 +197,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.71 local test
 
 /workspace/OmniLens-Studio-0.71.apk (code 71, SHA-256 2ed2aaa6e05a90fcbf317fbd89952bfdec11a461ccc586da7325b19a44fdf106). Continue on integration/android-0.48. Run apps/mobile/tests/camera.yaml on Redmi. The flow waits for camera startup, tests 2× when offered and applies Noir before comparison. Verify selected zoom highlights, overlay alignment and capture detail at 1×, 1.5× and 2× where available. Digital zoom can reduce detail. Retest 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending. About 341 MB free.
+
+## Android 0.72 local test
+
+/workspace/OmniLens-Studio-0.72.apk (code 72, SHA-256 3f71f1100b3194fb6a56cc65bbaec5ccc09b0ecd1511c512ef676817d9b947f9). Continue on integration/android-0.48. On Redmi enable the reference overlay, voice and Auto shot. Change zoom and verify the old cue stops, score refreshes and Auto shot disarms. Re-arm and verify one capture after a fresh 600 ms hold at 95% with and without pinned angle. The timing check measures PixelCopy delivery delay, not sensor frame age. Repeat 4K, portrait, photo import and PNG readback. Phase 7 open. No adb, Maestro or Xcode. Signed updater absent and redistribution review pending. About 326 MB free.

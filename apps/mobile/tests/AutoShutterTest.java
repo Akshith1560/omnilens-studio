@@ -38,6 +38,21 @@ public class AutoShutterTest {
             assert s.update(2400,95,100,true,true,2350);
             assert !s.update(2600,100,100,true,true,2550);
         }
+        assert s.acceptFrame(1000,1350);
+        assert !s.acceptFrame(1000,999);
+        for(boolean pinned:new boolean[]{false,true}){
+            s.arm(true);
+            for(int t=1000;t<1600;t+=200)assert !s.update(t,99,100,pinned,true,t);
+            assert !s.acceptFrame(1249,1600);
+            assert s.armed();
+            for(int t=1600;t<2200;t+=200){
+                assert s.acceptFrame(t-10,t);
+                assert !s.update(t,99,100,pinned,true,t);
+            }
+            assert s.update(2200,99,100,pinned,true,2200);
+            assert !s.armed();
+        }
+        System.out.println("Frame delivery passed: 350 ms boundary, clock reversal and renewed holds with and without pinned angle");
         System.out.println("Pinned shutter passed: missing, stale, future, off-angle, re-hold, single shot and score display");
         System.out.println("Auto shutter threshold, hold, sparse edges, gaps, reset and cancellation passed");
     }

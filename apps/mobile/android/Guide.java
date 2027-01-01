@@ -83,6 +83,18 @@ final class Guide implements SensorEventListener {
         trigger.arm(false);
         if(toggle!=null)toggle.setText("Auto shot");
     }
+    private void clearLiveAnalysis(){
+        trigger.reset();
+        coach.reset();
+        meter.clear();
+        score="";
+        hud.setText("");
+        if(voiceReady&&speech!=null)speech.stop();
+    }
+    void zoomChanged(){
+        cancel();
+        clearLiveAnalysis();
+    }
     private long last;
     private String score="";
     private int[] target;
@@ -344,11 +356,17 @@ final class Guide implements SensorEventListener {
                 hud.setText("Waiting for angle sensor"+score);
             }
             if((meterEnabled||peaking!=0||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
-                final int token=epoch;waiting=true;
+                final int token=epoch;
+                final long requested=SystemClock.elapsedRealtime();
+                waiting=true;
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;
                     if(token!=epoch||!active)return;
-                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()){meter.clear();trigger.reset();coach.reset();return;}
+                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()
+                        ||!trigger.acceptFrame(requested,SystemClock.elapsedRealtime())){
+                        clearLiveAnalysis();
+                        return;
+                    }
                     if(meterEnabled||peaking!=0)meter.update(sample,window,meterEnabled,FocusAssist.COLORS[peaking]);
                     if(target==null)return;
                     int[] current=edges(sample,liveEdges);window.mask(current,96);int either=0,both=0;
@@ -367,7 +385,7 @@ final class Guide implements SensorEventListener {
                         }
                         capture.run();
                     }
-                },main);}catch(IllegalArgumentException e){meter.clear();waiting=false;trigger.reset();}
+                },main);}catch(IllegalArgumentException e){waiting=false;clearLiveAnalysis();}
             }
             main.postDelayed(this,AnalysisPace.delay(thermal,target!=null));
         }
