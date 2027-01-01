@@ -59,6 +59,17 @@ final class Guide implements SensorEventListener {
     private void releaseChime(){
         if(chime!=null){chime.release();chime=null;}
     }
+    private TextView hold;
+    private final Runnable expireHold=this::resetHold;
+    private void resetHold(){
+        trigger.reset();
+        showHold();
+    }
+    private void showHold(){
+        main.removeCallbacks(expireHold);
+        hold.setVisibility(trigger.armed()?View.VISIBLE:View.GONE);
+        hold.setText(trigger.holdLabel());
+    }
     private Button toggle;
     private Runnable capture;
     void bind(Button button,Runnable action){
@@ -69,6 +80,7 @@ final class Guide implements SensorEventListener {
                 return;
             }
             trigger.arm(!trigger.armed());
+            showHold();
             if(trigger.armed()){
                 prepareChime();
                 Toast.makeText(v.getContext(),pinned()?"Hold angle and 95% match for 0.6 s":"Hold 95% match for 0.6 s",Toast.LENGTH_SHORT).show();
@@ -78,10 +90,11 @@ final class Guide implements SensorEventListener {
     }
     void cancel(){
         trigger.arm(false);
+        showHold();
         if(toggle!=null)toggle.setText("Auto shot");
     }
     private void clearLiveAnalysis(){
-        trigger.reset();
+        resetHold();
         coach.reset();
         meter.clear();
         score="";
@@ -126,6 +139,12 @@ final class Guide implements SensorEventListener {
         overlay=new ReferenceView(activity,this::frameChanged);stage.addView(overlay);
         meter=new MeterView(activity);stage.addView(meter);
         aim=new AngleView(activity);stage.addView(aim);
+        hold=new TextView(activity);
+        hold.setTextColor(Color.WHITE);
+        hold.setBackgroundColor(0xdd101216);
+        hold.setPadding(18,12,18,12);
+        hold.setVisibility(View.GONE);
+        stage.addView(hold,new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL));
         hud=new TextView(activity);hud.setTextColor(Color.WHITE);hud.setBackgroundColor(0xbb101216);
         hud.setPadding(18,12,18,12);hud.setTextSize(13);
         stage.addView(hud,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
@@ -158,13 +177,13 @@ final class Guide implements SensorEventListener {
     public void onSensorChanged(SensorEvent e){
         long now=SystemClock.elapsedRealtime(),sampleTime=e.timestamp/1000000L;
         if(!active||!AutoShutter.fresh(now,sampleTime)||sampleTime-last<100)return;
-        if(pinned()&&!AutoShutter.fresh(sampleTime,last))trigger.reset();
+        if(pinned()&&!AutoShutter.fresh(sampleTime,last))resetHold();
         last=sampleTime;
 
         SensorManager.getRotationMatrixFromVector(matrix,e.values);
         if(pinned()){
             aim.target.update(matrix);
-            if(!aim.target.aligned())trigger.reset();
+            if(!aim.target.aligned())resetHold();
             aim.setVisibility(View.VISIBLE);aim.invalidate();
             String cue=aim.target.error<=10?String.format(Locale.US,"  Roll %+.1f°",aim.target.roll):"";
             hud.setText((aim.target.aligned()?"Angle matched":String.format(Locale.US,"Target %.1f°",aim.target.error)+cue)+score);
@@ -348,7 +367,7 @@ final class Guide implements SensorEventListener {
                 main.postDelayed(this,1000);return;
             }
             if(pinned()&&!AutoShutter.fresh(now,last)){
-                trigger.reset();
+                resetHold();
                 aim.setVisibility(View.GONE);
                 hud.setText("Waiting for angle sensor"+score);
             }
@@ -382,6 +401,9 @@ final class Guide implements SensorEventListener {
                             catch(RuntimeException error){releaseChime();}
                         }
                         capture.run();
+                    }else if(trigger.armed()){
+                        showHold();
+                        main.postDelayed(expireHold,AutoShutter.MAX_GAP_MS+1);
                     }
                 },main);}catch(IllegalArgumentException e){waiting=false;clearLiveAnalysis();}
             }

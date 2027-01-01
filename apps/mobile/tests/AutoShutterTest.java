@@ -2,6 +2,20 @@ package studio.omnilens.engine;
 public class AutoShutterTest {
     public static void main(String[] args){
         AutoShutter s=new AutoShutter();
+        assert s.holdLabel().isEmpty();
+        s.arm(true);
+        assert s.holdLabel().contains("Match 95%");
+        for(int i=0;i<600;i++){
+            assert !s.update(1000+i,95,100);
+            assert s.holdLabel().equals("Hold steady • "+i/6+"%");
+        }
+        assert s.update(1600,95,100)&&s.holdLabel().isEmpty();
+        s.arm(true);
+        assert !s.update(2000,100,100)&&!s.update(2300,100,100);
+        assert !s.update(2651,100,100)&&s.holdLabel().endsWith(" 0%");
+        assert !s.update(2700,94,100)&&s.holdLabel().contains("Match 95%");
+        s.arm(false);
+        System.out.println("Hold indicator passed: 600 time points, capture, gap, lost match and disarm");
         long idle=s.frameToken();
         s.arm(false);
         assert !s.current(idle);

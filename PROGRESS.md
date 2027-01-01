@@ -339,3 +339,7 @@ Zoom changes clear framing scores, meter and speech while disarming Auto shot. R
 ## Phase 7 ongoing — Android 0.73 local test
 
 Window focus loss disarms Auto shot and clears framing cues. PixelCopy waits for window focus. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including stale callback tokens, explicit re-arm, fresh 600 ms hold and 350 ms frame delivery boundary. Verified version 73, ZIP integrity, notices, native alignment and V3 signer matching 0.72. Android focus callbacks and device capture remain unverified. No publication or OTA.
+
+## Phase 7 ongoing — Android 0.74 local test
+
+Auto shot shows a 95% match target and separate 600 ms hold progress. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 600 simulated hold time points, capture, frame gap, lost match and disarm. Verified version 74, ZIP integrity, notices, native alignment and V3 signer matching 0.73. UI timing and camera behavior require device testing. No publication or OTA.

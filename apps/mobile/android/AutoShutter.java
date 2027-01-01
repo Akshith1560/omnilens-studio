@@ -2,6 +2,13 @@ package studio.omnilens.engine;
 
 /** One explicit arming permits at most one capture. */
 final class AutoShutter {
+    static final int HOLD_MS=600, MAX_GAP_MS=350;
+    // Only confirmed frames advance the indicator. Wall time alone cannot trigger a shot.
+    String holdLabel(){
+        if(!armed)return "";
+        if(first<0)return "Auto shot • Match 95%";
+        return "Hold steady • "+(100*(last-first)/HOLD_MS)+"%";
+    }
     private long first=-1,last=-1;
     private boolean armed;
     boolean armed(){return armed;}
@@ -12,7 +19,7 @@ final class AutoShutter {
     void arm(boolean enabled){generation++;armed=enabled;reset();}
     void reset(){first=last=-1;}
     static boolean fresh(long now,long sample){
-        return sample>0&&now>=sample&&now-sample<=350;
+        return sample>0&&now>=sample&&now-sample<=MAX_GAP_MS;
     }
     // A delayed PixelCopy callback cannot count toward a continuous hold.
     boolean acceptFrame(long requested,long delivered){
@@ -35,9 +42,9 @@ final class AutoShutter {
             reset();
             return false;
         }
-        if(first<0||now<last||now-last>350)first=now;
+        if(first<0||now<last||now-last>MAX_GAP_MS)first=now;
         last=now;
-        if(now-first<600)return false;
+        if(now-first<HOLD_MS)return false;
         arm(false);
         return true;
     }
