@@ -2,11 +2,11 @@ package studio.omnilens.engine;
 
 public class CaptureWaitTest {
     public static void main(String[] args){
-        assert CaptureWait.timeoutMs(0)==15000;
-        assert CaptureWait.timeoutMs(-1)==15000;
-        assert CaptureWait.timeoutMs(125000000)==15125;
-        assert CaptureWait.timeoutMs(30000000000L)==45000;
         CaptureWait wait=new CaptureWait();
+        assert wait.timeoutMs(0)==15000;
+        assert wait.timeoutMs(-1)==15000;
+        assert wait.timeoutMs(125000000)==15125;
+        assert wait.timeoutMs(30000000000L)==45000;
         assert !wait.waiting()&&!wait.owns(0)&&!wait.finish();
         long old=0;
         for(int i=0;i<1000;i++){

@@ -1,0 +1,11 @@
+{
+  "name": "omnilens-gpu-bridge",
+  "private": true,
+  "scripts": {
+    "build": "tsc --strict --target es2022 --module nodenext --types @webgpu/types --outDir .. render.mts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@webgpu/types": "0.1.64"
+  }
+}

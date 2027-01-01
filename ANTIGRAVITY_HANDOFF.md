@@ -232,3 +232,11 @@ Following 0.78, EvRange and ReferenceMask now use Kotlin. The Android build comp
 Windrose 3D now builds from typed-ui/source.ts. TypeScript 5.9.3 output check passed and the parsed JavaScript matched the original.
 
 Phase 7 remains open. There are 38 Java sources under apps/mobile/android. Next, verify EV, overlay switching and cancellation, the 2× zoom cap, large photo import, AI Portrait, 4K and PNG readback on Redmi hardware. No device, Maestro or Xcode verification here. The zoom cap alone cannot guarantee quality. Signed OTA delivery remains unavailable. No release or content refresh.
+
+### 0.80 migration checkpoint
+
+Android test APK SHA-256 `350c9c0e7f978ec76a3fe8259051dfe878cb077ff6ce5c3a5e212e3a3a9b0db2`. CaptureWait and WhiteBalance migrated to Kotlin. The first build referenced an unpackaged Kotlin constructor marker. Moving the deadline calculation to the request instance removed it. The rebuilt verification script exited 0 with 11 compiler warnings, 512 white-balance combinations, 1,000 capture cycles, seven Kotlin DEX checks, 4K strip equivalence, portrait and export tests, ZIP, alignment, notices and v3 signature. The signing certificate matches 0.79.
+
+The Rust DNG generator matched all 9,216 fixture bytes. The strict TypeScript WebGPU bridge compiled with identical parsed output. Next production build and type check passed. Two concurrent Playwright runs exceeded the 90-second depth wait, including one using local models. With competing tests stopped, MODELS=/tmp node --test studio.test.mjs passed 1/1 in 76.471 seconds using local depth.onnx and cutout.onnx, Chromium and SwiftShader. RAW, exposure, depth, cutout, text and PNG passed. Remote fetching and performance under load remain unresolved.
+
+Phase 7 remains open. 36 Android Java files remain. No connected Redmi, Android emulator or Xcode was available. Test repeated photo import, AI Portrait, 4K, capture deadlines, white balance, guide switching, 2× cap and saved PNG readback on device before release. No GitHub or OTA publication.

@@ -550,7 +550,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         guide.silence();taking=true;info.setText("Capturing…");
         long token=awaiting.begin();
         deadline=()->retryCamera(token,"Photo timed out • please retry");
-        ui.postDelayed(deadline,CaptureWait.timeoutMs(sensorISO==0?0:shutter));
+        ui.postDelayed(deadline,awaiting.timeoutMs(sensorISO==0?0:shutter));
         try{session.capture(request(true),new CameraCaptureSession.CaptureCallback(){
             public void onCaptureFailed(CameraCaptureSession s,CaptureRequest r,CaptureFailure f){
                 retryCamera(token,"Capture failed • please retry");
