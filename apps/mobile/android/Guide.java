@@ -59,7 +59,6 @@ final class Guide implements SensorEventListener {
     private void releaseChime(){
         if(chime!=null){chime.release();chime=null;}
     }
-    private int epoch;
     private Button toggle;
     private Runnable capture;
     void bind(Button button,Runnable action){
@@ -69,7 +68,6 @@ final class Guide implements SensorEventListener {
                 Toast.makeText(v.getContext(),"Pro → Choose reference first",Toast.LENGTH_SHORT).show();
                 return;
             }
-            epoch++;
             trigger.arm(!trigger.armed());
             if(trigger.armed()){
                 prepareChime();
@@ -79,7 +77,6 @@ final class Guide implements SensorEventListener {
         });
     }
     void cancel(){
-        epoch++;
         trigger.arm(false);
         if(toggle!=null)toggle.setText("Auto shot");
     }
@@ -91,7 +88,7 @@ final class Guide implements SensorEventListener {
         hud.setText("");
         if(voiceReady&&speech!=null)speech.stop();
     }
-    void zoomChanged(){
+    void invalidateFraming(){
         cancel();
         clearLiveAnalysis();
     }
@@ -355,14 +352,15 @@ final class Guide implements SensorEventListener {
                 aim.setVisibility(View.GONE);
                 hud.setText("Waiting for angle sensor"+score);
             }
-            if((meterEnabled||peaking!=0||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
-                final int token=epoch;
+            if(view.hasWindowFocus()&&(meterEnabled||peaking!=0||target!=null)&&!overlay.adjusting&&!waiting&&view.getHolder().getSurface().isValid()){
+                final long token=trigger.frameToken();
                 final long requested=SystemClock.elapsedRealtime();
                 waiting=true;
                 try{PixelCopy.request(view,sample,result->{
                     waiting=false;
-                    if(token!=epoch||!active)return;
-                    if(result!=PixelCopy.SUCCESS||!view.hasWindowFocus()
+                    if(!trigger.current(token)||!active)return;
+                    if(!view.hasWindowFocus()){invalidateFraming();return;}
+                    if(result!=PixelCopy.SUCCESS
                         ||!trigger.acceptFrame(requested,SystemClock.elapsedRealtime())){
                         clearLiveAnalysis();
                         return;

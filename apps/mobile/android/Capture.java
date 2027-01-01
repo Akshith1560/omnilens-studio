@@ -285,7 +285,7 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
         for(float z:Zoom.presets(max)){
             control(zooms,z+"×",v->{
                 if(taking||session==null||zoom==z)return;
-                guide.zoomChanged();
+                guide.invalidateFraming();
                 zoom=z;
                 repeat();
             }).setTag(z);
@@ -396,6 +396,11 @@ public final class Capture extends Activity implements SurfaceHolder.Callback {
             interrupted=false;
             Toast.makeText(this,"Capture interrupted before the photo arrived • please retry",Toast.LENGTH_LONG).show();
         }
+    }
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        // Dialogs and system overlays can cover the camera without pausing it.
+        if(!focused&&guide!=null)guide.invalidateFraming();
     }
     protected void onPause(){active=false;orientation.disable();guide.stop();close();if(!saving)taking=false;super.onPause();}
     protected void onDestroy(){cancelImport();references.close();guide.closeJob();imports.shutdownNow();io.shutdown();super.onDestroy();}

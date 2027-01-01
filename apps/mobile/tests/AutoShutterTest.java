@@ -2,6 +2,23 @@ package studio.omnilens.engine;
 public class AutoShutterTest {
     public static void main(String[] args){
         AutoShutter s=new AutoShutter();
+        long idle=s.frameToken();
+        s.arm(false);
+        assert !s.current(idle);
+        s.arm(true);
+        long beforeDialog=s.frameToken();
+        assert s.current(beforeDialog);
+        for(int t=1000;t<=1400;t+=200)assert !s.update(t,100,100);
+        s.arm(false);
+        assert !s.current(beforeDialog)&&!s.armed();
+        long covered=s.frameToken();
+        for(int t=1600;t<=2400;t+=200)assert !s.update(t,100,100);
+        s.arm(true);
+        assert !s.current(covered)&&!s.current(beforeDialog);
+        for(int t=2600;t<3200;t+=200)assert !s.update(t,100,100);
+        long fresh=s.frameToken();
+        assert s.update(3200,100,100)&&!s.current(fresh);
+        System.out.println("Shutter interruption passed: stale copies rejected, explicit re-arm and fresh 600 ms hold");
         assert !s.update(0,100,100);
         s.arm(true);
         for(int i=0;i<=800;i+=200)assert !s.update(i,63,63);

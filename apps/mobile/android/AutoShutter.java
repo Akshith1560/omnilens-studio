@@ -5,7 +5,11 @@ final class AutoShutter {
     private long first=-1,last=-1;
     private boolean armed;
     boolean armed(){return armed;}
-    void arm(boolean enabled){armed=enabled;reset();}
+    private long generation;
+    long frameToken(){return generation;}
+    boolean current(long token){return token==generation;}
+    // Invalidate in-flight preview copies even when cancelling an unarmed session.
+    void arm(boolean enabled){generation++;armed=enabled;reset();}
     void reset(){first=last=-1;}
     static boolean fresh(long now,long sample){
         return sample>0&&now>=sample&&now-sample<=350;
