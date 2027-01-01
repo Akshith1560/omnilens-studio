@@ -33,7 +33,8 @@ for method in Develop_render Lab_process; do
     grep -q " Java_studio_omnilens_engine_${method}$" "$stage/packed.exports"
 done
 cp "$ml/lite/jni/arm64-v8a/libtensorflowlite_jni.so" "$stage/lib/arm64-v8a/"
-java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
+bash "${KOTLIN_HOME:?Set KOTLIN_HOME to Kotlin 2.2.21}/bin/kotlinc" -language-version 2.0 -Xmetadata-version=2.0.0 -jvm-target 1.8 -d "$stage/classes" *.kt
+java -jar "$ECJ" -source 1.8 -target 1.8 -proc:none -classpath "$stage/classes:$PLATFORM:${jars[0]}:${jars[1]}" -d "$stage/classes" *.java
 "$TOOLS/aapt" package -f -A "$stage/assets" -M AndroidManifest.xml -I "$PLATFORM" -F "$stage/base.apk"
 cd "$stage"
 "$TOOLS/d8" --release --lib "$PLATFORM" --min-api 28 --output . "${jars[@]}" classes/studio/omnilens/engine/*.class

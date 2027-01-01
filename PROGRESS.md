@@ -355,3 +355,7 @@ Voice guidance checks outline detail, sensor freshness and pinned alignment befo
 ## Phase 7 ongoing — Android 0.77 local test
 
 Offline coaching skips network voices and voices flagged as uninstalled. Startup timeout (10 seconds), rejected speech requests and service exceptions fall back to visual guidance. ARM64 debug build passed with 11 warnings. verify-android.sh exited 0 including 16 voice eligibility cases, 16 guidance priority cases and pacing tests. Verified code 77, ZIP integrity, notices, native alignment and V3 signer matching 0.76. Android speech service lifecycle untested. No release or OTA.
+
+## Phase 7 ongoing — Android 0.78 local test
+
+Migrated Zoom, JpegRotation and AnalysisPace to Kotlin. Kotlin 2.2.21 with 2.0 language and metadata compatibility resolved D8 8.6.2 metadata warnings. ARM64 debug build passed with 11 Java warnings. verify-android.sh exited 0 including 2,001 zoom limits, 4,000 crop ratios, 1,440 angle pairs and thermal timing. DEX check found all three Kotlin sources and no direct Kotlin runtime calls. Negative control rejected 0.77. Verified version 78, ZIP integrity, notices, native alignment and V3 signer matching 0.77. No publication or OTA.

@@ -221,3 +221,7 @@ Fresh production web build and Playwright gate now passed. APK unchanged, SHA-25
 ## Android 0.77 local test
 
 /workspace/OmniLens-Studio-0.77.apk (code 77, SHA-256 764a6b76eb5cd48830b3a5b83e79f07276d66fc84ac3f1fa3e8b2b0194fcd37d). Continue on integration/android-0.48. Test offline English coaching on Redmi with and without installed voice data. Check rapid toggle, background during startup, timeout and retry. Verify visual guidance and capture remain available after speech failure. Repeat 4K, portrait, import and PNG readback. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
+
+## Android 0.78 local test
+
+/workspace/OmniLens-Studio-0.78.apk (code 78, SHA-256 a20df75db7dd68d4742acdbca58f4661e3cc26904e52a5792cb04e3c3da97a6c). Continue on integration/android-0.48. Set KOTLIN_HOME=/dev/shm/omni-kotlin/kotlinc if available or follow apps/mobile/README.md. Three camera helpers migrated, 40 Java sources remain in apps/mobile/android. Continue Kotlin migration with JVM parity tests. Package the Kotlin runtime and notices before using features that require it. On Redmi verify max 2× zoom, JPEG orientation, thermal preview pacing, offline voice and previous crash cases. Phase 7 open. No adb, Maestro or Xcode here. Signed updater absent and redistribution review pending.
