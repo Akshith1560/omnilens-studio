@@ -5,7 +5,7 @@ apk="${1:-../../../target/OmniLens-Studio.apk}"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 bash "${KOTLIN_HOME:?Set KOTLIN_HOME to Kotlin 2.2.21}/bin/kotlinc" -classpath "$PLATFORM" -Xno-param-assertions -Xno-call-assertions -language-version 2.0 -Xmetadata-version=2.0.0 -jvm-target 1.8 -d "$tmp" ../android/*.kt ./*Test.kt
-java -jar "$ECJ" -1.8 -proc:none -classpath "$tmp" -d "$tmp" ../android/ExitTask.java ExitTaskTest.java ../android/NativeFailure.java NativeFailureTest.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java JpegRotationTest.java FramingCoachTest.java PreviewPixelsTest.java ReferenceImportsTest.java ../android/PinImage.java OverlayTest.java SmartOutlineTest.java FrameWindowTest.java PreviewMeterTest.java FocusAssistTest.java ExposureStepsTest.java ReferenceLookTest.java EditHistoryTest.java StripRendererTest.java PortraitStripTest.java ../android/ExportCheck.java ExportCheckTest.java ../android/ExportQueue.java ExportQueueTest.java
+java -jar "$ECJ" -1.8 -proc:none -classpath "$tmp" -d "$tmp" ../android/ExitTask.java ExitTaskTest.java ../android/NativeFailure.java NativeFailureTest.java AutoShutterTest.java ../android/CaptureQueue.java CaptureQueueTest.java JpegRotationTest.java FramingCoachTest.java PreviewPixelsTest.java ReferenceImportsTest.java OverlayTest.java SmartOutlineTest.java FrameWindowTest.java PreviewMeterTest.java FocusAssistTest.java ExposureStepsTest.java ReferenceLookTest.java EditHistoryTest.java StripRendererTest.java PortraitStripTest.java ../android/ExportCheck.java ExportCheckTest.java ../android/ExportQueue.java ExportQueueTest.java
 java -ea -cp "$tmp:$KOTLIN_HOME/lib/kotlin-stdlib.jar" studio.omnilens.engine.CodecProbeTest
 java -ea -cp "$tmp" studio.omnilens.engine.ExitTaskTest
 java -ea -cp "$tmp" studio.omnilens.engine.NativeFailureTest
@@ -31,6 +31,7 @@ java -ea -cp "$tmp" studio.omnilens.engine.AutoShutterTest
 java -ea -cp "$tmp:$KOTLIN_HOME/lib/kotlin-stdlib.jar" studio.omnilens.engine.CaptureWaitTest
 java -ea -cp "$tmp:$KOTLIN_HOME/lib/kotlin-stdlib.jar" studio.omnilens.engine.AnalysisPaceTest
 java -ea -cp "$tmp:$KOTLIN_HOME/lib/kotlin-stdlib.jar" studio.omnilens.engine.AngleTargetTest
+java -ea -cp "$tmp:$KOTLIN_HOME/lib/kotlin-stdlib.jar" studio.omnilens.engine.PinImageTest
 "$TOOLS/apksigner" verify --verbose "$apk"
 bash verify-kotlin.sh "$apk"
 "$TOOLS/aapt" dump badging "$apk" > "$tmp/badging"

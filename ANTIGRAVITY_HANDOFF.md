@@ -280,3 +280,11 @@ Converted AngleView, MeterView, SmartOutline and seven host test classes to Kotl
 The debug APK passed verify-android.sh (exit 0, 67 pass messages) including 2,001 zoom limits, 4,000 crop ratios, 361 headings, 512 white balance combinations, 4K strip equivalence, portrait and export recovery. APK signature v3 passed. SHA-256 is `3f8a546ab718d0faf293d1bcadb129eb3f55dd7aa5e6a99eaa84fd532f8b311f`.
 
 14 app Java files and 22 Java test or harness files remain. Hardware checks are blocked without a connected device. Verify 4K, portrait, gallery import, 2× camera, overlays and saved PNG on Redmi hardware before claiming crash resolution. No OTA changes.
+
+## 0.86 Android test build
+
+Migrated Pinterest URL handling, metadata selection, bounded downloads and redirect checks to Kotlin. A stalled stream now reports an import error instead of looping. The first build called an unpackaged Kotlin helper. Replaced scheme normalization with a case-insensitive HTTPS check and rebuilt.
+
+verify-android.sh exited 0 with 68 pass messages including the new stalled-read, uppercase HTTPS, metadata and five invalid redirect cases. The APK passed v3 signature, alignment, manifest, DEX and native library checks. SHA-256 is `f7a728ca16528d0a8d32c76be732c4105aa5c9deab220906d184e2a404c4dd16`.
+
+30 Kotlin and 13 Java application files remain in the mobile Android directory. The 20 Java host tests and two engine harness files also need conversion. Physical hardware and live Pinterest downloads remain unverified. On a Redmi test public Pin sharing, cancellation, repeated photo import, portrait, 4K, 2× camera, and gallery PNG output. No OTA update or phase advancement.
