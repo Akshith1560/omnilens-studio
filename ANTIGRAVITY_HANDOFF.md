@@ -288,3 +288,11 @@ Migrated Pinterest URL handling, metadata selection, bounded downloads and redir
 verify-android.sh exited 0 with 68 pass messages including the new stalled-read, uppercase HTTPS, metadata and five invalid redirect cases. The APK passed v3 signature, alignment, manifest, DEX and native library checks. SHA-256 is `f7a728ca16528d0a8d32c76be732c4105aa5c9deab220906d184e2a404c4dd16`.
 
 30 Kotlin and 13 Java application files remain in the mobile Android directory. The 20 Java host tests and two engine harness files also need conversion. Physical hardware and live Pinterest downloads remain unverified. On a Redmi test public Pin sharing, cancellation, repeated photo import, portrait, 4K, 2× camera, and gallery PNG output. No OTA update or phase advancement.
+
+## Android 0.87 migration
+
+Converted 10 Android Java files and 11 JVM test files to Kotlin. The converted code covers native job dispatch, service failures, exit summaries, portrait inference, overlay gestures, capture recovery and export verification. The APK includes the Kotlin 2.2.21 standard library and its notice. The build uses checksum-pinned D8 8.11.18 to handle Kotlin metadata.
+
+The debug test APK passed verify-android.sh with exit 0 and 68 pass messages, including interrupted writes, byte comparison, 4K strip rendering and portrait processing. The DEX checks confirmed Kotlin class references, and the existing local test certificate verified with v3. SHA-256 is 696de260cb969444f74745cc3da48c5f35e867d77803107e9c85538473e6bca4.
+
+Remaining Java includes Capture, Guide and Lab in the app, nine mobile host tests and two standalone engine harness files. Physical-device checks remain blocked. Verify service failure recovery, 4K, portrait, file picker, camera and zoom, Pin overlays, export and reopen on Redmi hardware. No OTA or phase change.

@@ -1,0 +1,50 @@
+package studio.omnilens.engine
+
+object NativeFailureTest {
+    @JvmStatic fun main(args: Array<String>){
+        for (reason in NativeFailure.values()){
+            check(NativeFailure.describe(false,reason.name).equals("Portrait • "+reason.message))
+            check(!NativeFailure.describe(true,reason.name).contains("person"))
+        }
+        check(NativeFailure.describe(true,null).equals("4K • Processing failed"))
+        check(NativeFailure.describe(false,"unknown").equals("Portrait • Processing failed"))
+        for (ms in doubleArrayOf(0.0,-1.0,Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY))
+            check(!NativeFailure.validTime(ms))
+        val reserve=512L*1024*1024; val limit=reserve+431308800L
+        check(NativeFailure.benchmarkFits(false,limit,reserve))
+        check(!NativeFailure.benchmarkFits(false,limit-1,reserve))
+        check(!NativeFailure.benchmarkFits(true,Long.MAX_VALUE,reserve))
+        check(!NativeFailure.benchmarkFits(false,0,reserve))
+        check(!NativeFailure.benchmarkFits(false,limit,-1))
+        check(!NativeFailure.benchmarkFits(false,Long.MAX_VALUE,Long.MAX_VALUE-1))
+        check(NativeFailure.benchmarkFits(false,8L shl 30,reserve))
+        println("4K memory preflight passed: 7 boundary and pressure cases")
+        check(NativeFailure.benchmarkResult(-1.0,null).contains("initialization"))
+        check(NativeFailure.benchmarkResult(-2.0,null).contains("setup"))
+        check(NativeFailure.benchmarkResult(-6.0,null).contains("Native engine"))
+        for (bad in doubleArrayOf(Double.NaN,Double.POSITIVE_INFINITY,-7.0,0.0))
+            check(NativeFailure.benchmarkResult(bad,null).contains("No valid timing"))
+        for (reason in NativeFailure.values())
+            check(NativeFailure.benchmarkResult(1.0,reason.name).equals(NativeFailure.describe(true,reason.name)))
+        check(NativeFailure.benchmarkResult(16.5999,null).contains("<16.60 ms • Pass"))
+        check(NativeFailure.benchmarkResult(16.6,null).endsWith("Over budget"))
+        check(NativeFailure.benchmarkResult(17.0,null).endsWith("Over budget"))
+        println("4K reporting passed: JNI codes, missing timing, service failures and strict budget")
+        check(NativeFailure.attemptSummary(0,null)==null)
+        check(NativeFailure.attemptSummary(0,"Pass")!!.contains("time unknown"))
+        check(NativeFailure.attemptSummary(1000,null)!!.contains("Recent app exits"))
+        check(NativeFailure.attemptSummary(1000,"Pass")!!.endsWith("\nPass"))
+        check(NativeFailure.attemptSummary(1000,"Low memory")!!.endsWith("\nLow memory"))
+        println("4K attempt summary passed: empty, legacy, interrupted, completed and skipped")
+        check(NativeFailure.validTime(16.6))
+        check(NativeFailure.validTensor(intArrayOf(1,256,256,3),3))
+        check(NativeFailure.validTensor(intArrayOf(1,256,256,1),1))
+        for (bad in arrayOf(null,intArrayOf(256,256,1),intArrayOf(2,256,256,1),intArrayOf(1,255,256,1),intArrayOf(1,256,128,1),intArrayOf(1,256,256,3)))
+            check(!NativeFailure.validTensor(bad,1))
+        for (invalid in floatArrayOf(Float.NaN,Float.POSITIVE_INFINITY,Float.NEGATIVE_INFINITY))
+            check(NativeFailure.maskAlpha(invalid)==-1)
+        check(NativeFailure.maskAlpha(-1f)==0&&NativeFailure.maskAlpha(.5f)==128&&NativeFailure.maskAlpha(2f)==255)
+        check(NativeFailure.describe(true,"MODEL").equals("4K • Processing failed"))
+        println("Native failures passed: 9 categories, portrait tensors and confidence, unknown codes and timing validation")
+    }
+}
