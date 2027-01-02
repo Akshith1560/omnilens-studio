@@ -11,7 +11,7 @@ for file in ../android/*.kt; do
     sources+=("$file")
 done
 bash "${KOTLIN_HOME:?Set KOTLIN_HOME to Kotlin 2.2.21}/bin/kotlinc" -classpath "$PLATFORM" -language-version 2.2 -jvm-target 1.8 -d "$tmp" "${sources[@]}" ./*Test.kt
-java -jar "$ECJ" -1.8 -proc:none -classpath "$testClasspath" -d "$tmp" AutoShutterTest.java CaptureQueueTest.java PreviewPixelsTest.java ReferenceImportsTest.java OverlayTest.java SmartOutlineTest.java StripRendererTest.java PortraitStripTest.java ExportQueueTest.java
+java -jar "$ECJ" -1.8 -proc:none -classpath "$testClasspath" -d "$tmp" CaptureQueueTest.java OverlayTest.java ExportQueueTest.java
 java -ea -cp "$testClasspath" studio.omnilens.engine.CodecProbeTest
 java -ea -cp "$testClasspath" studio.omnilens.engine.ExitTaskTest
 java -ea -cp "$testClasspath" studio.omnilens.engine.NativeFailureTest

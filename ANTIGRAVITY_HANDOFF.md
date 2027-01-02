@@ -296,3 +296,7 @@ Converted 10 Android Java files and 11 JVM test files to Kotlin. The converted c
 The debug test APK passed verify-android.sh with exit 0 and 68 pass messages, including interrupted writes, byte comparison, 4K strip rendering and portrait processing. The DEX checks confirmed Kotlin class references, and the existing local test certificate verified with v3. SHA-256 is 696de260cb969444f74745cc3da48c5f35e867d77803107e9c85538473e6bca4.
 
 Remaining Java includes Capture, Guide and Lab in the app, nine mobile host tests and two standalone engine harness files. Physical-device checks remain blocked. Verify service failure recovery, 4K, portrait, file picker, camera and zoom, Pin overlays, export and reopen on Redmi hardware. No OTA or phase change.
+
+### Android host tests after 0.87
+
+Converted AutoShutter, PortraitStrip, PreviewPixels, ReferenceImports, SmartOutline and StripRenderer tests to Kotlin. The full verify-android.sh run exited 0 with 68 pass messages. No APK code changed in this batch. CaptureQueueTest, OverlayTest and ExportQueueTest remain Java. Physical Android verification is outstanding.
